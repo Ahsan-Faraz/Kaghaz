@@ -1,0 +1,123 @@
+# Design decisions (ADR log)
+
+Format: **ID · date · status** — context · options · decision · why · trade-off · revisit when.
+Newest last. Never delete an entry; supersede it.
+
+---
+
+### D-001 · 2026-12-21 · accepted — Python 3.14 instead of 3.12
+- **Context:** CLAUDE.md §5 fixed Python 3.12; the brief is "latest stable of everything". 3.15 is out but presidio and several ML wheels (tokenizers, safetensors, PyMuPDF) have no cp315 builds yet.
+- **Options:** 3.12 (spec) · 3.14 · 3.15.
+- **Decision:** 3.14.
+- **Why:** newest version with wheels for every dependency (torch, docling-parse, PyMuPDF, asyncpg, psycopg, argon2, tokenizers checked 2026-12-21). Gains `uuid.uuid7()`, deferred annotations, better asyncio debugging.
+- **Trade-off:** spec text changed; slightly newer than some libraries' main CI targets.
+- **Revisit:** when all deps ship cp315 wheels.
+
+### D-002 · 2026-12-21 · accepted — PostgreSQL 18 + pgvector 1.0.0
+- **Context:** spec said PG16. PG19 exists but is recent.
+- **Decision:** `pgvector/pgvector:1.0.0-pg18`.
+- **Why:** rule for stateful infra = newest major with a year of patches and ecosystem support; DB majors need dump/restore, so we don't chase .0 releases. PG18 adds async I/O (faster scans) and native `uuidv7()`.
+- **Revisit:** mid-2027 for PG19.
+
+### D-003 · 2026-12-21 · accepted — Tesseract over PaddleOCR (provisional)
+- **Context:** spec says pick by eval on 20 scanned pages. PaddlePaddle has no Python 3.14 wheels.
+- **Decision:** Tesseract (`eng` + `urd`) in the worker image; PaddleOCR can still be benchmarked in a separate 3.13 venv for the comparison.
+- **Revisit:** milestone 2 OCR eval; if PaddleOCR wins clearly, run it as a separate OCR service.
+
+### D-004 · 2026-12-21 · accepted — Package layout: uv workspace, `kaghaz` import name, `src/` layout
+- **Context:** spec §17 shows `api/app/...`, `mcp/`.
+- **Decision:** uv workspace with members `api` (import `kaghaz`), `worker` (`kaghaz_worker`), `mcp-server` (`kaghaz_mcp`), `eval` (`kaghaz_eval`); `src/` layout; ORM models in `kaghaz/db/models/`; feature slices in `kaghaz/modules/`.
+- **Why:** `app` is a collision-prone top-level name once the worker and eval import the core; `src/` prevents accidentally importing un-installed code; a top-level folder named `mcp` can shadow the official `mcp` SDK; ORM models must sit below `rag`/`ingest` in the layer graph.
+- **Trade-off:** paths differ from the spec text (spec §17 now points to STANDARDS.md §2).
+
+### D-005 · 2026-12-21 · accepted — MCP server is an HTTP client of the API
+- **Options:** import the core and hit the DB directly · call the API.
+- **Decision:** call the API with a tenant API key.
+- **Why:** one place for authN/authZ, RLS, rate limiting and audit; MCP process needs no DB credentials and loads no models (RAM budget).
+- **Trade-off:** extra network hop.
+
+### D-006 · 2026-12-21 · accepted — CPU-only PyTorch wheels
+- **Why:** default Linux torch wheels pull several GB of CUDA libs; the target is a 24 GB laptop without a GPU. Images shrink substantially.
+- **Revisit:** if a GPU becomes available.
+
+### D-007 · 2026-12-21 · accepted — Least-privilege DB roles
+- **Decision:** `kaghaz_owner` (migrations, not superuser), `kaghaz_app` (runtime, not owner, `NOBYPASSRLS`), `kaghaz_ingest` (public corpus writes). Tenant tables `FORCE ROW LEVEL SECURITY`. Tenant id set per transaction with `set_config(..., true)`.
+- **Why:** table owners and superusers bypass RLS; transaction-local settings are safe with connection pooling.
+
+### D-008 · 2026-12-21 · accepted — TypeScript 6.0 (not 7.x)
+- **Why:** typescript-eslint 8.76 and eslint-config-next 16.5 declare `typescript <6.1`. Revisit when they support 7.x.
+
+### D-009 · 2026-12-21 · accepted — Embeddings/reranker via sentence-transformers (not FlagEmbedding)
+- **Why:** one maintained library loads both BGE-M3 (dense) and bge-reranker-v2-m3 (CrossEncoder); fewer deps. BGE-M3 sparse/colbert outputs are not needed because BM25 comes from Postgres full-text.
+- **Revisit:** if the retrieval eval shows BGE-M3 sparse beats Postgres BM25.
+
+### D-010 · 2026-12-21 · open — PyMuPDF licence (AGPL-3.0)
+- **Context:** PyMuPDF is AGPL or commercial. Fine for an open-source portfolio repo; a closed SaaS would need a licence or a swap (pypdfium2 + Docling's own bbox output).
+- **Revisit:** before any commercial use.
+
+### D-011 · 2026-12-21 · open — Default local LLM
+- **Context:** `qwen3:8b` placeholder (good Urdu coverage, fits Q4 in ~6 GB). To be chosen by eval in milestone 6 against 1–2 alternatives; real memory use recorded here.
+
+### D-012 · 2026-12-21 · accepted — ESLint 9.39 (not 10.x)
+- **Context:** eslint-config-next 16.5.3 bundles eslint-plugin-react / jsx-a11y / import, which declare `eslint <=9`. ESLint 9 is marked deprecated on npm.
+- **Decision:** ESLint 9.39.5 until the Next config's plugins support 10. `openapi-typescript` (codegen CLI) is allowed to run with TS 6.0 via `pnpm-workspace.yaml` peer rules.
+- **Revisit:** on each Dependabot bump of eslint-config-next.
+
+### D-013 · 2026-12-21 · accepted — Tenant scoping via a session `after_begin` hook
+- **Options:** set tenant once per request in a dependency transaction · set it in every service · hook on transaction begin.
+- **Decision:** the session carries its tenant in `session.info`; an `after_begin` hook runs `set_config('app.tenant_id', …, true)` at the start of every transaction.
+- **Why:** services can commit any number of times and every new transaction is re-scoped; nobody can forget the call; no tenant bound → empty setting → zero rows (fail closed).
+- **Trade-off:** one extra round trip per transaction (sub-millisecond on a local DB).
+
+### D-014 · 2026-12-21 · accepted — Pre-tenant login lookup through a SECURITY DEFINER function
+- **Context:** `users` is under forced RLS, but login only knows an email.
+- **Decision:** `kaghaz_auth_user_by_email(email)` owned by `kaghaz_auth` (NOLOGIN, BYPASSRLS, column-level SELECT on `users`), EXECUTE granted only to `kaghaz_app`. `kaghaz_owner` may `SET ROLE kaghaz_auth` (to assign ownership) but does not inherit its bypass.
+- **Why:** keeps RLS on `users` without a policy loophole the whole app could use.
+- **Refresh tokens** are not under RLS (looked up by a 256-bit token hash before a tenant is known, hold no tenant content); they carry `tenant_id` so the session is re-scoped right after lookup.
+
+### D-015 · 2026-12-21 · accepted — Refresh tokens: opaque, rotated, family reuse detection
+- Access JWT 15 min (HS256 pinned). Refresh token: 48 random bytes, SHA-256 stored, HttpOnly + SameSite=Strict cookie scoped to `/api/v1/auth`, rotated on every use; presenting a rotated/revoked token revokes the whole family and is audited.
+- **Trade-off:** two truly concurrent refreshes from the same tab trip reuse detection; the web client must serialise refreshes.
+
+### D-016 · 2026-12-21 · open — `ragas` pulls `scikit-network`, which has no Python 3.14 Windows wheel
+- **Context:** found during milestone 1; local install uses `uv sync --all-packages --no-install-package scikit-network`. `kaghaz-eval` is not needed until milestone 4.
+- **Options for milestone 4:** run eval in the Linux container/CI (check for a cp314 manylinux wheel) · drop ragas and implement faithfulness with our own LLM-judge (we already need one for correctness) · install MSVC build tools.
+- **Revisit:** milestone 4.
+
+### D-017 · 2026-12-21 · accepted — Store every text line with its bbox in `page_lines`
+- **Context:** spec §7 keeps bboxes on `chunks`, which arrive in milestone 3; ingestion (M2) must keep the evidence for highlighting and chunking.
+- **Decision:** `page_lines(document_id, tenant_id, page_no, line_no, text, bbox[4], font_size, is_bold, source pdf|ocr, confidence)`, top-left-origin PDF points (what PDF.js uses). `pages.layout` (JSONB) keeps Docling regions. Chunks (M3) are built from these rows and copy the bboxes they cover.
+- **Why:** re-chunking (strategy experiments in the eval) never needs re-parsing or re-OCR; the viewer can highlight any line.
+- **Trade-off:** more rows (~40 lines/page); indexed by (document_id, page_no, line_no).
+
+### D-018 · 2026-12-21 · accepted — Docling for layout only; OCR by Tesseract; table structure off for now
+- Docling's own OCR is off (scanned pages go to Tesseract, D-003); `do_table_structure=False` keeps CPU/RAM low. Layout failure is logged and ingestion continues with text only.
+- **Revisit:** milestone 3 — if rate tables (e.g. First Schedule) chunk badly, enable table structure and measure the cost.
+
+### D-019 · 2026-12-21 · accepted — Upload hardening details
+- Body size enforced by ASGI middleware that counts streamed bytes (catches chunked uploads before multipart spooling), then again while hashing.
+- PDFs are validated from bytes, not a path: on Windows PyMuPDF kept a handle open after a parse error, which broke cleanup and turned a 422 into a 500 (found by the integration tests).
+- Storage is content-addressed (`<tenant|public>/<sha256>.pdf`); user filenames are only used as a sanitised display title; downloads use a generic filename.
+- Public corpus is written only through the `kaghaz_ingest` role (policy `tenant_id IS NULL` for that role alone); tenant sessions can read it but updates match zero rows and deletes fail.
+- Tenant uploads are always `kind=notice` in M2; corpus documents come from the operator CLI and a manifest.
+
+### D-020 · 2026-12-21 · accepted — Detect scanned regions per image, merge OCR with real text
+- **Context:** in the real FBR corpus, gazette pages (Finance Acts, parts of the Income Tax Rules) are a scanned body image under a typed header line. The first rule ("page text < 25 chars and has an image") treated them as digital: 1,194 of 4,263 pages would have lost their body text.
+- **Options:** page-level char threshold (misses header-over-scan); OCR every page with an image (slow, duplicates text); per-image check.
+- **Decision:** a page needs OCR when a drawn image covering ≥ 10% of the page holds < `ocr_min_chars` characters of real text inside its area. The page is OCR'd; PDF text lines are kept exactly, and OCR lines are added only inside those image regions and not over existing text.
+- **Trade-off:** a text-free figure or chart covering ≥ 10% of a page is also OCR'd (cost only, little noise in practice).
+- **Revisit:** milestone 3 chunk quality on OCR'd pages; per-document OCR language if Urdu notices appear.
+
+### D-021 · 2026-12-21 · accepted — torch 2.14.1 + torchvision 0.29.1 (CPU), not torch 2.16.0
+- **Context:** torch 2.16.0 (released 2026-12-17) has no matching torchvision yet. uv resolved torchvision 0.29.2 (built for torch 2.15) next to torch 2.16.0; Docling's layout model then failed in the worker with `operator torchvision::nms does not exist`. Found on the first real corpus run; unit tests don't load the model.
+- **Decision:** pin the newest pair that both exist on the CPU index: torch 2.14.1+cpu with torchvision 0.29.1+cpu (both routed to `pytorch-cpu`).
+- **Revisit:** when a torchvision CPU build for torch ≥ 2.15 lands for cp314; bump both together and re-run layout on a sample. Add a `slow` smoke test that loads the layout model so this can't regress silently.
+
+### D-022 · 2026-12-21 · accepted — Ingestion runs in resumable page slices
+- **Context:** one Celery task per document hit two limits on real statutes: the 30-minute task limit (the Income Tax Rules have 1,198 pages, 719 needing OCR) and a retry restarting from page 1. Docling also converted the whole file in one call.
+- **Decision:** each task run processes `KAGHAZ_INGEST_PAGES_PER_TASK` pages (default 50, layout for that page range only), commits progress every 10 pages, then re-queues itself. A `processing` document resumes after its last committed page; any other state starts at page 1.
+- **Why:** bounded task time and memory, crash/restart safe, and a tenant's notice can interleave with a long statute instead of waiting hours.
+- **Trade-off:** more task messages; Docling re-opens the PDF per slice (small overhead measured at ~1 page/s overall on CPU).
+
+### D-023 · 2026-12-21 · accepted — Redis runs as uid 999 instead of adding capabilities
+- Redis 8's entrypoint drops privileges with `setpriv`, which needs `CAP_SETPCAP` under `cap_drop: [ALL]`. Starting as the image's own `redis` user skips that step, so the container now runs with no added capabilities at all.
