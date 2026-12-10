@@ -1,0 +1,49 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# node / next
+node_modules/
+web/.next/
+web/out/
+web/playwright-report/
+web/test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# data & models (never commit real documents or weights)
+data/raw/*
+!data/raw/.gitkeep
+/models/
+*.safetensors
+*.bin
+*.gguf
+/data/uploads/
+
+# eval artifacts: reports ARE committed; scratch runs are not
+eval/.cache/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

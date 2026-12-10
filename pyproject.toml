@@ -1,0 +1,149 @@
+# uv workspace root. Holds shared dev tooling and tool configuration only.
+[project]
+name = "kaghaz-workspace"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+description = "Kaghaz monorepo workspace root (not published)."
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["api", "worker", "mcp-server", "eval"]
+
+[tool.uv.sources]
+kaghaz-api = { workspace = true }
+kaghaz-worker = { workspace = true }
+kaghaz-mcp = { workspace = true }
+kaghaz-eval = { workspace = true }
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+    "import-linter==2.18",
+    "pip-audit==2.10.1",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.9.0",
+    "pytest-randomly==5.1.0",
+    "hypothesis==6.177.1",
+    "testcontainers[postgres,redis]==4.15.0",
+    "polyfactory==3.5.0",
+    "respx==0.23.1",
+    "freezegun==1.5.5",
+    "celery-types==0.26.0",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["api/src", "worker/src", "mcp-server/src", "eval/src"]
+extend-exclude = ["web", "*.md"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH", "TRY",
+    "ASYNC", "S", "BLE", "DTZ", "T20", "PT", "RUF", "PL", "ERA", "D", "ANN", "FAST", "PERF", "LOG", "G",
+]
+ignore = ["D203", "D213", "TRY003", "PLR0913"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "D", "ANN", "PLR2004", "PLC0415"]
+"api/migrations/**" = ["D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["api/src", "worker/src", "mcp-server/src", "eval/src"]
+explicit_package_bases = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+# PyMuPDF ships partial annotations and pytesseract none; relax only where we call them.
+[[tool.mypy.overrides]]
+module = ["pytesseract", "pytesseract.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["kaghaz.ingest.parse", "kaghaz.ingest.ocr", "kaghaz.ingest.pipeline", "kaghaz.security.uploads"]
+disallow_untyped_calls = false
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["api/tests", "worker/tests", "mcp-server/tests", "eval/tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not slow and not eval"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: fast, no I/O",
+    "integration: needs Postgres/Redis (testcontainers)",
+    "security: auth, tenant isolation, PII, injection",
+    "slow: loads real models",
+    "eval: runs evaluation cases",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["kaghaz", "kaghaz_worker", "kaghaz_mcp"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+skip_covered = true
+
+# ---------------------------------------------------------------- import-linter (STANDARDS.md §2.1)
+[tool.importlinter]
+root_packages = ["kaghaz"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture"
+type = "layers"
+layers = [
+    "kaghaz.main",
+    "kaghaz.api",
+    "kaghaz.modules",
+    "kaghaz.http",
+    "kaghaz.agent",
+    "kaghaz.rag | kaghaz.ingest",
+    "kaghaz.llm | kaghaz.ml | kaghaz.privacy | kaghaz.security | kaghaz.observability | kaghaz.prompts | kaghaz.storage | kaghaz.jobs",
+    "kaghaz.db",
+    "kaghaz.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain libraries stay framework-free"
+type = "forbidden"
+source_modules = [
+    "kaghaz.core", "kaghaz.db", "kaghaz.llm", "kaghaz.ml", "kaghaz.privacy",
+    "kaghaz.security", "kaghaz.ingest", "kaghaz.rag", "kaghaz.agent", "kaghaz.storage",
+    "kaghaz.jobs",
+]
+forbidden_modules = ["fastapi", "starlette"]
+
+# ---------------------------------------------------------------- CPU-only torch (DECISIONS.md D-006)
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
