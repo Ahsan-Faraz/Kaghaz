@@ -1,0 +1,9 @@
+"""ORM models, one file per aggregate. Imported here so Alembic sees all tables."""
+
+from kaghaz.db.models.audit_log import AuditLog
+from kaghaz.db.models.auth_token import RefreshToken
+from kaghaz.db.models.document import Document, Page, PageLine
+from kaghaz.db.models.tenant import Tenant
+from kaghaz.db.models.user import User
+
+__all__ = ["AuditLog", "Document", "Page", "PageLine", "RefreshToken", "Tenant", "User"]
