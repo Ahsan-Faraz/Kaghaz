@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), serif;
+}
+
+/* Urdu text: right-to-left with a Nastaliq face and taller line height. */
+[lang="ur"] {
+  font-family: var(--font-urdu);
+  line-height: 2.2;
+}

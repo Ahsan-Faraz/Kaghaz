@@ -1,0 +1,4 @@
+# openapi-typescript (codegen CLI only) declares typescript ^5; TS 6.0 is the compatible bridge release.
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: "6"
