@@ -1,0 +1,85 @@
+"""Per-process worker resources: one event loop, DB engines, file store, layout model.
+
+Celery's solo pool runs tasks on one thread, so a single long-lived event loop is reused for
+every task (asyncpg pools are bound to the loop that created their connections).
+"""
+
+import asyncio
+from dataclasses import dataclass, field
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from kaghaz.core.config import Settings, get_settings
+from kaghaz.db.rls import bind_tenant
+from kaghaz.db.session import create_engine, create_sessionmaker
+from kaghaz.ingest.layout import DoclingLayoutAnalyzer, LayoutAnalyzer
+from kaghaz.ingest.pipeline import IngestOptions
+from kaghaz.storage.files import FileStore
+
+
+@dataclass
+class WorkerRuntime:
+    """Resources shared by every task in this process."""
+
+    settings: Settings
+    loop: asyncio.AbstractEventLoop
+    tenant_sessions: async_sessionmaker[AsyncSession]
+    public_sessions: async_sessionmaker[AsyncSession] | None
+    store: FileStore
+    _layout: LayoutAnalyzer | None = field(default=None, init=False)
+
+    @property
+    def options(self) -> IngestOptions:
+        """Ingestion tunables."""
+        return IngestOptions(
+            ocr_dpi=self.settings.ocr_dpi,
+            ocr_languages=self.settings.ocr_languages,
+            ocr_min_chars=self.settings.ocr_min_chars,
+            pages_per_run=self.settings.ingest_pages_per_task,
+        )
+
+    def layout(self) -> LayoutAnalyzer | None:
+        """Docling analyzer, created on first use and then reused (models load once)."""
+        if self.settings.layout_engine == "none":
+            return None
+        if self._layout is None:
+            self._layout = DoclingLayoutAnalyzer()
+        return self._layout
+
+    def session_for(self, tenant_id: UUID | None) -> AsyncSession:
+        """Tenant documents use the RLS-bound app role; public ones the ingest role."""
+        if tenant_id is None:
+            if self.public_sessions is None:
+                raise RuntimeError("KAGHAZ_INGEST_DATABASE_URL is required for public documents")
+            return self.public_sessions()
+        session = self.tenant_sessions()
+        bind_tenant(session, tenant_id)
+        return session
+
+
+_runtime: WorkerRuntime | None = None
+
+
+def get_runtime() -> WorkerRuntime:
+    """The process runtime (created on first call)."""
+    global _runtime  # noqa: PLW0603  # reason: one runtime per worker process
+    if _runtime is None:
+        settings = get_settings()
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        public = (
+            create_sessionmaker(create_engine(str(settings.ingest_database_url), pool_size=2))
+            if settings.ingest_database_url
+            else None
+        )
+        _runtime = WorkerRuntime(
+            settings=settings,
+            loop=loop,
+            tenant_sessions=create_sessionmaker(
+                create_engine(str(settings.database_url), pool_size=2)
+            ),
+            public_sessions=public,
+            store=FileStore(settings.storage_dir),
+        )
+    return _runtime

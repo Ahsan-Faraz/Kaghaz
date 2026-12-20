@@ -1,0 +1,16 @@
+[project]
+name = "kaghaz-worker"
+version = "0.1.0"
+description = "Celery worker for Kaghaz ingestion, embedding and eval jobs."
+requires-python = ">=3.14,<3.15"
+dependencies = ["kaghaz-api"]
+
+[project.scripts]
+kaghaz-corpus = "kaghaz_worker.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kaghaz_worker"]
