@@ -36,6 +36,7 @@ class CorpusEntry(BaseModel):
     kind: Literal["law", "sro", "circular", "finance_act"]
     source_url: HttpUrl
     source_version: str | None = Field(default=None, max_length=100)
+    language: Literal["en", "ur", "mixed"] = "en"  # picks the OCR model (en -> eng)
     published_at: date | None = None
     effective_from: date | None = None
     effective_to: date | None = None
@@ -67,11 +68,15 @@ async def _register(
         )
     ).first()
     if existing is not None:
+        if existing.language != entry.language:
+            existing.language = entry.language
+            await session.commit()
         return existing, False
     document = Document(
         tenant_id=None,
         kind=DocumentKind(entry.kind).value,
         title=entry.title,
+        language=entry.language,
         source_url=str(entry.source_url),
         source_version=entry.source_version,
         storage_key=staged.storage_key,

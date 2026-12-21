@@ -22,11 +22,10 @@ def extract_lines(page: pymupdf.Page) -> list[TextLine]:
             text = "".join(span.get("text", "") for span in spans).strip()
             if not text:
                 continue
-            x0, y0, x1, y1 = (round(float(v), 2) for v in line["bbox"])
             lines.append(
                 TextLine(
                     text=text,
-                    bbox=(x0, y0, x1, y1),
+                    bbox=_clamp(line["bbox"], page.rect),
                     source=TextSource.PDF,
                     font_size=round(max(float(s.get("size", 0.0)) for s in spans), 2),
                     is_bold=any(int(s.get("flags", 0)) & _BOLD_FLAG for s in spans),
@@ -71,6 +70,17 @@ def merge_ocr_lines(
         and not any(_centre_in(ln.bbox, t) for t in text_rects)
     ]
     return sorted([*text_lines, *added], key=lambda ln: (round(ln.bbox[1]), ln.bbox[0]))
+
+
+def _clamp(bbox: tuple[float, float, float, float], rect: pymupdf.Rect) -> BBox:
+    """Clip a box to the page: some PDFs place text a few points past the edge."""
+    x0, y0, x1, y1 = (float(v) for v in bbox)
+    return (
+        round(max(x0, rect.x0), 2),
+        round(max(y0, rect.y0), 2),
+        round(min(x1, rect.x1), 2),
+        round(min(y1, rect.y1), 2),
+    )
 
 
 def _centre_in(bbox: BBox, rect: pymupdf.Rect) -> bool:

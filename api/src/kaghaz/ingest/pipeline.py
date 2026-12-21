@@ -8,7 +8,7 @@ Runs in the worker. The session passed in must already be scoped to the document
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from uuid import UUID
 
@@ -27,6 +27,7 @@ from kaghaz.ingest.types import LayoutBlock, ParsedPage
 from kaghaz.storage.files import FileStore
 
 log = structlog.get_logger(__name__)
+_TESSERACT_LANGS = {"en": "eng", "ur": "urd"}
 _COMMIT_EVERY = 10  # pages; also the progress granularity
 
 
@@ -38,6 +39,14 @@ class IngestOptions:
     ocr_languages: str
     ocr_min_chars: int
     pages_per_run: int = 50  # bounds one task's run time; the task re-queues itself for the rest
+
+    def ocr_languages_for(self, language: str | None) -> str:
+        """Tesseract languages for a document; unknown language uses the configured default.
+
+        A single-language model matters: on illegible scans, ``eng+urd`` invents Urdu-script
+        text inside English documents (DECISIONS.md D-024).
+        """
+        return _TESSERACT_LANGS.get(language or "", self.ocr_languages)
 
 
 class PermanentIngestError(Exception):
@@ -116,6 +125,7 @@ async def _process_pages(  # reason: keyword-only plumbing
 ) -> None:
     """Parse pages ``first..last`` (1-based, inclusive), committing every few pages."""
     first, last = pages
+    options = replace(options, ocr_languages=options.ocr_languages_for(document.language))
     path = store.path(document.storage_key)
     layout_by_page = _run_layout(layout, path, pages)
     try:

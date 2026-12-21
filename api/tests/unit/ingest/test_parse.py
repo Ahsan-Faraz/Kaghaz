@@ -101,3 +101,13 @@ def test_merge_keeps_pdf_text_and_adds_ocr_only_inside_scanned_regions() -> None
     )
 
     assert merged == [header, ocr_body]
+
+
+def test_text_running_past_the_page_edge_is_clamped_to_the_page() -> None:
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=200, height=200)
+        page.insert_text((150, 100), "overflowing words here", fontsize=12)
+        (line,) = extract_lines(page)
+
+    assert line.bbox[2] == 200
+    assert line.bbox[0] < line.bbox[2]

@@ -121,3 +121,9 @@ Newest last. Never delete an entry; supersede it.
 
 ### D-023 · 2026-12-21 · accepted — Redis runs as uid 999 instead of adding capabilities
 - Redis 8's entrypoint drops privileges with `setpriv`, which needs `CAP_SETPCAP` under `cap_drop: [ALL]`. Starting as the image's own `redis` user skips that step, so the container now runs with no added capabilities at all.
+
+### D-024 · 2026-12-21 · accepted — OCR language follows the document; low-confidence OCR lines are kept but flagged
+- **Context:** on the first full corpus run, `eng+urd` OCR on English statutes produced Urdu-script text on hard pages: 54% of the Income Tax Rules' OCR lines (mostly illegible e-filing portal screenshots) and ~6% of the Finance Acts. With `eng` alone those pages give Latin noise and no false Urdu.
+- **Decision:** `documents.language` picks the Tesseract model (`en` → `eng`, `ur` → `urd`, unknown/mixed → `KAGHAZ_OCR_LANGUAGES`, default `eng+urd` for tenant notices). The corpus manifest sets `language` per file. Every OCR line keeps its mean word confidence (0–1).
+- **Trade-off:** a mislabelled document gets the wrong model; tenant notices still use both models.
+- **Revisit:** milestone 3 — choose a confidence floor below which OCR lines are kept for highlighting but left out of chunk text, measured on retrieval eval.
