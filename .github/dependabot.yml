@@ -4,10 +4,26 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups: { python-minor: { update-types: [minor, patch] } }
+    ignore:
+      # Upgraded by hand as a matched CPU pair, then layout re-checked (DECISIONS.md D-021).
+      - dependency-name: torch
+      - dependency-name: torchvision
+      # Capped by docling (typer<0.28); see STANDARDS.md §13.
+      - dependency-name: typer
+        update-types: [version-update:semver-minor, version-update:semver-major]
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly }
     groups: { web-minor: { update-types: [minor, patch] } }
+    ignore:
+      # ESLint 10 is not supported by eslint-config-next's plugins yet (DECISIONS.md D-012).
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: "@eslint/js"
+        update-types: [version-update:semver-major]
+      # TypeScript 7 is outside typescript-eslint's peer range (DECISIONS.md D-008).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker
     directories: [/api, /mcp-server]
     schedule: { interval: weekly }
