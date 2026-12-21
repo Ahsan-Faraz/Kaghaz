@@ -1,0 +1,136 @@
+"""Operator CLI for the public law corpus.
+
+    uv run kaghaz-corpus ingest --manifest data/corpus.toml [--inline]
+
+Reads PDFs listed in the manifest from data/raw/, validates and stores them as public
+documents (role kaghaz_ingest), then queues ingestion (or runs it inline with --inline).
+"""
+
+import argparse
+import tomllib
+from datetime import date
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from kaghaz.core.config import get_settings
+from kaghaz.core.enums import DocumentKind, DocumentStatus
+from kaghaz.core.logging import configure_logging
+from kaghaz.db.models import Document
+from kaghaz.ingest.intake import stage_file
+from kaghaz.ingest.pipeline import ingest_document
+from kaghaz.jobs.queue import CeleryJobQueue
+from kaghaz_worker.runtime import WorkerRuntime, get_runtime
+
+
+class CorpusEntry(BaseModel):
+    """One manifest entry (also documented in data/SOURCES.md)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    file: str = Field(pattern=r"^[A-Za-z0-9._-]+\.pdf$")
+    title: str = Field(min_length=3, max_length=300)
+    kind: Literal["law", "sro", "circular", "finance_act"]
+    source_url: HttpUrl
+    source_version: str | None = Field(default=None, max_length=100)
+    published_at: date | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
+
+
+class Manifest(BaseModel):
+    """The corpus manifest file."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    document: list[CorpusEntry]
+
+
+async def _register(
+    session: AsyncSession, runtime: WorkerRuntime, entry: CorpusEntry, raw_dir: Path
+) -> tuple[Document, bool]:
+    settings = runtime.settings
+    staged = stage_file(
+        runtime.store,
+        raw_dir / entry.file,
+        tenant_id=None,
+        max_bytes=settings.corpus_max_mb * 1_048_576,
+        max_pages=settings.corpus_max_pages,
+    )
+    sha = bytes.fromhex(staged.info.sha256_hex)
+    existing = (
+        await session.scalars(
+            select(Document).where(Document.tenant_id.is_(None), Document.sha256 == sha)
+        )
+    ).first()
+    if existing is not None:
+        return existing, False
+    document = Document(
+        tenant_id=None,
+        kind=DocumentKind(entry.kind).value,
+        title=entry.title,
+        source_url=str(entry.source_url),
+        source_version=entry.source_version,
+        storage_key=staged.storage_key,
+        sha256=sha,
+        size_bytes=staged.info.size_bytes,
+        published_at=entry.published_at,
+        effective_from=entry.effective_from,
+        effective_to=entry.effective_to,
+        status=DocumentStatus.QUEUED.value,
+        page_count=staged.info.page_count,
+    )
+    session.add(document)
+    await session.commit()
+    return document, True
+
+
+def load_manifest(manifest_path: Path) -> Manifest:
+    """Parse and validate a corpus manifest."""
+    return Manifest.model_validate(tomllib.loads(manifest_path.read_text(encoding="utf-8")))
+
+
+async def ingest_manifest(manifest: Manifest, raw_dir: Path, *, inline: bool) -> None:
+    """Register every manifest entry and ingest it (inline or via the queue)."""
+    runtime = get_runtime()
+    queue = None if inline else CeleryJobQueue(str(runtime.settings.redis_url))
+    for entry in manifest.document:
+        async with runtime.session_for(None) as session:
+            document, created = await _register(session, runtime, entry, raw_dir)
+            state = "new " if created else "seen"
+            print(f"{state} {document.id} {entry.file} ({document.page_count} pages)")  # noqa: T201
+            if document.status == DocumentStatus.READY.value:
+                continue
+            if inline:
+                status = DocumentStatus.PROCESSING
+                while status == DocumentStatus.PROCESSING:
+                    status = await ingest_document(
+                        session,
+                        runtime.store,
+                        document.id,
+                        options=runtime.options,
+                        layout=runtime.layout(),
+                    )
+                print(f"     -> {status.value}")  # noqa: T201
+            elif queue is not None:
+                await queue.enqueue_ingest(document.id, None)
+
+
+def main() -> None:
+    """Entry point for ``kaghaz-corpus``."""
+    parser = argparse.ArgumentParser(prog="kaghaz-corpus")
+    sub = parser.add_subparsers(dest="command", required=True)
+    ingest = sub.add_parser("ingest", help="register and ingest PDFs listed in a manifest")
+    ingest.add_argument("--manifest", type=Path, default=Path("data/corpus.toml"))
+    ingest.add_argument(
+        "--inline", action="store_true", help="ingest in this process, not the queue"
+    )
+    args = parser.parse_args()
+    configure_logging(get_settings().log_level, json=False)
+    runtime = get_runtime()
+    manifest = load_manifest(args.manifest)
+    raw_dir = args.manifest.parent / "raw"
+    runtime.loop.run_until_complete(ingest_manifest(manifest, raw_dir, inline=args.inline))

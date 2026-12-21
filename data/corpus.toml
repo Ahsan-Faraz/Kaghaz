@@ -1,0 +1,74 @@
+# Public law corpus manifest, read by:  uv run kaghaz-corpus ingest --manifest data/corpus.toml
+# Each file must be in data/raw/ (gitignored) and listed in data/SOURCES.md.
+# `file` is a bare filename; `kind` is law | sro | circular | finance_act.
+# Versions are as FBR labels them; effective dates for version filtering come in milestone 5.
+
+[[document]]
+file = "ito-2001-amended-2026-06-30.pdf"
+title = "Income Tax Ordinance, 2001 (amended up to 30.06.2026)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/2026724177725705IncomeTaxOrdinanace2001.pdf"
+source_version = "Amended up to 30.06.2026"
+
+[[document]]
+file = "ito-2001-amended-2025-07-31.pdf"
+title = "Income Tax Ordinance, 2001 (amended up to 31.07.2025)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/2025881983148210Income-Tax-Ordinance,-2001-Amended-upto-31.07.2025.pdf"
+source_version = "Amended up to 31.07.2025"
+
+[[document]]
+file = "sta-1990-updated-2026-06-30.pdf"
+title = "Sales Tax Act, 1990 (updated up to 30.06.2026)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/20267171373418951SalesTaxAct1990updatedupto30.06.2026.pdf"
+source_version = "Updated up to 30.06.2026"
+
+[[document]]
+file = "sta-1990-updated-2025-06-30.pdf"
+title = "Sales Tax Act, 1990 (updated up to 30.06.2025)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/202586148252375SalesTaxActupdatedupto2025-26.pdf"
+source_version = "Updated up to 30.06.2025"
+
+[[document]]
+file = "fea-2005-updated-2026-06-30.pdf"
+title = "Federal Excise Act, 2005 (updated up to 30.06.2026)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/20267171373633512FEDAct2005updatedupto30-06-2026.pdf"
+source_version = "Updated up to 30.06.2026"
+
+[[document]]
+file = "customs-act-1969-amended-2026-06-30.pdf"
+title = "Customs Act, 1969 (amended up to 30.06.2026)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/20268241784853463Customs-Act-1969.pdf"
+source_version = "Amended up to 30.06.2026"
+
+[[document]]
+file = "income-tax-rules-2002-amended-2026-09-15.pdf"
+title = "Income Tax Rules, 2002 (amended up to 15.09.2026)"
+kind = "law"
+source_url = "https://download1.fbr.gov.pk/Docs/20269211394336470IncomeTaxRules2002.pdf"
+source_version = "Amended up to 15.09.2026"
+
+[[document]]
+file = "finance-act-2026.pdf"
+title = "Finance Act, 2026"
+kind = "finance_act"
+source_url = "https://download1.fbr.gov.pk/Docs/20266291261044366FinanceAct2026.pdf"
+source_version = "As enacted"
+
+[[document]]
+file = "finance-act-2025.pdf"
+title = "Finance Act, 2025"
+kind = "finance_act"
+source_url = "https://download1.fbr.gov.pk/Docs/2025629106147620FInanceAct2025.pdf"
+source_version = "As enacted"
+
+[[document]]
+file = "it-circular-02-2026-27.pdf"
+title = "Income Tax Circular No. 02 of 2026-27 (Finance Act, 2026 amendments)"
+kind = "circular"
+source_url = "https://download1.fbr.gov.pk/Docs/202698139527880CircularNo.2of2026-27.pdf"
+source_version = "Dated 08.09.2026"
