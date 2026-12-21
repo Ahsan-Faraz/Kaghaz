@@ -4,6 +4,7 @@ from collections.abc import Iterator
 
 import pymupdf
 import pytest
+from cryptography.fernet import Fernet
 
 from kaghaz.core.config import get_settings
 
@@ -12,7 +13,8 @@ BASE_ENV = {
     "KAGHAZ_DATABASE_URL": "postgresql+asyncpg://kaghaz_app:unused@localhost:1/unused",
     "KAGHAZ_REDIS_URL": "redis://localhost:1/0",
     "KAGHAZ_JWT_SECRET": "test-secret-test-secret-test-secret-0000",
-    "KAGHAZ_PII_ENCRYPTION_KEYS": "dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMDAwMDA=",
+    # Generated per run: no key material in the repo (gitleaks).
+    "KAGHAZ_PII_ENCRYPTION_KEYS": Fernet.generate_key().decode(),
     "KAGHAZ_LLM_PROVIDER": "fake",
     "KAGHAZ_REFRESH_COOKIE_SECURE": "false",
 }

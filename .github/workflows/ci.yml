@@ -28,7 +28,12 @@ jobs:
       - name: Tests (unit + integration + security)
         run: uv run pytest --cov --cov-report=xml
       - name: Dependency audit
-        run: uv export --frozen --all-packages --no-hashes --format requirements-txt > /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
+        # Audit the exact lock (no re-resolve). "+cpu" torch builds are not on PyPI; they share the
+        # upstream release's advisories, so the local tag is stripped for the lookup.
+        run: |
+          uv export --frozen --all-packages --no-hashes --no-emit-workspace --format requirements-txt \
+            | sed 's/+cpu//' > /tmp/req.txt
+          uv run pip-audit -r /tmp/req.txt --disable-pip --no-deps --strict
 
   secrets:
     runs-on: ubuntu-latest

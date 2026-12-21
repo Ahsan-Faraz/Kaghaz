@@ -1,0 +1,2 @@
+# Test-only Fernet key once hardcoded in a fixture (now generated per run). Not a real secret.
+ff023deff66008ed32cd225c63414ce782fcca07:api/tests/conftest.py:generic-api-key:15
