@@ -35,13 +35,14 @@ RUN groupadd --system --gid 10001 kaghaz \
 WORKDIR /app
 # Mount points for named volumes: created here so the non-root user owns them.
 RUN mkdir -p /models /data/uploads && chown -R kaghaz:kaghaz /models /data
-COPY --from=builder --chown=kaghaz:kaghaz /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/models \
     HF_HUB_DISABLE_TELEMETRY=1
 
 # ---------- api
 FROM runtime AS api
+# --link: the same layer in both images, and independent of what is below it.
+COPY --link --from=builder --chown=10001:10001 /app/.venv /app/.venv
 COPY --chown=kaghaz:kaghaz api/alembic.ini api/alembic.ini
 COPY --chown=kaghaz:kaghaz api/migrations api/migrations
 USER kaghaz
@@ -51,11 +52,15 @@ HEALTHCHECK --interval=15s --timeout=3s --retries=5 \
 CMD ["uvicorn", "kaghaz.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", \
      "--workers", "1", "--proxy-headers", "--no-server-header"]
 
-# ---------- worker (adds OCR system packages)
-FROM runtime AS worker
+# ---------- OCR system packages: before our code, so a code change does not reinstall them
+FROM runtime AS ocr
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-urd \
  && rm -rf /var/lib/apt/lists/*
+
+# ---------- worker
+FROM ocr AS worker
+COPY --link --from=builder --chown=10001:10001 /app/.venv /app/.venv
 USER kaghaz
 CMD ["celery", "-A", "kaghaz_worker.celery_app:celery_app", "worker", \
      "-Q", "ingest,embed", "--concurrency=1", "--pool=solo", "--loglevel=INFO"]
