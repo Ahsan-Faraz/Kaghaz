@@ -6,17 +6,17 @@ current tenant's own chunks.
 
 import re
 from collections.abc import Sequence
-from uuid import UUID
 
-from sqlalchemy import bindparam, select, text
+from sqlalchemy import ColumnElement, Integer, and_, bindparam, or_, select, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import Uuid
 
 from kaghaz.db.models import Chunk, Document
-from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz.rag.schemas import RetrievedChunk, SearchScope
 
 MAX_CANDIDATES = 200
+EVERYTHING = SearchScope()
 _BM25_K1 = 1.2  # standard values; not tuned on the golden set
 _BM25_B = 0.75
 
@@ -44,13 +44,18 @@ WITH terms AS (
 SELECT p.id,
        sum(r.idf * p.tf * (:k1 + 1) / (p.tf + :k1 * (1 - :b + :b * p.len / s.avg_len))) AS score
 FROM postings p JOIN rarity r USING (lexeme) CROSS JOIN stats s
-WHERE CAST(:document_ids AS uuid[]) IS NULL OR p.id IN (
-    SELECT id FROM chunks WHERE document_id = ANY(CAST(:document_ids AS uuid[]))
+WHERE p.id IN (
+    SELECT id FROM chunks
+    WHERE (CAST(:document_ids AS uuid[]) IS NULL OR document_id = ANY(:document_ids))
+      AND (CAST(:tax_year AS int) IS NULL OR tenant_id IS NOT NULL
+           OR (tax_year_from <= :tax_year AND coalesce(tax_year_to, :tax_year) >= :tax_year))
 )
 GROUP BY p.id
 ORDER BY score DESC, p.id
 LIMIT :limit
-""").bindparams(bindparam("document_ids", type_=ARRAY(Uuid())))
+""").bindparams(
+    bindparam("document_ids", type_=ARRAY(Uuid())), bindparam("tax_year", type_=Integer())
+)
 
 
 async def vector_search(
@@ -59,7 +64,7 @@ async def vector_search(
     *,
     model_id: str,
     limit: int = 50,
-    document_ids: Sequence[UUID] | None = None,
+    scope: SearchScope = EVERYTHING,
 ) -> list[RetrievedChunk]:
     """Nearest chunks by cosine similarity.
 
@@ -68,7 +73,7 @@ async def vector_search(
         query_vector: Unit-length query embedding.
         model_id: Only compare with vectors made by this model.
         limit: Number of results (1 to 200).
-        document_ids: Restrict to these documents, or ``None`` for everything visible.
+        scope: Tax year and documents to search.
 
     Returns:
         Results, most similar first.
@@ -87,12 +92,10 @@ async def vector_search(
     stmt = (
         select(Chunk, Document.title, distance.label("distance"))
         .join(Document, Document.id == Chunk.document_id)
-        .where(Chunk.embedding_model == model_id)
+        .where(Chunk.embedding_model == model_id, *_within(scope))
         .order_by(distance)
         .limit(limit)
     )
-    if document_ids is not None:
-        stmt = stmt.where(Chunk.document_id.in_(document_ids))
     return [
         _to_result(chunk, title, 1.0 - float(dist))
         for chunk, title, dist in (await session.execute(stmt)).all()
@@ -104,7 +107,7 @@ async def keyword_search(
     question: str,
     *,
     limit: int = 50,
-    document_ids: Sequence[UUID] | None = None,
+    scope: SearchScope = EVERYTHING,
 ) -> list[RetrievedChunk]:
     """Chunks ranked by BM25: strong on exact legal terms and SRO numbers.
 
@@ -117,7 +120,7 @@ async def keyword_search(
         session: Scoped session (RLS applies).
         question: Plain text; it is never parsed as search syntax.
         limit: Number of results (1 to 200).
-        document_ids: Restrict to these documents, or ``None`` for everything visible.
+        scope: Tax year and documents to search.
 
     Returns:
         Results, best first; empty when no word matches.
@@ -131,7 +134,8 @@ async def keyword_search(
         "k1": _BM25_K1,
         "b": _BM25_B,
         "limit": limit,
-        "document_ids": list(document_ids) if document_ids is not None else None,
+        "document_ids": list(scope.document_ids) if scope.document_ids is not None else None,
+        "tax_year": scope.tax_year.value if scope.tax_year else None,
     }
     scores = {row.id: float(row.score) for row in await session.execute(_BM25_SQL, params)}
     stmt = (
@@ -155,7 +159,7 @@ async def section_search(
     *,
     model_id: str,
     limit: int = 50,
-    document_ids: Sequence[UUID] | None = None,
+    scope: SearchScope = EVERYTHING,
 ) -> list[RetrievedChunk]:
     """Chunks of the sections a question names, closest in meaning first.
 
@@ -175,12 +179,14 @@ async def section_search(
     stmt = (
         select(Chunk, Document.title, distance)
         .join(Document, Document.id == Chunk.document_id)
-        .where(Chunk.hierarchy["section"].astext.in_(numbers), Chunk.embedding_model == model_id)
+        .where(
+            Chunk.hierarchy["section"].astext.in_(numbers),
+            Chunk.embedding_model == model_id,
+            *_within(scope),
+        )
         .order_by(distance)
         .limit(limit)
     )
-    if document_ids is not None:
-        stmt = stmt.where(Chunk.document_id.in_(document_ids))
     return [
         _to_result(chunk, title, 1.0 - float(dist))
         for chunk, title, dist in (await session.execute(stmt)).all()
@@ -190,6 +196,20 @@ async def section_search(
 def _check_limit(limit: int) -> None:
     if not 1 <= limit <= MAX_CANDIDATES:
         raise ValueError(f"limit must be between 1 and {MAX_CANDIDATES}")
+
+
+def _within(scope: SearchScope) -> list[ColumnElement[bool]]:
+    conditions: list[ColumnElement[bool]] = []
+    if scope.document_ids is not None:
+        conditions.append(Chunk.document_id.in_(scope.document_ids))
+    if scope.tax_year is not None:
+        year = scope.tax_year.value
+        in_force = and_(
+            Chunk.tax_year_from <= year,
+            or_(Chunk.tax_year_to.is_(None), Chunk.tax_year_to >= year),
+        )
+        conditions.append(or_(Chunk.tenant_id.is_not(None), in_force))
+    return conditions
 
 
 def _to_result(chunk: Chunk, title: str, score: float) -> RetrievedChunk:
@@ -202,4 +222,8 @@ def _to_result(chunk: Chunk, title: str, score: float) -> RetrievedChunk:
         page_start=chunk.page_start,
         page_end=chunk.page_end,
         score=score,
+        source_version=chunk.source_version,
+        tax_year_from=chunk.tax_year_from,
+        tax_year_to=chunk.tax_year_to,
+        amended_by=tuple(chunk.amended_by),
     )

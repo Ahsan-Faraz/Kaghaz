@@ -5,8 +5,9 @@ run continues where it stopped instead of embedding everything again.
 """
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from enum import StrEnum
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from sqlalchemy import bindparam, delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.enums import DocumentStatus
+from kaghaz.core.types import TaxYear
 from kaghaz.db.models import Chunk, Document, Page, PageLine
 from kaghaz.ingest.chunk import Chunk as ChunkData
 from kaghaz.ingest.chunk import ChunkOptions, DocumentInfo, chunk_document
@@ -58,7 +60,8 @@ async def index_document(
         embedder: Loaded embedding model.
         document_id: Document to index; it must be ``ready``.
         options: Batch sizes and chunking limits.
-        rebuild: Drop existing chunks first (after a change to the chunker).
+        rebuild: Replace the chunks (after a change to the chunker). Unchanged text keeps its
+            vector; run ``apply_versions`` afterwards to restore the tax years.
 
     Returns:
         ``PARTIAL`` while chunks remain to be embedded, else ``INDEXED`` or ``SKIPPED``.
@@ -71,11 +74,13 @@ async def index_document(
         log.info("index_skipped_tenant_document", document_id=str(document_id))
         return IndexStatus.SKIPPED
 
+    known: dict[str, list[float]] = {}
     if rebuild:
+        known = await _known_vectors(session, document_id, embedder.model_id)
         await session.execute(delete(Chunk).where(Chunk.document_id == document_id))
         await _set_indexed(session, document_id, done=False)
     if not await _has_chunks(session, document_id):
-        await _create_chunks(session, embedder, document, options)
+        await _create_chunks(session, embedder, document, options, known)
         await session.commit()
 
     for _ in range(options.batches_per_run):
@@ -102,15 +107,36 @@ async def _set_indexed(session: AsyncSession, document_id: UUID, *, done: bool) 
 
 
 async def _create_chunks(
-    session: AsyncSession, embedder: Embedder, document: Document, options: IndexOptions
+    session: AsyncSession,
+    embedder: Embedder,
+    document: Document,
+    options: IndexOptions,
+    known: Mapping[str, list[float]],
 ) -> None:
     lines = await _load_lines(session, document.id)
     info = DocumentInfo(title=document.title, kind=document.kind)
     chunks = await asyncio.to_thread(_build_chunks, lines, info, embedder, options)
-    rows = [_to_row(document, number, chunk) for number, chunk in enumerate(chunks, start=1)]
+    rows = [
+        _to_row(document, number, chunk)
+        | {
+            "embedding": known.get(chunk.text),
+            "embedding_model": embedder.model_id if chunk.text in known else None,
+        }
+        for number, chunk in enumerate(chunks, start=1)
+    ]
     for start in range(0, len(rows), _INSERT_BATCH):
         await session.execute(insert(Chunk), rows[start : start + _INSERT_BATCH])
-    log.info("chunks_created", document_id=str(document.id), chunks=len(rows))
+    log.info("chunks_created", document_id=str(document.id), chunks=len(rows), reused=len(known))
+
+
+async def _known_vectors(
+    session: AsyncSession, document_id: UUID, model_id: str
+) -> dict[str, list[float]]:
+    """Vectors to keep across a rebuild: the same text and model give the same vector."""
+    stmt = select(Chunk.text, Chunk.embedding).where(
+        Chunk.document_id == document_id, Chunk.embedding_model == model_id
+    )
+    return {row.text: row.embedding for row in await session.execute(stmt)}
 
 
 def _build_chunks(
@@ -161,9 +187,15 @@ def _to_row(document: Document, number: int, chunk: ChunkData) -> dict[str, obje
         "text": chunk.text,
         "effective_from": document.effective_from,
         "effective_to": document.effective_to,
+        "tax_year_from": _tax_year(document.effective_from),
+        "tax_year_to": _tax_year(document.effective_to),
         "source_version": document.source_version,
         "token_count": chunk.token_count,
     }
+
+
+def _tax_year(day: date | None) -> int | None:
+    return TaxYear.containing(day).value if day else None
 
 
 async def _embed_batch(

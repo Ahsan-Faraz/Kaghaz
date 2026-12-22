@@ -17,6 +17,7 @@ from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.embed import IndexOptions, IndexStatus, index_document
 from kaghaz.rag.hybrid import hybrid_search
 from kaghaz.rag.retrieve import keyword_search, section_search, vector_search
+from kaghaz.rag.schemas import SearchScope
 
 pytestmark = pytest.mark.integration
 
@@ -128,12 +129,15 @@ async def test_indexing_resumes_and_embeds_each_chunk_once(public_document) -> N
     assert indexed_at is not None
 
 
-async def test_rebuild_replaces_chunks_instead_of_adding(public_document) -> None:
+async def test_rebuild_replaces_chunks_and_keeps_vectors_of_unchanged_text(
+    public_document,
+) -> None:
+    embedder = HashingEmbedder()
     async with _session(None) as session:
         for rebuild in (False, True):
             await index_document(
                 session,
-                HashingEmbedder(),
+                embedder,
                 public_document,
                 options=IndexOptions(),
                 rebuild=rebuild,
@@ -143,6 +147,7 @@ async def test_rebuild_replaces_chunks_instead_of_adding(public_document) -> Non
         )
 
     assert count == len(LAW)
+    assert embedder.embedded == len(LAW)
 
 
 async def test_tenant_searches_public_law_and_gets_the_right_section(
@@ -291,8 +296,12 @@ async def test_keyword_search_can_be_limited_to_documents(public_document) -> No
     await _index(public_document)
 
     async with _session(None) as session:
-        inside = await keyword_search(session, "appeal", document_ids=[public_document])
-        outside = await keyword_search(session, "appeal", document_ids=[uuid.uuid4()])
+        inside = await keyword_search(
+            session, "appeal", scope=SearchScope(document_ids=[public_document])
+        )
+        outside = await keyword_search(
+            session, "appeal", scope=SearchScope(document_ids=[uuid.uuid4()])
+        )
 
     assert (len(inside), outside) == (1, [])
 

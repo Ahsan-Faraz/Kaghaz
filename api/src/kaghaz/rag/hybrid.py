@@ -6,8 +6,8 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kaghaz.rag.retrieve import keyword_search, section_search, vector_search
-from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz.rag.retrieve import EVERYTHING, keyword_search, section_search, vector_search
+from kaghaz.rag.schemas import RetrievedChunk, SearchScope
 
 RRF_K = 60
 
@@ -45,19 +45,19 @@ async def hybrid_search(
     model_id: str,
     limit: int = 50,
     candidates: int = 50,
-    document_ids: Sequence[UUID] | None = None,
+    scope: SearchScope = EVERYTHING,
 ) -> list[RetrievedChunk]:
     """Vector, keyword and named-section search over the same visible chunks, fused by rank."""
     vector = await vector_search(
-        session, query_vector, model_id=model_id, limit=candidates, document_ids=document_ids
+        session, query_vector, model_id=model_id, limit=candidates, scope=scope
     )
-    keyword = await keyword_search(session, question, limit=candidates, document_ids=document_ids)
+    keyword = await keyword_search(session, question, limit=candidates, scope=scope)
     named = await section_search(
         session,
         question,
         query_vector,
         model_id=model_id,
         limit=candidates,
-        document_ids=document_ids,
+        scope=scope,
     )
     return fuse([vector, keyword, named], limit=limit)
