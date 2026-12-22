@@ -16,7 +16,11 @@ from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.embed import IndexOptions
 from kaghaz.ingest.layout import DoclingLayoutAnalyzer, LayoutAnalyzer
 from kaghaz.ingest.pipeline import IngestOptions
+from kaghaz.llm.adapter import LLM
+from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import Embedder, SentenceTransformerEmbedder
+from kaghaz.ml.reranker import CrossEncoderReranker, Reranker
+from kaghaz.rag.pipeline import Models
 from kaghaz.storage.files import FileStore
 
 
@@ -31,6 +35,8 @@ class WorkerRuntime:
     store: FileStore
     _layout: LayoutAnalyzer | None = field(default=None, init=False)
     _embedder: Embedder | None = field(default=None, init=False)
+    _reranker: Reranker | None = field(default=None, init=False)
+    _llm: LLM | None = field(default=None, init=False)
 
     @property
     def options(self) -> IngestOptions:
@@ -58,6 +64,14 @@ class WorkerRuntime:
                 self.settings.embedding_model, batch_size=self.settings.embed_batch_size
             )
         return self._embedder
+
+    def models(self) -> Models:
+        """Everything needed to answer a question, loaded on first use and then reused."""
+        if self._reranker is None:
+            self._reranker = CrossEncoderReranker(self.settings.reranker_model)
+        if self._llm is None:
+            self._llm = create_llm(self.settings)
+        return Models(self.embedder(), self._reranker, self._llm)
 
     def layout(self) -> LayoutAnalyzer | None:
         """Docling analyzer, created on first use and then reused (models load once)."""

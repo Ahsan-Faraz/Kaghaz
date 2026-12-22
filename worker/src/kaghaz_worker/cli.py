@@ -4,6 +4,7 @@
     uv run kaghaz-corpus index [--rebuild]
     uv run kaghaz-corpus versions --manifest data/corpus.toml
     uv run kaghaz-corpus search "time limit to file an appeal in tax year 2026"
+    uv run kaghaz-corpus ask "advance tax on buying property in tax year 2024"
 
 Reads PDFs listed in the manifest from data/raw/, validates and stores them as public
 documents (role kaghaz_ingest), then queues ingestion (or runs it inline with --inline).
@@ -31,6 +32,7 @@ from kaghaz.ingest.pipeline import ingest_document
 from kaghaz.ingest.versions import apply_versions
 from kaghaz.jobs.queue import CeleryJobQueue
 from kaghaz.rag.hybrid import hybrid_search
+from kaghaz.rag.pipeline import AnswerOptions, answer_question
 from kaghaz.rag.schemas import SearchScope
 from kaghaz.rag.timefilter import amendment_notes, choose_tax_year
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
@@ -202,6 +204,35 @@ async def search_corpus(query: str, *, limit: int) -> None:
             print(f"   changed by {note.act_title} from tax year {note.from_tax_year}")  # noqa: T201
 
 
+async def ask(question: str) -> None:
+    """Print a checked answer with its sources, or the refusal."""
+    runtime = get_runtime()
+    async with runtime.session_for(None) as session:
+        answer = await answer_question(
+            session,
+            question,
+            runtime.models(),
+            today=datetime.now(_PAKISTAN).date(),
+            options=AnswerOptions.from_settings(runtime.settings),
+        )
+        cited = {n for claim in answer.claims for n in claim.citations}
+        notes = await amendment_notes(session, [answer.sources[n - 1] for n in sorted(cited)])
+    print(f"tax year {answer.tax_year}{' (assumed)' if answer.tax_year_assumed else ''}")  # noqa: T201
+    if answer.refusal:
+        print(f"no answer ({answer.refusal.value}): {answer.clarifying_question}")  # noqa: T201
+    for claim in answer.claims:
+        print(f"- {claim.text} {list(claim.citations)} ({claim.verdict.value})")  # noqa: T201
+    for claim in answer.removed:
+        print(f"  removed: {claim.text} ({claim.reason})")  # noqa: T201
+    for n in sorted(cited):
+        source = answer.sources[n - 1]
+        crumb = source.text.partition("\n")[0]
+        print(f"[{n}] p.{source.page_start} {crumb} [{source.source_version}]")  # noqa: T201
+    for note in notes:
+        print(f"changed by {note.act_title} from tax year {note.from_tax_year}")  # noqa: T201
+    print("General information only. Not legal or tax advice.")  # noqa: T201
+
+
 def main() -> None:
     """Entry point for ``kaghaz-corpus``."""
     parser = argparse.ArgumentParser(prog="kaghaz-corpus")
@@ -218,6 +249,8 @@ def main() -> None:
     search = sub.add_parser("search", help="hybrid search in the law of the year asked about")
     search.add_argument("query")
     search.add_argument("--limit", type=int, default=5)
+    question = sub.add_parser("ask", help="answer a question with checked citations")
+    question.add_argument("question")
     args = parser.parse_args()
     configure_logging(get_settings().log_level, json=False)
     loop = get_runtime().loop
@@ -225,6 +258,8 @@ def main() -> None:
         loop.run_until_complete(index_corpus(rebuild=args.rebuild))
     elif args.command == "versions":
         loop.run_until_complete(version_corpus(load_manifest(args.manifest)))
+    elif args.command == "ask":
+        loop.run_until_complete(ask(args.question))
     elif args.command == "search":
         loop.run_until_complete(search_corpus(args.query, limit=args.limit))
     else:
