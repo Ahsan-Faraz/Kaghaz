@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from kaghaz.db.models import Chunk, Document
 from kaghaz.ml.embedder import Embedder
 from kaghaz.ml.reranker import Reranker
-from kaghaz.rag.hybrid import fuse
+from kaghaz.rag.hybrid import hybrid_search
 from kaghaz.rag.rerank import rerank
 from kaghaz.rag.retrieve import keyword_search, vector_search
 from kaghaz.rag.schemas import RetrievedChunk
@@ -81,7 +81,10 @@ async def run_strategies(
             )
         with _timed(timings, "bm25"):
             by_keyword = await keyword_search(session, question, limit=DEPTH)
-        fused = fuse([by_vector, by_keyword], limit=DEPTH)
+        with _timed(timings, "hybrid"):  # the function the product calls, all searches included
+            fused = await hybrid_search(
+                session, question, vector, model_id=embedder.model_id, limit=DEPTH
+            )
         with _timed(timings, "rerank"):
             reranked = await rerank(question, fused, reranker, limit=DEPTH)
         rankings = (by_vector, by_keyword, fused, reranked)

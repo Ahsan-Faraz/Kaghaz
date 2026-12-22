@@ -5,6 +5,7 @@ import pytest
 
 from kaghaz.rag.hybrid import fuse
 from kaghaz.rag.rerank import rerank
+from kaghaz.rag.retrieve import section_numbers
 from kaghaz.rag.schemas import RetrievedChunk
 
 pytestmark = pytest.mark.unit
@@ -53,3 +54,18 @@ async def test_reranker_reorders_limits_and_applies_the_threshold() -> None:
 
 async def test_reranking_nothing_returns_nothing() -> None:
     assert await rerank("q", [], LengthReranker()) == []
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("What does section 114(1) say?", ["114"]),
+        ("Notice u/s 122 and Sec. 236k", ["122", "236K"]),
+        ("rule 44 aur dafa 114, section 114", ["44", "114"]),
+        ("دفعہ 114 کیا ہے؟", ["114"]),
+        ("Is the tax 114 rupees in 2026?", []),
+        ("the intersection 5 road", []),
+    ],
+)
+def test_section_numbers_are_read_only_after_a_section_word(question, expected) -> None:
+    assert section_numbers(question) == expected

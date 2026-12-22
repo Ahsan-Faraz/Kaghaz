@@ -16,7 +16,7 @@ from kaghaz.db.rls import bind_tenant
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.embed import IndexOptions, IndexStatus, index_document
 from kaghaz.rag.hybrid import hybrid_search
-from kaghaz.rag.retrieve import keyword_search, vector_search
+from kaghaz.rag.retrieve import keyword_search, section_search, vector_search
 
 pytestmark = pytest.mark.integration
 
@@ -263,21 +263,27 @@ async def test_keyword_and_hybrid_search_never_show_another_tenants_chunks(
 ) -> None:
     await _index(public_document)
     owner, other = make_account("Owner Co"), make_account("Other Co")
+    embedder = HashingEmbedder()
+    question = "synthetic private appeal section 1"
+    vector = embedder.embed([question])[0]
     async with _session(owner.tenant_id) as session:
         document_id = await _add_document(session, owner.tenant_id)
-        await session.execute(insert(Chunk).values(_chunk_values(document_id, owner.tenant_id)))
+        values = _chunk_values(document_id, owner.tenant_id) | {
+            "hierarchy": {"section": "1"},
+            "embedding": embedder.embed(["synthetic private text"])[0],
+            "embedding_model": embedder.model_id,
+        }
+        await session.execute(insert(Chunk).values(values))
         await session.commit()
         own = await keyword_search(session, "synthetic private")
+        named = await section_search(session, question, vector, model_id=embedder.model_id)
 
-    embedder = HashingEmbedder()
     async with _session(other.tenant_id) as session:
-        question = "synthetic private appeal"
         keyword = await keyword_search(session, question)
-        hybrid = await hybrid_search(
-            session, question, embedder.embed([question])[0], model_id=embedder.model_id
-        )
+        hybrid = await hybrid_search(session, question, vector, model_id=embedder.model_id)
 
     assert document_id in {h.document_id for h in own}
+    assert [h.document_id for h in named] == [document_id]
     assert {h.document_id for h in [*keyword, *hybrid]} == {public_document}
 
 
@@ -289,3 +295,19 @@ async def test_keyword_search_can_be_limited_to_documents(public_document) -> No
         outside = await keyword_search(session, "appeal", document_ids=[uuid.uuid4()])
 
     assert (len(inside), outside) == (1, [])
+
+
+async def test_naming_a_section_finds_that_section(public_document) -> None:
+    await _index(public_document)
+    embedder = HashingEmbedder()
+    question = "explain section 140"
+    vector = embedder.embed([question])[0]
+
+    async with _session(None) as session:
+        named = await section_search(session, question, vector, model_id=embedder.model_id)
+        unnamed = await section_search(session, "penalties", vector, model_id=embedder.model_id)
+        hybrid = await hybrid_search(session, question, vector, model_id=embedder.model_id)
+
+    assert [h.hierarchy["section"] for h in named] == ["140"]
+    assert unnamed == []
+    assert hybrid[0].hierarchy["section"] == "140"

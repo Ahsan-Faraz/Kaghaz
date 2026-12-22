@@ -4,6 +4,7 @@ Row-level security on the session decides which rows are visible: the public cor
 current tenant's own chunks.
 """
 
+import re
 from collections.abc import Sequence
 from uuid import UUID
 
@@ -18,6 +19,11 @@ from kaghaz.rag.schemas import RetrievedChunk
 MAX_CANDIDATES = 200
 _BM25_K1 = 1.2  # standard values; not tuned on the golden set
 _BM25_B = 0.75
+
+# Matches a number only after a section word: Sec. 236K, u/s 122, rule 44, dafa 114, دفعہ 114.
+_SECTION_REFERENCE = re.compile(
+    r"(?:\b(?:sections?|sec|rules?|u/s|dafa)\b\.?|دفعہ)\s*(\d{1,3}[A-Z]{0,3})\b", re.IGNORECASE
+)
 
 # Postgres' ts_rank ignores how rare a word is, so BM25 is computed here from the tsvector.
 # Every count runs under RLS: a tenant's scores never depend on another tenant's text.
@@ -100,7 +106,10 @@ async def keyword_search(
     limit: int = 50,
     document_ids: Sequence[UUID] | None = None,
 ) -> list[RetrievedChunk]:
-    """Chunks ranked by BM25: strong on section numbers, SRO numbers and exact legal terms.
+    """Chunks ranked by BM25: strong on exact legal terms and SRO numbers.
+
+    A section number alone is not enough: passages that cite a section often score above the
+    section itself. ``section_search`` covers that.
 
     Any matching word counts (OR), so extra words in a question never empty the result.
 
@@ -132,6 +141,50 @@ async def keyword_search(
     )
     found = {chunk.id: (chunk, title) for chunk, title in (await session.execute(stmt)).all()}
     return [_to_result(*found[chunk_id], score) for chunk_id, score in scores.items()]
+
+
+def section_numbers(question: str) -> list[str]:
+    """Section or rule numbers named in a question, for example ``["236K"]``."""
+    return list(dict.fromkeys(n.upper() for n in _SECTION_REFERENCE.findall(question)))
+
+
+async def section_search(
+    session: AsyncSession,
+    question: str,
+    query_vector: Sequence[float],
+    *,
+    model_id: str,
+    limit: int = 50,
+    document_ids: Sequence[UUID] | None = None,
+) -> list[RetrievedChunk]:
+    """Chunks of the sections a question names, closest in meaning first.
+
+    Several laws can share a section number, so the vector decides between them.
+
+    Returns:
+        Results, best first; empty when the question names no section.
+
+    Raises:
+        ValueError: If ``limit`` is out of range.
+    """
+    _check_limit(limit)
+    numbers = section_numbers(question)
+    if not numbers:
+        return []
+    distance = Chunk.embedding.cosine_distance(list(query_vector))
+    stmt = (
+        select(Chunk, Document.title, distance)
+        .join(Document, Document.id == Chunk.document_id)
+        .where(Chunk.hierarchy["section"].astext.in_(numbers), Chunk.embedding_model == model_id)
+        .order_by(distance)
+        .limit(limit)
+    )
+    if document_ids is not None:
+        stmt = stmt.where(Chunk.document_id.in_(document_ids))
+    return [
+        _to_result(chunk, title, 1.0 - float(dist))
+        for chunk, title, dist in (await session.execute(stmt)).all()
+    ]
 
 
 def _check_limit(limit: int) -> None:
