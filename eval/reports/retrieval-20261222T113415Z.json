@@ -1,0 +1,1358 @@
+{
+  "created_at": "20261222T113415Z",
+  "config": {
+    "git_sha": "be1731b",
+    "embedding_model": "BAAI/bge-m3@5617a9f6",
+    "reranker_model": "BAAI/bge-reranker-v2-m3@953dc6f6",
+    "median_seconds": {
+      "embed": 0.112,
+      "vector": 0.031,
+      "bm25": 0.224,
+      "hybrid": 0.262,
+      "rerank": 38.555
+    },
+    "indexed_chunks": 5365,
+    "golden_cases": 30,
+    "refusal_cases_not_scored_here": 2
+  },
+  "metrics": {
+    "vector": {
+      "all": {
+        "cases": 28,
+        "recall_at_5": 0.6428571428571429,
+        "recall_at_10": 0.75,
+        "mrr": 0.5709445316588174,
+        "ndcg_at_10": 0.6110548250118107
+      },
+      "en": {
+        "cases": 14,
+        "recall_at_5": 0.9285714285714286,
+        "recall_at_10": 0.9285714285714286,
+        "mrr": 0.7912087912087912,
+        "ndcg_at_10": 0.8214285714285714
+      },
+      "roman_ur": {
+        "cases": 8,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.25,
+        "mrr": 0.03869047619047619,
+        "ndcg_at_10": 0.08619256505516944
+      },
+      "ur": {
+        "cases": 6,
+        "recall_at_5": 0.8333333333333334,
+        "recall_at_10": 1.0,
+        "mrr": 0.7666666666666666,
+        "ndcg_at_10": 0.8199990966482242
+      }
+    },
+    "bm25": {
+      "all": {
+        "cases": 28,
+        "recall_at_5": 0.42857142857142855,
+        "recall_at_10": 0.5357142857142857,
+        "mrr": 0.2806639250527797,
+        "ndcg_at_10": 0.3373159652301655
+      },
+      "en": {
+        "cases": 14,
+        "recall_at_5": 0.6428571428571429,
+        "recall_at_10": 0.7857142857142857,
+        "mrr": 0.4459183673469388,
+        "ndcg_at_10": 0.5241609167727723
+      },
+      "roman_ur": {
+        "cases": 8,
+        "recall_at_5": 0.375,
+        "recall_at_10": 0.5,
+        "mrr": 0.20196659482758622,
+        "ndcg_at_10": 0.2633242739532278
+      },
+      "ur": {
+        "cases": 6,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0
+      }
+    },
+    "hybrid": {
+      "all": {
+        "cases": 28,
+        "recall_at_5": 0.6071428571428571,
+        "recall_at_10": 0.7142857142857143,
+        "mrr": 0.5195778255560864,
+        "ndcg_at_10": 0.5545668558099005
+      },
+      "en": {
+        "cases": 14,
+        "recall_at_5": 0.7857142857142857,
+        "recall_at_10": 0.8571428571428571,
+        "mrr": 0.6650793650793652,
+        "ndcg_at_10": 0.7013437540335701
+      },
+      "roman_ur": {
+        "cases": 8,
+        "recall_at_5": 0.125,
+        "recall_at_10": 0.25,
+        "mrr": 0.0796335005574136,
+        "ndcg_at_10": 0.09863310328973598
+      },
+      "ur": {
+        "cases": 6,
+        "recall_at_5": 0.8333333333333334,
+        "recall_at_10": 1.0,
+        "mrr": 0.7666666666666666,
+        "ndcg_at_10": 0.8199990966482242
+      }
+    },
+    "hybrid+rerank": {
+      "all": {
+        "cases": 28,
+        "recall_at_5": 0.7857142857142857,
+        "recall_at_10": 0.8928571428571429,
+        "mrr": 0.6843112244897959,
+        "ndcg_at_10": 0.7334293116005532
+      },
+      "en": {
+        "cases": 14,
+        "recall_at_5": 0.9285714285714286,
+        "recall_at_10": 1.0,
+        "mrr": 0.8125,
+        "ndcg_at_10": 0.8577143530001454
+      },
+      "roman_ur": {
+        "cases": 8,
+        "recall_at_5": 0.375,
+        "recall_at_10": 0.625,
+        "mrr": 0.2232142857142857,
+        "ndcg_at_10": 0.3160024728516816
+      },
+      "ur": {
+        "cases": 6,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_10": 1.0
+      }
+    }
+  },
+  "cases": {
+    "vector": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD"
+        ]
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual",
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual"
+        ]
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          13
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal",
+          "Income Tax Rules, 2002 > Chapter XVII > Rule 218: Appeal against a decision of Commissioner"
+        ]
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments"
+        ]
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds"
+        ]
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116A(1): Foreign income and assets statement"
+        ]
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed"
+        ]
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge"
+        ]
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA"
+        ]
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII"
+        ]
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II"
+        ]
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax"
+        ]
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years",
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records"
+        ]
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment",
+          "Finance Act, 2025 > Part I > Section 4(12): Amendments of the Customs Act, 1969 (IV of 1969)",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment"
+        ]
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Second Schedule > Part III",
+          "Income Tax Ordinance, 2001 > Second Schedule > Part III",
+          "Income Tax Circular No. 02 of 2026-27"
+        ]
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD"
+        ]
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC"
+        ]
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal"
+        ]
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27",
+          "Finance Act, 2025 > Part I > Section 14AE(50): Other measures for non-registration",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC"
+        ]
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5A): Advance tax paid by the taxpayer"
+        ]
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J"
+        ]
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 10(3): Refund of input tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(3): Refund of input tax",
+          "Sales Tax Act, 1990 > Twelfth Schedule"
+        ]
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year",
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD"
+        ]
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns"
+        ]
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV"
+        ]
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income",
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division IV > Section 32(1): Method of accounting"
+        ]
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible",
+          "Sales Tax Act, 1990 > Chapter II > Section 6(3): Time and manner of payment"
+        ]
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge"
+        ]
+      }
+    ],
+    "bm25": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents"
+        ]
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part IV > Section 95(1): Disposal of business by individual to wholly-owned company",
+          "Income Tax Ordinance, 2001 > Chapter V > Part IV > Section 95(1): Disposal of business by individual to wholly-owned company",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J"
+        ]
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          15
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XII > Rule 77: Prescribed form for appeal to the Appellate Tribunal",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal"
+        ]
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 123(1): Provisional assessment in certain cases"
+        ]
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds",
+          "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(2): The provisions of this Schedule shall not apply on tax collectible or deductible in case of the following sections"
+        ]
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets"
+        ]
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30(2)",
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30",
+          "Income Tax Ordinance, 2001 > Chapter VII > Part III > Section 105: Taxation of a permanent establishment in Pakistan of a non-resident person"
+        ]
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(2): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge"
+        ]
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA"
+        ]
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property",
+          "Income Tax Circular No. 02 of 2026-27"
+        ]
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IX > Section 60A(5): Workers’ Welfare Fund"
+        ]
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax"
+        ]
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Income Tax Rules, 2002 > Chapter XIIA > Rule 78K: Record keeping for due diligence procedures"
+        ]
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment",
+          "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J"
+        ]
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J"
+        ]
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant"
+        ]
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          32
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part IIH",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant"
+        ]
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          29
+        ],
+        "top": [
+          "Finance Act, 2025 > First Schedule",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)"
+        ]
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit",
+          "Income Tax Circular No. 02 of 2026-27",
+          "Finance Act, 2026 > Section 5(6): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001)"
+        ]
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer"
+        ]
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(3): Wealth statement"
+        ]
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year",
+          "Sales Tax Act, 1990 > Twelfth Schedule"
+        ]
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          null
+        ],
+        "top": []
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          null
+        ],
+        "top": []
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          null
+        ],
+        "top": []
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          null
+        ],
+        "top": []
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          null
+        ],
+        "top": []
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          null
+        ],
+        "top": []
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List"
+        ]
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual",
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual"
+        ]
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          9
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal"
+        ]
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments"
+        ]
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax"
+        ]
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets"
+        ]
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed"
+        ]
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge"
+        ]
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA"
+        ]
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property"
+        ]
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA"
+        ]
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax"
+        ]
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records"
+        ]
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment",
+          "Finance Act, 2025 > Part I > Section 4(12): Amendments of the Customs Act, 1969 (IV of 1969)"
+        ]
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Z",
+          "Income Tax Ordinance, 2001 > Second Schedule > Part III",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q"
+        ]
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          23
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Y",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD"
+        ]
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Income Tax Rules, 2002 > Chapter XIX > Part IIH"
+        ]
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal"
+        ]
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33D(1): Record, access and examination",
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit",
+          "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83E(2): Retention of records of beneficial owner"
+        ]
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing"
+        ]
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement"
+        ]
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          13
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Twelfth Schedule",
+          "Sales Tax Act, 1990 > Twelfth Schedule",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year"
+        ]
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year",
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD"
+        ]
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns"
+        ]
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV"
+        ]
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income",
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division IV > Section 32(1): Method of accounting"
+        ]
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible",
+          "Sales Tax Act, 1990 > Chapter II > Section 6(3): Time and manner of payment"
+        ]
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge"
+        ]
+      }
+    ],
+    "hybrid+rerank": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD"
+        ]
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual",
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual"
+        ]
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          8
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal",
+          "Income Tax Rules, 2002 > Chapter XVI > Part VI > Rule 194: Appeal"
+        ]
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments"
+        ]
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax"
+        ]
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets"
+        ]
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed"
+        ]
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge"
+        ]
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services"
+        ]
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001)",
+          "Income Tax Circular No. 02 of 2026-27"
+        ]
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA"
+        ]
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax"
+        ]
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years",
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years",
+          "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs"
+        ]
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment",
+          "Finance Act, 2025 > Part I > Section 4(12): Amendments of the Customs Act, 1969 (IV of 1969)"
+        ]
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III"
+        ]
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents"
+        ]
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records",
+          "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs"
+        ]
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals)",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal"
+        ]
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33D(1): Record, access and examination",
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit",
+          "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83A(1): Application of Chapter"
+        ]
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property"
+        ]
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-OA"
+        ]
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 7(1): Determination of tax liability",
+          "Sales Tax Act, 1990 > Chapter II > Section 7(1): Determination of tax liability",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year"
+        ]
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year",
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year",
+          "Income Tax Rules, 2002 > Chapter XII > Rule 76O(1): Explanation"
+        ]
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns"
+        ]
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax",
+          "Income Tax Ordinance, 2001 > First Schedule > Part II"
+        ]
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income",
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-W"
+        ]
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible",
+          "Sales Tax Act, 1990 > Chapter VII > Section 33(1): Offences, Penalties and Punishment"
+        ]
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1B): Default surcharge"
+        ]
+      }
+    ]
+  }
+}
