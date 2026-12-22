@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
     # Answering: candidates the reranker reads, and passages the model is given.
     rerank_candidates: int = Field(default=50, ge=1, le=200)
-    answer_sources: int = Field(default=6, ge=1, le=20)
+    answer_sources: int = Field(default=8, ge=1, le=20)
     # Passages the reranker scores below this are dropped; none left means refusal.
     answer_min_score: float = Field(default=0.0, ge=0, le=1)
     embed_batch_size: int = Field(default=16, ge=1, le=256)

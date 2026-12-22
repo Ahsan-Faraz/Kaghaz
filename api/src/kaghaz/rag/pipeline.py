@@ -45,7 +45,7 @@ class AnswerOptions:
     """Tunables (from Settings)."""
 
     candidates: int = 50
-    sources: int = 6
+    sources: int = 8
     min_score: float = 0.0
 
     @classmethod

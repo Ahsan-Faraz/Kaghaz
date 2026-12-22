@@ -23,8 +23,8 @@ async def rerank(
         candidates: Retrieved chunks, best first.
         reranker: Loaded cross-encoder.
         limit: Number of results to keep.
-        min_score: Drop candidates below this score. 0 keeps all; the threshold is calibrated
-            with the refusal cases in milestone 6.
+        min_score: Drop candidates below this score. 0 keeps all, and is the default: on the
+            golden set no cut-off separates questions to refuse from Roman Urdu ones to answer.
 
     Returns:
         The best candidates with the reranker's score; ties keep retrieval order.
