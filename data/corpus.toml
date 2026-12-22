@@ -93,3 +93,48 @@ language = "en"
 source_url = "https://download1.fbr.gov.pk/Docs/202698139527880CircularNo.2of2026-27.pdf"
 source_version = "Dated 08.09.2026"
 effective_from = 2026-07-01
+
+[[document]]
+file = "ito-2001-amended-2024-06-30.pdf"
+title = "Income Tax Ordinance, 2001 (amended up to 30.06.2024)"
+kind = "law"
+language = "en"
+source_url = "https://download1.fbr.gov.pk/Docs/2024751675120641IncomeTaxOrdinance,2001-amended-upto30.06.2024.pdf"
+source_version = "Amended up to 30.06.2024"
+effective_from = 2024-07-01
+
+[[document]]
+file = "ito-2001-amended-2023-06-30.pdf"
+title = "Income Tax Ordinance, 2001 (amended up to 30.06.2023)"
+kind = "law"
+language = "en"
+source_url = "https://download1.fbr.gov.pk/Docs/20237211872416372IncomeTaxOrdinance,2001Amendedupto30.06.2023.pdf"
+source_version = "Amended up to 30.06.2023"
+effective_from = 2023-07-01
+
+[[document]]
+file = "ito-2001-amended-2022-06-30.pdf"
+title = "Income Tax Ordinance, 2001 (amended up to 30.06.2022)"
+kind = "law"
+language = "en"
+source_url = "https://download1.fbr.gov.pk/Docs/20227141271849173IncomeTaxOrdinance2001Amendedupto30june2022.pdf"
+source_version = "Amended up to 30.06.2022"
+effective_from = 2022-07-01
+
+[[document]]
+file = "sta-1990-updated-2024-06-30.pdf"
+title = "Sales Tax Act, 1990 (updated up to 30.06.2024)"
+kind = "law"
+language = "en"
+source_url = "https://download1.fbr.gov.pk/Docs/20247231874252122SalesTaxAct,1990updatedbyFinanceAct,2024upto30.06.2024--12.07.2024.pdf"
+source_version = "Updated up to 30.06.2024"
+effective_from = 2024-07-01
+
+[[document]]
+file = "sta-1990-updated-2023-06-30.pdf"
+title = "Sales Tax Act, 1990 (updated up to 30.06.2023)"
+kind = "law"
+language = "en"
+source_url = "https://download1.fbr.gov.pk/Docs/20237418746219SalesTaxAct,1990withIndexupdatedupto30.06.2023.pdf"
+source_version = "Updated up to 30.06.2023"
+effective_from = 2023-07-01
