@@ -127,3 +127,27 @@ Newest last. Never delete an entry; supersede it.
 - **Decision:** `documents.language` picks the Tesseract model (`en` → `eng`, `ur` → `urd`, unknown/mixed → `KAGHAZ_OCR_LANGUAGES`, default `eng+urd` for tenant notices). The corpus manifest sets `language` per file. Every OCR line keeps its mean word confidence (0–1).
 - **Trade-off:** a mislabelled document gets the wrong model; tenant notices still use both models.
 - **Revisit:** milestone 3 — choose a confidence floor below which OCR lines are kept for highlighting but left out of chunk text, measured on retrieval eval.
+
+### D-025 · 2026-12-22 · accepted — Chunk only clean, current law: footnotes and repealed text are left out
+- **Context:** FBR's consolidated PDFs print amendment notes under the text, often with the full *repealed* wording or rate tables. In the Income Tax Ordinance about 40% of the characters are such notes. Recent repeals (2024–2026) are printed larger than the body, so a font-size rule alone let old tax slabs through as if they were current.
+- **Options:** (a) index everything and rely on the model to notice; (b) filter by font size; (c) filter by each document's own footnote size *and* by the wording of amendment notes.
+- **Decision:** (c), in `ingest/clean.py`, together with running heads, contents pages, watermarks and OCR lines below 0.6 confidence (`KAGHAZ_OCR_MIN_CONFIDENCE`). Raw lines stay in `page_lines`.
+- **Trade-off:** rules are tuned to FBR's layout. Known leftovers: a handful of chunks in the two Ordinance editions still contain part of a note, and about 5 pages of the Income Tax Rules lose some body text next to a note.
+- **Revisit:** milestone 5, which reads the same notes to build amendment history; milestone 4 for the 0.6 floor, which has not been tuned on an eval.
+
+### D-026 · 2026-12-22 · accepted — Sections must look like headings and continue the numbering
+- **Decision:** `ingest/legal.py` accepts a section only if it is bold or titled (`127. Appeal …—`) and its number moves forward by at most 25. Finance Acts additionally ignore quoted sections of other laws. One chunk is one subsection or clause: siblings merge up to 350 tokens, pieces over 512 are split at sentence ends with 15% overlap, and no chunk crosses a section.
+- **Why:** plain numbering also matches table rows, HS codes and quoted text.
+- **Trade-off:** a law that skips more than 25 section numbers would need a higher limit.
+
+### D-027 · 2026-12-22 · accepted — Tenant uploads are not chunked or embedded yet
+- **Decision:** `index_document` skips any document with a tenant. **Why:** masking (milestone 8) and the injection scan (milestone 9) must run before upload text is prepared for a model. **Revisit:** milestone 8.
+
+### D-028 · 2026-12-22 · accepted — Embeddings: BGE-M3 dense vectors, pinned revision, resumable
+- **Decision:** weights pinned by commit; each vector stores its `embedding_model`, and search compares only vectors from the same model. Chunks are saved first and embedded in committed batches, so an interrupted run continues. HNSW with iterative scans keeps results complete when RLS or document filters remove candidates.
+- **Trade-off:** changing the model means re-embedding everything.
+
+### D-029 · 2026-12-22 · accepted — Golden cases point to a law, a place and a phrase, not chunk ids
+- **Context:** CLAUDE.md §15 asks for expected chunk ids, but ids change on every re-chunk.
+- **Decision:** each expected passage names the law, section (or schedule division) and a phrase the chunk must contain; the eval resolves it to chunks at run time and stops if any passage no longer exists. Either edition of a law counts for now.
+- **Trade-off:** correct-edition accuracy is not measured until milestone 5. All cases are unreviewed by a tax professional.
