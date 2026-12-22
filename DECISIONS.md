@@ -166,3 +166,22 @@ Newest last. Never delete an entry; supersede it.
 - **Trade-off:** milestones 8, 13 and 14 are built in two parts. Notices, the agent and MCP arrive later.
 - **Open:** demo hosting and model (a hosted model costs money; the local one needs a large server), and the licence. PyMuPDF is AGPL, which limits the choice; the repo has no licence file yet.
 - **Revisit:** before step 7.
+
+### D-032 · 2026-12-22 · accepted — Keyword search is BM25 computed in SQL over the existing full-text column
+- **Context:** Postgres' `ts_rank` ignores how rare a word is.
+- **Options:** `rank_bm25` in Python (loads the corpus into every process and bypasses RLS), ParadeDB (another extension and image), BM25 in SQL over `tsv`.
+- **Decision:** SQL, with standard k1=1.2 and b=0.75, untuned. Any matching word counts. All statistics are computed under RLS, so one tenant's text never affects another's scores.
+- **Trade-off:** word statistics are recomputed per query (median 224 ms on 5,365 chunks). The index uses English stemming, so an Urdu-script question finds nothing until milestone 7 adds an English rewrite.
+- **Revisit:** when the corpus grows about tenfold, or latency matters.
+
+### D-033 · 2026-12-22 · accepted — A section named in the question is looked up directly
+- **Context:** for "section 114", BM25 ranked passages that cite section 114 above the section itself.
+- **Decision:** a third ranking of chunks from the named section or rule, ordered by vector similarity, joins the fusion.
+- **Trade-off:** a rate can sit in a schedule rather than in the named section. The one golden question that names a section (236K) is such a case: the right passage was 1st in vector search, 5th in hybrid and 1st after reranking.
+
+### D-034 · 2026-12-22 · accepted — Hybrid search plus reranker is the retrieval pipeline; its speed is an open problem
+- **Measured** (28 unreviewed cases, `eval/reports/retrieval-20261222T113415Z.md`): recall@5 is 0.643 vector, 0.429 BM25, 0.607 hybrid, 0.786 hybrid + rerank.
+- **Decision:** hybrid + rerank. Hybrid alone is slightly *worse* than vector (one case), but it supplies candidates the reranker needs: three of the questions answered in the top 5 after reranking were missing from vector's top 50.
+- **Not measured:** vector + rerank without BM25, and smaller candidate lists.
+- **Problem:** reranking 50 passages takes a median of 38.6 s on the laptop CPU (6 threads). Options to measure: rerank about 20 candidates, skip the duplicate passages of the two editions once milestone 5 picks one, int8/ONNX, a hosted GPU.
+- **Revisit:** after milestone 5, and before any live chat.
