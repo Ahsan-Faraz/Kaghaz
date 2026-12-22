@@ -213,3 +213,15 @@ Newest last. Never delete an entry; supersede it.
 ### D-039 · 2026-12-22 · accepted — Identical text shares one vector across public editions
 - **Decision:** when a document is indexed, passages whose exact text already has a vector from the same model reuse it. Only public documents are read, so nothing crosses from a tenant.
 - **Why:** most sections do not change from year to year, and embedding is the slow step on this laptop.
+
+### D-040 · 2026-12-22 · accepted — Keep the year filter and rerank 50; speed and Roman Urdu stay open
+- **Measured** (47 unreviewed cases, up to five editions, `eval/reports/retrieval-20261222T134856Z.md`): the right edition is used for 5 of 20 tax-year questions with plain hybrid search, 12 with the filter, 15 when reranking 20 passages and 16 when reranking 50.
+- **The 4 misses** are passages not found in the top 10, not a wrong edition: the filter cannot return one.
+- **Adding three more years:** on the 39 questions shared with the previous run (`retrieval-20261222T122336Z.md`), filter + rerank stays at 32 found in the top 5, while unfiltered hybrid falls from 22 to 17.
+- **Common failure:** short rate divisions lose to long passages that repeat "rate of tax" (Seventh Schedule paragraphs 7D and 7E). Milestone 7's query rewriting is the next thing to try, before tuning anything on these cases.
+- **Reranking 20 instead of 50** takes about 16 s instead of 39 s and loses 3 of 47 at recall@5. Neither is fast enough for a live site.
+- **Limit:** the same person wrote the year rules and the questions, so 51 of 51 years read correctly is optimistic.
+
+### D-041 · 2026-12-22 · accepted — Test settings override every database address
+- **Context:** an integration test without the `stack` fixture read the ingest address from `.env` and ran against the live local database, depending on random test order. No data was lost: its synthetic rows were removed and re-dating the editions gives the same result.
+- **Decision:** the shared test settings now point the app, ingest and Redis addresses at a dead port, so such a test fails instead of connecting.
