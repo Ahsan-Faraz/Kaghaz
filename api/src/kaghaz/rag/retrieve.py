@@ -7,13 +7,44 @@ current tenant's own chunks.
 from collections.abc import Sequence
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import bindparam, select, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.types import Uuid
 
 from kaghaz.db.models import Chunk, Document
 from kaghaz.rag.schemas import RetrievedChunk
 
 MAX_CANDIDATES = 200
+_BM25_K1 = 1.2  # standard values; not tuned on the golden set
+_BM25_B = 0.75
+
+# Postgres' ts_rank ignores how rare a word is, so BM25 is computed here from the tsvector.
+# Every count runs under RLS: a tenant's scores never depend on another tenant's text.
+_BM25_SQL = text("""
+WITH terms AS (
+    SELECT lexeme, quote_literal(lexeme)::tsquery AS query
+    FROM unnest(to_tsvector('english', :question))
+), stats AS (
+    SELECT count(*)::float AS n, avg(token_count)::float AS avg_len FROM chunks
+), postings AS (
+    SELECT c.id, t.lexeme, c.token_count::float AS len,
+           (SELECT cardinality(u.positions) FROM unnest(c.tsv) u WHERE u.lexeme = t.lexeme) AS tf
+    FROM terms t JOIN chunks c ON c.tsv @@ t.query
+), rarity AS (
+    SELECT p.lexeme, ln(1 + (s.n - count(*) + 0.5) / (count(*) + 0.5)) AS idf
+    FROM postings p CROSS JOIN stats s GROUP BY p.lexeme, s.n
+)
+SELECT p.id,
+       sum(r.idf * p.tf * (:k1 + 1) / (p.tf + :k1 * (1 - :b + :b * p.len / s.avg_len))) AS score
+FROM postings p JOIN rarity r USING (lexeme) CROSS JOIN stats s
+WHERE CAST(:document_ids AS uuid[]) IS NULL OR p.id IN (
+    SELECT id FROM chunks WHERE document_id = ANY(CAST(:document_ids AS uuid[]))
+)
+GROUP BY p.id
+ORDER BY score DESC, p.id
+LIMIT :limit
+""").bindparams(bindparam("document_ids", type_=ARRAY(Uuid())))
 
 
 async def vector_search(
@@ -39,8 +70,7 @@ async def vector_search(
     Raises:
         ValueError: If ``limit`` is out of range.
     """
-    if not 1 <= limit <= MAX_CANDIDATES:
-        raise ValueError(f"limit must be between 1 and {MAX_CANDIDATES}")
+    _check_limit(limit)
     # Filters (RLS, document) apply after the index scan; iterative scans keep going until
     # `limit` rows pass them. Transaction-local, so pooled connections are unaffected.
     await session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
@@ -58,15 +88,65 @@ async def vector_search(
     if document_ids is not None:
         stmt = stmt.where(Chunk.document_id.in_(document_ids))
     return [
-        RetrievedChunk(
-            chunk_id=chunk.id,
-            document_id=chunk.document_id,
-            document_title=title,
-            hierarchy=chunk.hierarchy,
-            text=chunk.text,
-            page_start=chunk.page_start,
-            page_end=chunk.page_end,
-            score=1.0 - float(dist),
-        )
+        _to_result(chunk, title, 1.0 - float(dist))
         for chunk, title, dist in (await session.execute(stmt)).all()
     ]
+
+
+async def keyword_search(
+    session: AsyncSession,
+    question: str,
+    *,
+    limit: int = 50,
+    document_ids: Sequence[UUID] | None = None,
+) -> list[RetrievedChunk]:
+    """Chunks ranked by BM25: strong on section numbers, SRO numbers and exact legal terms.
+
+    Any matching word counts (OR), so extra words in a question never empty the result.
+
+    Args:
+        session: Scoped session (RLS applies).
+        question: Plain text; it is never parsed as search syntax.
+        limit: Number of results (1 to 200).
+        document_ids: Restrict to these documents, or ``None`` for everything visible.
+
+    Returns:
+        Results, best first; empty when no word matches.
+
+    Raises:
+        ValueError: If ``limit`` is out of range.
+    """
+    _check_limit(limit)
+    params = {
+        "question": question,
+        "k1": _BM25_K1,
+        "b": _BM25_B,
+        "limit": limit,
+        "document_ids": list(document_ids) if document_ids is not None else None,
+    }
+    scores = {row.id: float(row.score) for row in await session.execute(_BM25_SQL, params)}
+    stmt = (
+        select(Chunk, Document.title)
+        .join(Document, Document.id == Chunk.document_id)
+        .where(Chunk.id.in_(scores))
+    )
+    found = {chunk.id: (chunk, title) for chunk, title in (await session.execute(stmt)).all()}
+    return [_to_result(*found[chunk_id], score) for chunk_id, score in scores.items()]
+
+
+def _check_limit(limit: int) -> None:
+    if not 1 <= limit <= MAX_CANDIDATES:
+        raise ValueError(f"limit must be between 1 and {MAX_CANDIDATES}")
+
+
+def _to_result(chunk: Chunk, title: str, score: float) -> RetrievedChunk:
+    return RetrievedChunk(
+        chunk_id=chunk.id,
+        document_id=chunk.document_id,
+        document_title=title,
+        hierarchy=chunk.hierarchy,
+        text=chunk.text,
+        page_start=chunk.page_start,
+        page_end=chunk.page_end,
+        score=score,
+    )

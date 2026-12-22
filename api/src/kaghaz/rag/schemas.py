@@ -15,4 +15,4 @@ class RetrievedChunk:
     text: str
     page_start: int
     page_end: int
-    score: float  # cosine similarity for vector search
+    score: float  # scale depends on the stage: cosine, BM25, RRF or reranker probability
