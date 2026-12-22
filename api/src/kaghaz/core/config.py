@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-m3"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
     embed_batch_size: int = Field(default=16, ge=1, le=256)
+    # Batches per index task run; the task re-queues itself until every chunk has a vector.
+    embed_batches_per_task: int = Field(default=20, ge=1, le=1000)
+    # OCR lines below this confidence are not chunked (they stay visible in the PDF viewer).
+    ocr_min_confidence: float = Field(default=0.6, ge=0, le=1)
 
     # Agent caps
     agent_max_steps: int = Field(default=8, ge=1, le=8)
