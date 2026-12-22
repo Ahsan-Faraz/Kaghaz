@@ -1,6 +1,6 @@
 # Data sources
 
-Every document in the corpus is listed here (CLAUDE.md Â§6). Raw files live in `data/raw/` (gitignored).
+Every document in the corpus is listed here (CLAUDE.md §6). Raw files live in `data/raw/` (gitignored).
 
 | File | Title | Kind | Source URL | Published | Version / effective | Downloaded | sha256 |
 |---|---|---|---|---|---|---|---|
