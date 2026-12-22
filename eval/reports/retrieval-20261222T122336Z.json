@@ -1,0 +1,3241 @@
+{
+  "created_at": "20261222T122336Z",
+  "config": {
+    "git_sha": "c58688a",
+    "as_of": "2026-12-22",
+    "embedding_model": "BAAI/bge-m3@5617a9f6",
+    "reranker_model": "BAAI/bge-reranker-v2-m3@953dc6f6",
+    "median_seconds": {
+      "embed": 0.104,
+      "hybrid+year": 0.277,
+      "rerank20": 15.985,
+      "rerank_next30": 24.246
+    },
+    "indexed_chunks": 5338,
+    "golden_cases": 43,
+    "refusal_cases_not_scored_here": 4
+  },
+  "metrics": {
+    "vector": {
+      "all": {
+        "cases": 39,
+        "recall_at_5": 0.6923076923076923,
+        "recall_at_10": 0.7692307692307693,
+        "mrr": 0.5070356448425188,
+        "ndcg_at_10": 0.5674729907225926
+      },
+      "en": {
+        "cases": 21,
+        "recall_at_5": 0.9047619047619048,
+        "recall_at_10": 0.9047619047619048,
+        "mrr": 0.6655677655677655,
+        "ndcg_at_10": 0.7207170824102794
+      },
+      "roman_ur": {
+        "cases": 10,
+        "recall_at_5": 0.2,
+        "recall_at_10": 0.4,
+        "mrr": 0.08428571428571428,
+        "ndcg_at_10": 0.1576393327675897
+      },
+      "ur": {
+        "cases": 8,
+        "recall_at_5": 0.75,
+        "recall_at_10": 0.875,
+        "mrr": 0.6193262411347518,
+        "ndcg_at_10": 0.6774993224861682
+      }
+    },
+    "bm25": {
+      "all": {
+        "cases": 39,
+        "recall_at_5": 0.41025641025641024,
+        "recall_at_10": 0.48717948717948717,
+        "mrr": 0.2666500818523365,
+        "ndcg_at_10": 0.3132962215618902
+      },
+      "en": {
+        "cases": 21,
+        "recall_at_5": 0.5714285714285714,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 0.4075228289514004,
+        "ndcg_at_10": 0.46310026866920734
+      },
+      "roman_ur": {
+        "cases": 10,
+        "recall_at_5": 0.4,
+        "recall_at_10": 0.5,
+        "mrr": 0.18413737842617153,
+        "ndcg_at_10": 0.24934469988603641
+      },
+      "ur": {
+        "cases": 8,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_10": 0.0
+      }
+    },
+    "hybrid": {
+      "all": {
+        "cases": 39,
+        "recall_at_5": 0.5641025641025641,
+        "recall_at_10": 0.6666666666666666,
+        "mrr": 0.4519779365933212,
+        "ndcg_at_10": 0.49113941242487347
+      },
+      "en": {
+        "cases": 21,
+        "recall_at_5": 0.7142857142857143,
+        "recall_at_10": 0.7619047619047619,
+        "mrr": 0.5626984126984127,
+        "ndcg_at_10": 0.599484309107372
+      },
+      "roman_ur": {
+        "cases": 10,
+        "recall_at_5": 0.2,
+        "recall_at_10": 0.3,
+        "mrr": 0.10438061938061938,
+        "ndcg_at_10": 0.12890648263178878
+      },
+      "ur": {
+        "cases": 8,
+        "recall_at_5": 0.625,
+        "recall_at_10": 0.875,
+        "mrr": 0.5958333333333333,
+        "ndcg_at_10": 0.6595252208746709
+      }
+    },
+    "hybrid+year": {
+      "all": {
+        "cases": 39,
+        "recall_at_5": 0.6153846153846154,
+        "recall_at_10": 0.7692307692307693,
+        "mrr": 0.5062775158929005,
+        "ndcg_at_10": 0.5620616435632215
+      },
+      "en": {
+        "cases": 21,
+        "recall_at_5": 0.7619047619047619,
+        "recall_at_10": 0.8571428571428571,
+        "mrr": 0.6395691609977324,
+        "ndcg_at_10": 0.6869006705416583
+      },
+      "roman_ur": {
+        "cases": 10,
+        "recall_at_5": 0.2,
+        "recall_at_10": 0.5,
+        "mrr": 0.13995850245850244,
+        "ndcg_at_10": 0.21215002696767943
+      },
+      "ur": {
+        "cases": 8,
+        "recall_at_5": 0.75,
+        "recall_at_10": 0.875,
+        "mrr": 0.6142857142857143,
+        "ndcg_at_10": 0.6717487184892527
+      }
+    },
+    "hybrid+year+rerank20": {
+      "all": {
+        "cases": 39,
+        "recall_at_5": 0.7435897435897436,
+        "recall_at_10": 0.8205128205128205,
+        "mrr": 0.5905982905982906,
+        "ndcg_at_10": 0.6464004293697376
+      },
+      "en": {
+        "cases": 21,
+        "recall_at_5": 0.9047619047619048,
+        "recall_at_10": 0.9047619047619048,
+        "mrr": 0.7,
+        "ndcg_at_10": 0.7514115270451864
+      },
+      "roman_ur": {
+        "cases": 10,
+        "recall_at_5": 0.4,
+        "recall_at_10": 0.6,
+        "mrr": 0.2833333333333333,
+        "ndcg_at_10": 0.357376749036283
+      },
+      "ur": {
+        "cases": 8,
+        "recall_at_5": 0.75,
+        "recall_at_10": 0.875,
+        "mrr": 0.6875,
+        "ndcg_at_10": 0.7320258983885027
+      }
+    },
+    "hybrid+year+rerank50": {
+      "all": {
+        "cases": 39,
+        "recall_at_5": 0.8205128205128205,
+        "recall_at_10": 0.8974358974358975,
+        "mrr": 0.6140627830950411,
+        "ndcg_at_10": 0.6808645484584586
+      },
+      "en": {
+        "cases": 21,
+        "recall_at_5": 0.9523809523809523,
+        "recall_at_10": 0.9523809523809523,
+        "mrr": 0.7074603174603175,
+        "ndcg_at_10": 0.766531973012231
+      },
+      "roman_ur": {
+        "cases": 10,
+        "recall_at_5": 0.6,
+        "recall_at_10": 0.8,
+        "mrr": 0.3601190476190476,
+        "ndcg_at_10": 0.46410810798373053
+      },
+      "ur": {
+        "cases": 8,
+        "recall_at_5": 0.75,
+        "recall_at_10": 0.875,
+        "mrr": 0.6863239247311828,
+        "ndcg_at_10": 0.7269331095982161
+      }
+    }
+  },
+  "right_version": {
+    "vector": [
+      6,
+      12
+    ],
+    "bm25": [
+      5,
+      12
+    ],
+    "hybrid": [
+      7,
+      12
+    ],
+    "hybrid+year": [
+      9,
+      12
+    ],
+    "hybrid+year+rerank20": [
+      9,
+      12
+    ],
+    "hybrid+year+rerank50": [
+      10,
+      12
+    ]
+  },
+  "tax_year_detection": [
+    {
+      "case_id": "en-return-due-date",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-resident-days",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-appeal-commissioner",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-amend-assessment-limit",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-refund-time-limit",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-foreign-remittance",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-cash-expense",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-default-surcharge",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-it-export-rate",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-property-purchase-rate",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-banking-company-rate",
+      "expected": 2027,
+      "found": 2027
+    },
+    {
+      "case_id": "en-sales-tax-rate",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-sales-tax-records",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-goods-declaration",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "en-refuse-speeding",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-freelancer-rate",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-return-date",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-sales-tax-records",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-appeal-days",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-audit-years",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-property-sale-rate",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-wealth-statement",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-input-tax-late",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ru-refuse-india-gst",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ur-tax-year",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ur-extension",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ur-sales-tax-rate",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ur-heads-of-income",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ur-sales-tax-bank-payment",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ur-default-surcharge",
+      "expected": null,
+      "found": null
+    },
+    {
+      "case_id": "ty-en-purchase-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-en-purchase-2027",
+      "expected": 2027,
+      "found": 2027
+    },
+    {
+      "case_id": "ty-ru-sale-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-ur-sale-2027",
+      "expected": 2027,
+      "found": 2027
+    },
+    {
+      "case_id": "ty-en-surcharge-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-en-surcharge-2027",
+      "expected": 2027,
+      "found": 2027
+    },
+    {
+      "case_id": "ty-en-deemed-income-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-en-super-tax-2027",
+      "expected": 2027,
+      "found": 2027
+    },
+    {
+      "case_id": "ty-ru-it-export-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-en-banking-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-ur-sales-tax-2026",
+      "expected": 2026,
+      "found": 2026
+    },
+    {
+      "case_id": "ty-refuse-freelancer-2023",
+      "expected": 2023,
+      "found": 2023
+    },
+    {
+      "case_id": "ty-refuse-purchase-2024",
+      "expected": 2024,
+      "found": 2024
+    }
+  ],
+  "cases": {
+    "vector": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          13
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter XVII > Rule 218: Appeal against a decision of Commissioner [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116A(1): Foreign income and assets statement [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Finance Act, 2025 > Part I > Section 4(12): Amendments of the Customs Act, 1969 (IV of 1969) [As enacted]",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Second Schedule > Part III [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Second Schedule > Part III [Amended up to 30.06.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2025]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2025 > Part I > Section 14AE(50): Other measures for non-registration [As enacted]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5A): Advance tax paid by the taxpayer [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 10(3): Refund of input tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(3): Refund of input tax [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Twelfth Schedule [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns [Updated up to 30.06.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division IV > Section 32(1): Method of accounting [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter II > Section 6(3): Time and manner of payment [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ty-en-purchase-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 30.06.2026]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-purchase-2027",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-sale-2026",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236A(1): Advance tax at the time of sale by auction [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ur-sale-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2026",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2027",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-deemed-income-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part V > Section 37(1): Capital gains [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-super-tax-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-it-export-2026",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-banking-2026",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ur-sales-tax-2026",
+        "ranks": [
+          47
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]"
+        ],
+        "right_version": false
+      }
+    ],
+    "bm25": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part IV > Section 95(1): Disposal of business by individual to wholly-owned company [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter V > Part IV > Section 95(1): Disposal of business by individual to wholly-owned company [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          14
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XII > Rule 77: Prescribed form for appeal to the Appellate Tribunal [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 123(1): Provisional assessment in certain cases [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(2): The provisions of this Schedule shall not apply on tax collectible or deductible in case of the following sections [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30(2) [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30 [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VII > Part III > Section 105: Taxation of a permanent establishment in Pakistan of a non-resident person [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(2): Default surcharge [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIIA > Rule 78K: Record keeping for due diligence procedures [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration [Amended up to 30.06.2026]",
+          "Finance Act, 2025 > Part I > Section 4(12): Amendments of the Customs Act, 1969 (IV of 1969) [As enacted]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          32
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part IIH [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XI > Part I > Section 216(3): Disclosure of information by a public servant [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          29
+        ],
+        "top": [
+          "Finance Act, 2025 > First Schedule [As enacted]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit [Amended up to 15.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2026 > Section 5(6): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(3): Wealth statement [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Twelfth Schedule [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          null
+        ],
+        "top": [],
+        "right_version": null
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          null
+        ],
+        "top": [],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          null
+        ],
+        "top": [],
+        "right_version": null
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          null
+        ],
+        "top": [],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          null
+        ],
+        "top": [],
+        "right_version": null
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          null
+        ],
+        "top": [],
+        "right_version": null
+      },
+      {
+        "id": "ty-en-purchase-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-purchase-2027",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100D(3): Special provisions relating to builders and developers [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ru-sale-2026",
+        "ranks": [
+          39
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 30.06.2026]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ur-sale-2027",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Finance Act, 2026 > First Schedule [As enacted]",
+          "Finance Act, 2026 > First Schedule [As enacted]",
+          "Finance Act, 2026 > First Schedule [As enacted]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-surcharge-2026",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]",
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-surcharge-2027",
+        "ranks": [
+          37
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-deemed-income-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I [As enacted]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-super-tax-2027",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 4C(1): Super tax on high earning persons [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-it-export-2026",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Section 2(60): Definitions [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-banking-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sales-tax-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 134A(12): Alternative Dispute Resolution [Amended up to 30.06.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 134A(3): Alternative Dispute Resolution [Amended up to 30.06.2026]"
+        ],
+        "right_version": false
+      }
+    ],
+    "hybrid": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          8
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 129(4): Decision in appeal [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30 [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Finance Act, 2025 > Part I > Section 4(12): Amendments of the Customs Act, 1969 (IV of 1969) [As enacted]",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Z [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Second Schedule > Part III [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          22
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Y [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2025]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part IIH [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          12
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33D(1): Record, access and examination [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83E(2): Retention of records of beneficial owner [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          13
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Twelfth Schedule [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Twelfth Schedule [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year [Updated up to 30.06.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 31.07.2025]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns [Updated up to 30.06.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division IV > Section 32(1): Method of accounting [Amended up to 31.07.2025]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Chapter II > Section 6(3): Time and manner of payment [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ty-en-purchase-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-purchase-2027",
+        "ranks": [
+          16
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100D(4): Special provisions relating to builders and developers [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ru-sale-2026",
+        "ranks": [
+          14
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(4): Advance Tax on sale or transfer of immovable Property [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(4): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ur-sale-2027",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Finance Act, 2026 > First Schedule [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2026",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2027",
+        "ranks": [
+          16
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-deemed-income-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part V > Section 37(1): Capital gains [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-super-tax-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-it-export-2026",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-banking-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sales-tax-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]"
+        ],
+        "right_version": false
+      }
+    ],
+    "hybrid+year": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 50(1): Foreign-source income of short-term resident individuals [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 129(4): Decision in appeal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 8(1): Amendment of assessment [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 67: Delayed Refund [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(1): Unexplained income or assets [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30 [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 1 [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1B): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7A [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 6(2): Time and manner of payment [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          16
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records [Updated up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30A: Electronic tax register [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Z [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-U [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 153(1): Payments for goods, services and contracts [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          24
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Y [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          37
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part IIH [Amended up to 15.09.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          13
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33D(1): Record, access and examination [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83E(2): Retention of records of beneficial owner [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          9
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Twelfth Schedule [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(10): Tax year [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(3): Refund of input tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division IV [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division IV > Section 32(1): Method of accounting [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Fourteenth Schedule > Paragraph 3: Categories and tax rates [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 6(3): Time and manner of payment [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(9): Scope of tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ty-en-purchase-2026",
+        "ranks": [
+          48
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-purchase-2027",
+        "ranks": [
+          21
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100D(4): Special provisions relating to builders and developers [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ru-sale-2026",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(4): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sale-2027",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Finance Act, 2026 > First Schedule [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 149(1): Salary [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2027",
+        "ranks": [
+          10
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-deemed-income-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part V > Section 37(1): Capital gains [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-super-tax-2027",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-it-export-2026",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Second Schedule > Part I [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-banking-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C: Enhanced rate of tax on taxable income from Federal Government securities [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sales-tax-2026",
+        "ranks": [
+          21
+        ],
+        "top": [
+          "Finance Act, 2025 > Part I [As enacted]",
+          "Sales Tax Act, 1990 > Eighth Schedule > Paragraph 5(1) [Updated up to 30.06.2025]",
+          "Sales Tax Act, 1990 > Eighth Schedule > Paragraph 5(4) [Updated up to 30.06.2025]"
+        ],
+        "right_version": false
+      }
+    ],
+    "hybrid+year+rerank20": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter V > Rule 19A(4): Certificate of residence [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XVI > Part VI > Rule 194: Appeal [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Sixth Schedule > Part III > Paragraph 9(1): Appeals [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 8(1): Amendment of assessment [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(4): Refunds [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(1): Unexplained income or assets [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter VII > Section 34(1): Default Surcharge [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 30.06.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 8(1): Tax credit not allowed [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs [Updated up to 30.06.2026]",
+          "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-Q [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-J [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33D(1): Record, access and examination [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83A(1): Application of Chapter [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-OA [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 7(1): Determination of tax liability [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(2): Certain transactions not admissible [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XII > Rule 76O(1): Explanation [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter IX > Part II > Division IV > Rule 44(5): Statement of tax collected or deducted [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 108(4): Transactions between associates [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Second Schedule > Part II [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(9): Scope of tax [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-W [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part IIOF [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter VII > Section 33(1): Offences, Penalties and Punishment [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter VII > Section 33(1): Offences, Penalties and Punishment [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1B): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ty-en-purchase-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-purchase-2027",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-ru-sale-2026",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(4): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sale-2027",
+        "ranks": [
+          6
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2026",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]",
+          "Finance Act, 2025 > Part I > Section 14AE(31): Other measures for non-registration [As enacted]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-deemed-income-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(8): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-super-tax-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-it-export-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Section 2(60): Definitions [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-banking-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sales-tax-2026",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Eighth Schedule > Paragraph 5(1) [Updated up to 30.06.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      }
+    ],
+    "hybrid+year+rerank50": [
+      {
+        "id": "en-return-due-date",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-resident-days",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II > Section 82: Resident individual [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter V > Rule 19A(4): Certificate of residence [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-appeal-commissioner",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XVI > Part VI > Rule 194: Appeal [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Sixth Schedule > Part III > Paragraph 9(1): Appeals [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-amend-assessment-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 8(1): Amendment of assessment [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-refund-time-limit",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(4): Refunds [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-foreign-remittance",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(1): Unexplained income or assets [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-cash-expense",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II > Section 21: Deductions not allowed [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-default-surcharge",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter VII > Section 34(1): Default Surcharge [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-it-export-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-property-purchase-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII [Amended up to 30.06.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-banking-company-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "en-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Section 2(47): Definitions [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-sales-tax-records",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs [Updated up to 30.06.2026]",
+          "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "en-goods-declaration",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment [Amended up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-freelancer-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-O [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-return-date",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M [Amended up to 15.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-sales-tax-records",
+        "ranks": [
+          2
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-appeal-days",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-audit-years",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33D(1): Record, access and examination [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83A(1): Application of Chapter [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-property-sale-rate",
+        "ranks": [
+          null
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5C): Advance tax paid by the taxpayer [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7D(1): Tax on developers [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-wealth-statement",
+        "ranks": [
+          7
+        ],
+        "top": [
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-M [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-OA [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ru-input-tax-late",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 7(1): Determination of tax liability [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter X > Section 73(2): Certain transactions not admissible [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-tax-year",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XII > Rule 76O(1): Explanation [Amended up to 15.09.2026]",
+          "Income Tax Rules, 2002 > Chapter IX > Part II > Division IV > Rule 44(5): Statement of tax collected or deducted [Amended up to 15.09.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-extension",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents [Amended up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns [Updated up to 30.06.2026]",
+          "Customs Act, 1969 > Chapter XVIII > Section 195(3) [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-rate",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax [Updated up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XIV [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-heads-of-income",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income [Amended up to 30.06.2026]",
+          "Income Tax Rules, 2002 > Chapter XIX > Part II-W [Amended up to 15.09.2026]",
+          "Finance Act, 2026 > Section 5(1): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-sales-tax-bank-payment",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter VII > Section 33(1): Offences, Penalties and Punishment [Updated up to 30.06.2026]",
+          "Sales Tax Act, 1990 > Chapter VII > Section 33(1): Offences, Penalties and Punishment [Updated up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ur-default-surcharge",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1B): Default surcharge [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge [Amended up to 30.06.2026]"
+        ],
+        "right_version": null
+      },
+      {
+        "id": "ty-en-purchase-2026",
+        "ranks": [
+          25
+        ],
+        "top": [
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]",
+          "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      },
+      {
+        "id": "ty-en-purchase-2027",
+        "ranks": [
+          5
+        ],
+        "top": [
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-sale-2026",
+        "ranks": [
+          8
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236CA(1): Advance tax on TV plays and advertisements [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sale-2027",
+        "ranks": [
+          8
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2026",
+        "ranks": [
+          4
+        ],
+        "top": [
+          "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration [As enacted]",
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]",
+          "Finance Act, 2025 > Part I > Section 14AE(31): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-surcharge-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Circular No. 02 of 2026-27 [Dated 08.09.2026]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-deemed-income-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(8): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-super-tax-2027",
+        "ranks": [
+          3
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 30.06.2026]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 30.06.2026]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ru-it-export-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 154A(1): Export of Services [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > Section 2(60): Definitions [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-en-banking-2026",
+        "ranks": [
+          1
+        ],
+        "top": [
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA [Amended up to 31.07.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB [Amended up to 31.07.2025]"
+        ],
+        "right_version": true
+      },
+      {
+        "id": "ty-ur-sales-tax-2026",
+        "ranks": [
+          31
+        ],
+        "top": [
+          "Sales Tax Act, 1990 > Eighth Schedule > Paragraph 5(1) [Updated up to 30.06.2025]",
+          "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II [Amended up to 31.07.2025]",
+          "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration [As enacted]"
+        ],
+        "right_version": false
+      }
+    ]
+  }
+}
