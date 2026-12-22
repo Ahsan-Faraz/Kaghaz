@@ -150,6 +150,27 @@ async def test_rebuild_replaces_chunks_and_keeps_vectors_of_unchanged_text(
     assert embedder.embedded == len(LAW)
 
 
+async def test_new_edition_reuses_vectors_of_unchanged_sections(public_document) -> None:
+    embedder = HashingEmbedder()
+    async with _session(None) as session:
+        await index_document(session, embedder, public_document, options=IndexOptions())
+        edition = await _add_document(session, None)
+        try:
+            await session.execute(
+                update(PageLine)
+                .where(PageLine.document_id == edition, PageLine.line_no == 1)
+                .values(text=LAW[0].replace("limit", "threshold"))
+            )
+            status = await index_document(session, embedder, edition, options=IndexOptions())
+        finally:
+            await session.rollback()
+            await session.execute(delete(Document).where(Document.id == edition))
+            await session.commit()
+
+    assert status is IndexStatus.INDEXED
+    assert embedder.embedded == len(LAW) + 1
+
+
 async def test_tenant_searches_public_law_and_gets_the_right_section(
     public_document, make_account: Callable[..., object]
 ) -> None:

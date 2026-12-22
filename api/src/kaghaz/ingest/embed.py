@@ -5,7 +5,7 @@ run continues where it stopped instead of embedding everything again.
 """
 
 import asyncio
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -60,8 +60,8 @@ async def index_document(
         embedder: Loaded embedding model.
         document_id: Document to index; it must be ``ready``.
         options: Batch sizes and chunking limits.
-        rebuild: Replace the chunks (after a change to the chunker). Unchanged text keeps its
-            vector; run ``apply_versions`` afterwards to restore the tax years.
+        rebuild: Replace the chunks (after a change to the chunker). Run ``apply_versions``
+            afterwards to restore the tax years.
 
     Returns:
         ``PARTIAL`` while chunks remain to be embedded, else ``INDEXED`` or ``SKIPPED``.
@@ -74,13 +74,8 @@ async def index_document(
         log.info("index_skipped_tenant_document", document_id=str(document_id))
         return IndexStatus.SKIPPED
 
-    known: dict[str, list[float]] = {}
-    if rebuild:
-        known = await _known_vectors(session, document_id, embedder.model_id)
-        await session.execute(delete(Chunk).where(Chunk.document_id == document_id))
-        await _set_indexed(session, document_id, done=False)
-    if not await _has_chunks(session, document_id):
-        await _create_chunks(session, embedder, document, options, known)
+    if rebuild or not await _has_chunks(session, document_id):
+        await _replace_chunks(session, embedder, document, options)
         await session.commit()
 
     for _ in range(options.batches_per_run):
@@ -106,16 +101,15 @@ async def _set_indexed(session: AsyncSession, document_id: UUID, *, done: bool) 
     )
 
 
-async def _create_chunks(
-    session: AsyncSession,
-    embedder: Embedder,
-    document: Document,
-    options: IndexOptions,
-    known: Mapping[str, list[float]],
+async def _replace_chunks(
+    session: AsyncSession, embedder: Embedder, document: Document, options: IndexOptions
 ) -> None:
     lines = await _load_lines(session, document.id)
     info = DocumentInfo(title=document.title, kind=document.kind)
     chunks = await asyncio.to_thread(_build_chunks, lines, info, embedder, options)
+    known = await _known_vectors(session, [c.text for c in chunks], embedder.model_id)
+    await session.execute(delete(Chunk).where(Chunk.document_id == document.id))
+    await _set_indexed(session, document.id, done=False)
     rows = [
         _to_row(document, number, chunk)
         | {
@@ -130,11 +124,15 @@ async def _create_chunks(
 
 
 async def _known_vectors(
-    session: AsyncSession, document_id: UUID, model_id: str
+    session: AsyncSession, texts: Sequence[str], model_id: str
 ) -> dict[str, list[float]]:
-    """Vectors to keep across a rebuild: the same text and model give the same vector."""
+    """Vectors already computed for these exact texts, in any edition of the public law.
+
+    The same text and model give the same vector, and most sections do not change from one
+    edition to the next. Only public rows are read, so nothing crosses from a tenant.
+    """
     stmt = select(Chunk.text, Chunk.embedding).where(
-        Chunk.document_id == document_id, Chunk.embedding_model == model_id
+        Chunk.tenant_id.is_(None), Chunk.embedding_model == model_id, Chunk.text.in_(texts)
     )
     return {row.text: row.embedding for row in await session.execute(stmt)}
 
