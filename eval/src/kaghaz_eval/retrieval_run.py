@@ -1,0 +1,136 @@
+"""Run the golden questions through a retriever and write a report."""
+
+import json
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from kaghaz.db.models import Chunk, Document
+from kaghaz.ml.embedder import Embedder
+from kaghaz.rag.retrieve import vector_search
+from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz_eval.metrics.retrieval import RetrievalScores, summarise
+from kaghaz_eval.schemas import GoldenCase, Passage
+
+DEPTH = 50
+
+
+@dataclass(frozen=True, slots=True)
+class CaseResult:
+    """Rank of each expected passage, plus what came first (to explain misses)."""
+
+    case: GoldenCase
+    ranks: list[int | None]
+    top: list[str]
+
+
+def rank_of(passage: Passage, hits: Sequence[RetrievedChunk]) -> int | None:
+    """1-based rank of the first hit that is this passage."""
+    for rank, hit in enumerate(hits, start=1):
+        if passage.matches(title=hit.document_title, hierarchy=hit.hierarchy, text=hit.text):
+            return rank
+    return None
+
+
+async def missing_passages(session: AsyncSession, cases: Sequence[GoldenCase]) -> list[str]:
+    """Expected passages that exist in no chunk: a broken case or a chunking bug."""
+    rows = (
+        await session.execute(
+            select(Document.title, Chunk.hierarchy, Chunk.text).join(
+                Document, Document.id == Chunk.document_id
+            )
+        )
+    ).all()
+    return [
+        f"{case.id}: {passage.model_dump(exclude_none=True)}"
+        for case in cases
+        for passage in case.expected_passages
+        if not any(passage.matches(title=t, hierarchy=h, text=x) for t, h, x in rows)
+    ]
+
+
+async def run_vector(
+    session: AsyncSession, embedder: Embedder, cases: Sequence[GoldenCase]
+) -> list[CaseResult]:
+    """Vector-only retrieval for every answerable case."""
+    answerable = [c for c in cases if not c.should_refuse]
+    vectors = embedder.embed([c.question for c in answerable])
+    results = []
+    for case, vector in zip(answerable, vectors, strict=True):
+        hits = await vector_search(session, vector, model_id=embedder.model_id, limit=DEPTH)
+        ranks = [rank_of(p, hits) for p in case.expected_passages]
+        results.append(CaseResult(case, ranks, [h.text.split("\n", 1)[0] for h in hits[:3]]))
+    return results
+
+
+async def indexed_chunks(session: AsyncSession, model_id: str) -> int:
+    """How many chunks have a vector from this model."""
+    stmt = select(func.count()).select_from(Chunk).where(Chunk.embedding_model == model_id)
+    return await session.scalar(stmt) or 0
+
+
+def by_language(results: Sequence[CaseResult]) -> dict[str, RetrievalScores]:
+    """Scores overall and per question language."""
+    groups = {"all": [r.ranks for r in results]}
+    for result in results:
+        groups.setdefault(result.case.language, []).append(result.ranks)
+    return {name: summarise(ranks) for name, ranks in groups.items()}
+
+
+def write_report(
+    out_dir: Path, results: dict[str, list[CaseResult]], *, config: dict[str, object]
+) -> Path:
+    """Write ``retrieval-<timestamp>.json`` and a readable ``.md`` next to it."""
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    scores = {name: by_language(rows) for name, rows in results.items()}
+    payload = {
+        "created_at": stamp,
+        "config": config,
+        "metrics": {s: {k: asdict(v) for k, v in g.items()} for s, g in scores.items()},
+        "cases": {
+            s: [{"id": r.case.id, "ranks": r.ranks, "top": r.top} for r in rows]
+            for s, rows in results.items()
+        },
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"retrieval-{stamp}.json"
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.with_suffix(".md").write_text(_markdown(scores, results, config, stamp), encoding="utf-8")
+    return path
+
+
+def _markdown(
+    scores: dict[str, dict[str, RetrievalScores]],
+    results: dict[str, list[CaseResult]],
+    config: dict[str, object],
+    stamp: str,
+) -> str:
+    reviewed = sum(r.case.reviewed for r in next(iter(results.values())))
+    total = len(next(iter(results.values())))
+    lines = [
+        f"# Retrieval eval {stamp}",
+        "",
+        f"**Status: {'reviewed' if reviewed == total else 'UNREVIEWED'}** "
+        f"({reviewed} of {total} cases checked by a tax professional).",
+        "",
+        *(f"- {key}: {value}" for key, value in config.items()),
+        "",
+        "| Strategy | Questions | Cases | recall@5 | recall@10 | MRR | nDCG@10 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for strategy, groups in scores.items():
+        lines += [
+            f"| {strategy} | {name} | {s.cases} | {s.recall_at_5:.3f} | {s.recall_at_10:.3f} "
+            f"| {s.mrr:.3f} | {s.ndcg_at_10:.3f} |"
+            for name, s in groups.items()
+        ]
+    for strategy, rows in results.items():
+        lines += ["", f"## Not in the top 5: {strategy}", ""]
+        misses = [r for r in rows if any(k is None or k > 5 for k in r.ranks)]  # noqa: PLR2004
+        lines += [f"- `{r.case.id}` ranks {r.ranks}; first result: {r.top[0]}" for r in misses]
+        lines += [] if misses else ["None."]
+    return "\n".join(lines) + "\n"
