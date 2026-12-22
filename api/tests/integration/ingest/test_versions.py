@@ -67,7 +67,7 @@ async def _add(
 
 
 @pytest.fixture
-async def editions() -> AsyncIterator[dict[str, uuid.UUID]]:
+async def editions(stack) -> AsyncIterator[dict[str, uuid.UUID]]:
     async with _session(None) as session:
         ids = {
             "old": await _add(

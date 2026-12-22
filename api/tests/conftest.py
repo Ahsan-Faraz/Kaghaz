@@ -11,6 +11,8 @@ from kaghaz.core.config import get_settings
 BASE_ENV = {
     "KAGHAZ_ENVIRONMENT": "test",
     "KAGHAZ_DATABASE_URL": "postgresql+asyncpg://kaghaz_app:unused@localhost:1/unused",
+    # Without this, a test that forgets the `stack` fixture would read the real one from .env.
+    "KAGHAZ_INGEST_DATABASE_URL": "postgresql+asyncpg://kaghaz_ingest:unused@localhost:1/unused",
     "KAGHAZ_REDIS_URL": "redis://localhost:1/0",
     "KAGHAZ_JWT_SECRET": "test-secret-test-secret-test-secret-0000",
     # Generated per run: no key material in the repo (gitleaks).
