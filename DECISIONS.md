@@ -145,9 +145,15 @@ Newest last. Never delete an entry; supersede it.
 
 ### D-028 · 2026-12-22 · accepted — Embeddings: BGE-M3 dense vectors, pinned revision, resumable
 - **Decision:** weights pinned by commit; each vector stores its `embedding_model`, and search compares only vectors from the same model. Chunks are saved first and embedded in committed batches, so an interrupted run continues. HNSW with iterative scans keeps results complete when RLS or document filters remove candidates.
+- **Measured (2026-12-22, laptop CPU, 6 threads):** 5,365 chunks embedded in about 51 minutes; 2.4 GB peak memory for the model process in a 16-chunk test. At this size Postgres prefers an exact scan (43 ms for the top 50) over the HNSW index.
 - **Trade-off:** changing the model means re-embedding everything.
 
 ### D-029 · 2026-12-22 · accepted — Golden cases point to a law, a place and a phrase, not chunk ids
 - **Context:** CLAUDE.md §15 asks for expected chunk ids, but ids change on every re-chunk.
 - **Decision:** each expected passage names the law, section (or schedule division) and a phrase the chunk must contain; the eval resolves it to chunks at run time and stops if any passage no longer exists. Either edition of a law counts for now.
 - **Trade-off:** correct-edition accuracy is not measured until milestone 5. All cases are unreviewed by a tax professional.
+
+### D-030 · 2026-12-22 · accepted — Keep the first retrieval baseline as it is, weak spots included
+- **Context:** vector-only recall@5 is 0.643 overall: English 0.929 (14 cases), Urdu 0.833 (6), Roman Urdu 0.000 (8). Report: `eval/reports/retrieval-20261222T100215Z.md`.
+- **Decision:** do not tune chunking or questions to these 28 cases. Roman Urdu is expected to need the normalisation and rewriting of milestone 7; exact terms should gain from BM25 and reranking in milestone 4.
+- **Trade-off:** groups are small, so one case moves a language score by 7 to 17 points.
