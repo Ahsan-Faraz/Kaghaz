@@ -13,7 +13,14 @@ from kaghaz.core.config import get_settings
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ml.embedder import SentenceTransformerEmbedder
 from kaghaz.ml.reranker import CrossEncoderReranker
-from kaghaz_eval.retrieval_run import indexed_chunks, missing_passages, run_strategies, write_report
+from kaghaz_eval.retrieval_run import (
+    AS_OF,
+    check_years,
+    indexed_chunks,
+    missing_passages,
+    run_strategies,
+    write_report,
+)
 from kaghaz_eval.schemas import GoldenCase, load_golden
 
 app = typer.Typer(help="Kaghaz evaluation suite.", no_args_is_help=True)
@@ -33,6 +40,7 @@ async def _retrieval(cases: list[GoldenCase], out_dir: Path, git_sha: str) -> Pa
             results, seconds = await run_strategies(session, embedder, reranker, cases)
             config: dict[str, object] = {
                 "git_sha": git_sha,
+                "as_of": AS_OF.isoformat(),
                 "embedding_model": embedder.model_id,
                 "reranker_model": reranker.model_id,
                 "median_seconds": {k: round(v, 3) for k, v in seconds.items()},
@@ -42,7 +50,7 @@ async def _retrieval(cases: list[GoldenCase], out_dir: Path, git_sha: str) -> Pa
             }
     finally:
         await engine.dispose()
-    return write_report(out_dir, results, config=config)
+    return write_report(out_dir, results, check_years(cases), config=config)
 
 
 @app.command()
@@ -51,7 +59,7 @@ def retrieval(
     golden: Annotated[Path, typer.Option(help="Golden set.")] = Path("eval/golden.jsonl"),
     out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
 ) -> None:
-    """Score retrieval on the golden set for vector, BM25, hybrid and hybrid + rerank."""
+    """Score retrieval on the golden set with and without the tax-year filter and reranking."""
     path = asyncio.run(_retrieval(load_golden(golden), out_dir, git_sha))
     typer.echo(path.with_suffix(".md").read_text(encoding="utf-8"))
     typer.echo(f"report: {path}")

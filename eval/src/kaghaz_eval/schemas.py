@@ -26,17 +26,22 @@ class Passage(BaseModel):
     division: str | None = None
     contains: str = Field(min_length=3)
 
-    def matches(self, *, title: str, hierarchy: dict[str, str], text: str) -> bool:
-        """Whether a chunk is this passage."""
+    def same_place(self, *, title: str, hierarchy: dict[str, str]) -> bool:
+        """Whether a chunk sits in this section or division, in any edition of the law."""
         place = {
             "section": self.section,
             "schedule": self.schedule,
             "part": self.part,
             "division": self.division,
         }
+        return title.startswith(self.law) and all(
+            hierarchy.get(k) == v for k, v in place.items() if v is not None
+        )
+
+    def matches(self, *, title: str, hierarchy: dict[str, str], text: str) -> bool:
+        """Whether a chunk is this passage."""
         return (
-            title.startswith(self.law)
-            and all(hierarchy.get(k) == v for k, v in place.items() if v is not None)
+            self.same_place(title=title, hierarchy=hierarchy)
             and self.contains.casefold() in text.casefold()
         )
 

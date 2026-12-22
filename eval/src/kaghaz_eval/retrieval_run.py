@@ -5,7 +5,7 @@ import json
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -19,12 +19,23 @@ from kaghaz.ml.reranker import Reranker
 from kaghaz.rag.hybrid import hybrid_search
 from kaghaz.rag.rerank import rerank
 from kaghaz.rag.retrieve import keyword_search, vector_search
-from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz.rag.schemas import RetrievedChunk, SearchScope
+from kaghaz.rag.timefilter import choose_tax_year, find_tax_years
 from kaghaz_eval.metrics.retrieval import RetrievalScores, summarise
 from kaghaz_eval.schemas import GoldenCase, Passage
 
 DEPTH = 50
-STRATEGIES = ("vector", "bm25", "hybrid", "hybrid+rerank")
+SHORTLIST = 20
+VERSION_DEPTH = 10
+AS_OF = date(2026, 12, 22)  # "now" for questions without a year; the golden set assumes it
+STRATEGIES = (
+    "vector",
+    "bm25",
+    "hybrid",
+    "hybrid+year",
+    f"hybrid+year+rerank{SHORTLIST}",
+    f"hybrid+year+rerank{DEPTH}",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,14 +45,60 @@ class CaseResult:
     case: GoldenCase
     ranks: list[int | None]
     top: list[str]
+    right_version: bool | None  # None: not a tax-year question
 
 
-def rank_of(passage: Passage, hits: Sequence[RetrievedChunk]) -> int | None:
-    """1-based rank of the first hit that is this passage."""
+@dataclass(frozen=True, slots=True)
+class YearCheck:
+    """Tax year read from a question against the one the case expects (``None``: none named)."""
+
+    case_id: str
+    expected: int | None
+    found: int | None
+
+
+def in_force(hit: RetrievedChunk, year: int) -> bool:
+    """Whether a passage belongs to the law of a tax year."""
+    first, last = hit.tax_year_from, hit.tax_year_to
+    return first is not None and first <= year and (last is None or year <= last)
+
+
+def rank_of(
+    passage: Passage, hits: Sequence[RetrievedChunk], year: int | None = None
+) -> int | None:
+    """1-based rank of the first hit that is this passage, in the edition for ``year`` if given."""
     for rank, hit in enumerate(hits, start=1):
+        if year is not None and not in_force(hit, year):
+            continue
         if passage.matches(title=hit.document_title, hierarchy=hit.hierarchy, text=hit.text):
             return rank
     return None
+
+
+def uses_right_version(case: GoldenCase, hits: Sequence[RetrievedChunk]) -> bool | None:
+    """Whether the first top-10 hit from the right place is also from the right edition.
+
+    Not finding the place at all counts as wrong. ``None`` for cases about no particular year.
+    """
+    if case.tax_year is None or "tax-year" not in case.tags:
+        return None
+    for hit in hits[:VERSION_DEPTH]:
+        if any(
+            p.same_place(title=hit.document_title, hierarchy=hit.hierarchy)
+            for p in case.expected_passages
+        ):
+            return in_force(hit, case.tax_year)
+    return False
+
+
+def check_years(cases: Sequence[GoldenCase]) -> list[YearCheck]:
+    """Read the tax year from every question that names one, and from every one that does not."""
+    checks = []
+    for case in cases:
+        years = find_tax_years(case.question, today=AS_OF)
+        expected = case.tax_year if "tax-year" in case.tags else None
+        checks.append(YearCheck(case.id, expected, years[0].value if years else None))
+    return checks
 
 
 async def missing_passages(session: AsyncSession, cases: Sequence[GoldenCase]) -> list[str]:
@@ -64,34 +121,39 @@ async def missing_passages(session: AsyncSession, cases: Sequence[GoldenCase]) -
 async def run_strategies(
     session: AsyncSession, embedder: Embedder, reranker: Reranker, cases: Sequence[GoldenCase]
 ) -> tuple[dict[str, list[CaseResult]], dict[str, float]]:
-    """Compare vector, BM25, hybrid and hybrid + rerank on every answerable case.
+    """Compare every strategy on every answerable case.
+
+    ``year`` strategies search only the law of the tax year read from the question.
 
     Returns:
         Results per strategy, and the median seconds spent in each stage.
     """
     results: dict[str, list[CaseResult]] = {name: [] for name in STRATEGIES}
     timings: dict[str, list[float]] = {}
+    model_id = embedder.model_id
     for case in (c for c in cases if not c.should_refuse):
         question = case.question
+        scope = SearchScope(tax_year=choose_tax_year(question, today=AS_OF).year)
         with _timed(timings, "embed"):
             vector = (await asyncio.to_thread(embedder.embed, [question]))[0]
-        with _timed(timings, "vector"):
-            by_vector = await vector_search(
-                session, vector, model_id=embedder.model_id, limit=DEPTH
+        by_vector = await vector_search(session, vector, model_id=model_id, limit=DEPTH)
+        by_keyword = await keyword_search(session, question, limit=DEPTH)
+        fused = await hybrid_search(session, question, vector, model_id=model_id, limit=DEPTH)
+        with _timed(timings, "hybrid+year"):
+            dated = await hybrid_search(
+                session, question, vector, model_id=model_id, limit=DEPTH, scope=scope
             )
-        with _timed(timings, "bm25"):
-            by_keyword = await keyword_search(session, question, limit=DEPTH)
-        with _timed(timings, "hybrid"):  # the function the product calls, all searches included
-            fused = await hybrid_search(
-                session, question, vector, model_id=embedder.model_id, limit=DEPTH
-            )
-        with _timed(timings, "rerank"):
-            reranked = await rerank(question, fused, reranker, limit=DEPTH)
-        rankings = (by_vector, by_keyword, fused, reranked)
+        # Scores are per passage, so the short list is scored once and shared by both variants.
+        with _timed(timings, f"rerank{SHORTLIST}"):
+            short = await rerank(question, dated[:SHORTLIST], reranker, limit=DEPTH)
+        with _timed(timings, f"rerank_next{DEPTH - SHORTLIST}"):
+            rest = await rerank(question, dated[SHORTLIST:], reranker, limit=DEPTH)
+        full = sorted([*short, *rest], key=lambda h: h.score, reverse=True)
+        rankings = (by_vector, by_keyword, fused, dated, short, full)
         for name, hits in zip(STRATEGIES, rankings, strict=True):
-            ranks = [rank_of(p, hits) for p in case.expected_passages]
-            top = [h.text.split("\n", 1)[0] for h in hits[:3]]
-            results[name].append(CaseResult(case, ranks, top))
+            ranks = [rank_of(p, hits, case.tax_year) for p in case.expected_passages]
+            top = [f"{h.text.partition(chr(10))[0]} [{h.source_version}]" for h in hits[:3]]
+            results[name].append(CaseResult(case, ranks, top, uses_right_version(case, hits)))
     return results, {stage: median(seconds) for stage, seconds in timings.items()}
 
 
@@ -116,8 +178,18 @@ def by_language(results: Sequence[CaseResult]) -> dict[str, RetrievalScores]:
     return {name: summarise(ranks) for name, ranks in groups.items()}
 
 
+def version_accuracy(results: Sequence[CaseResult]) -> tuple[int, int]:
+    """Tax-year questions answered from the right edition, and how many there are."""
+    checked = [r.right_version for r in results if r.right_version is not None]
+    return sum(checked), len(checked)
+
+
 def write_report(
-    out_dir: Path, results: dict[str, list[CaseResult]], *, config: dict[str, object]
+    out_dir: Path,
+    results: dict[str, list[CaseResult]],
+    years: Sequence[YearCheck],
+    *,
+    config: dict[str, object],
 ) -> Path:
     """Write ``retrieval-<timestamp>.json`` and a readable ``.md`` next to it."""
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -126,21 +198,29 @@ def write_report(
         "created_at": stamp,
         "config": config,
         "metrics": {s: {k: asdict(v) for k, v in g.items()} for s, g in scores.items()},
+        "right_version": {s: version_accuracy(rows) for s, rows in results.items()},
+        "tax_year_detection": [asdict(y) for y in years],
         "cases": {
-            s: [{"id": r.case.id, "ranks": r.ranks, "top": r.top} for r in rows]
+            s: [
+                {"id": r.case.id, "ranks": r.ranks, "top": r.top, "right_version": r.right_version}
+                for r in rows
+            ]
             for s, rows in results.items()
         },
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"retrieval-{stamp}.json"
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    path.with_suffix(".md").write_text(_markdown(scores, results, config, stamp), encoding="utf-8")
+    path.with_suffix(".md").write_text(
+        _markdown(scores, results, years, config, stamp), encoding="utf-8"
+    )
     return path
 
 
 def _markdown(
     scores: dict[str, dict[str, RetrievalScores]],
     results: dict[str, list[CaseResult]],
+    years: Sequence[YearCheck],
     config: dict[str, object],
     stamp: str,
 ) -> str:
@@ -163,6 +243,7 @@ def _markdown(
             f"| {s.mrr:.3f} | {s.ndcg_at_10:.3f} |"
             for name, s in groups.items()
         ]
+    lines += ["", *_year_lines(results, years)]
     for strategy, rows in results.items():
         lines += ["", f"## Not in the top 5: {strategy}", ""]
         misses = [r for r in rows if any(k is None or k > 5 for k in r.ranks)]  # noqa: PLR2004
@@ -172,3 +253,21 @@ def _markdown(
         ]
         lines += [] if misses else ["None."]
     return "\n".join(lines) + "\n"
+
+
+def _year_lines(results: dict[str, list[CaseResult]], years: Sequence[YearCheck]) -> list[str]:
+    wrong = [y for y in years if y.expected != y.found]
+    lines = [
+        "## Tax years",
+        "",
+        f"Tax year read correctly from {len(years) - len(wrong)} of {len(years)} questions "
+        "(including questions that name none).",
+        *(f"- `{y.case_id}`: expected {y.expected}, found {y.found}" for y in wrong),
+        "",
+        "| Strategy | Right edition used | Tax-year questions |",
+        "|---|---|---|",
+    ]
+    for strategy, rows in results.items():
+        right, total = version_accuracy(rows)
+        lines.append(f"| {strategy} | {right} | {total} |")
+    return lines
