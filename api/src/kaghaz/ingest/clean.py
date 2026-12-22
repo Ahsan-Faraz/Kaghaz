@@ -7,7 +7,7 @@ wording), running heads, contents pages, watermarks and illegible OCR. The raw l
 
 import re
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import groupby
 
@@ -36,9 +36,14 @@ _FOOTNOTE = re.compile(
 _AMENDMENT_NOTE = re.compile(
     r"^\[?\d{1,4}[a-z]?\s*[.\]]?\s*\S.{0,140}?"
     r"\b(?:substituted|omitted|inserted|added|deleted|re-?numbered)\b.{0,40}?"
-    r"\b(?:by|through|though|vide|via)\b.{0,60}?\b(?:Act|Ordinance|S\.?R\.?O)\b",
+    r"\b(?:by|through|though|vide|via)\b.{0,60}?\b(?:Act|Ordinance|S\.?R\.?O)\b"
+    r"|^\d{1,4}\s*Sections?\s\w+\sshall\sbe\s(?:omitted|deemed)\b.{0,40}\bdeemed\b",
     re.IGNORECASE,
 )
+_QUOTE_TAIL_ROWS = 3
+_READ_AS = re.compile(r"\bread\s+as\s+(?:follows|under)", re.IGNORECASE)
+# Repealed wording is quoted, and its last line is sometimes set in another size.
+_QUOTE_END = re.compile('[\u201d"][.;,\\s]*$')
 _TOC_ROW = re.compile(r"^.*[A-Za-z].*?[\s.…]\s*\d{1,4}$")
 _MARKER = re.compile(
     r"(?<![A-Za-z(/.\d])(?:\d{1,4}[a-z]{0,2}(?:,\s?\d{1,4}[a-z]{0,2})*|\d{1,3}[a-z]{0,2}\s)\["
@@ -222,9 +227,44 @@ def _note_block_start(rows: Sequence[Row], note_sizes: set[float], body_size: fl
         start = len(rows)
     amended = next((i for i, r in enumerate(rows) if _AMENDMENT_NOTE.match(r.text)), len(rows))
     start = min(start, amended)
-    while start > 0 and (small(rows[start - 1]) or is_note(rows[start - 1])):
-        start -= 1
+    while start > 0:
+        if small(rows[start - 1]) or is_note(rows[start - 1]):
+            start -= 1
+        elif above := _old_wording_tail(rows, start, small, body_size):
+            start = above
+        else:
+            break
     return start
+
+
+def _old_wording_tail(
+    rows: Sequence[Row], end: int, small: Callable[[Row], bool], body_size: float | None
+) -> int:
+    """Index of the first odd-sized row that ends a small-print quotation (0 if none).
+
+    ``rows[end - 1]`` must close a quote, or be plain text larger than the body, with small
+    print at most a few rows above. (Smaller odd sizes are used by tariff tables.)
+    """
+    last = rows[end - 1]
+    larger = (
+        not last.is_bold
+        and last.font_size is not None
+        and body_size is not None
+        and last.font_size > body_size + _SIZE_TOLERANCE
+    )
+    if not (larger or _QUOTE_END.search(last.text)):
+        return 0
+    for first in range(end - 1, max(end - 1 - _QUOTE_TAIL_ROWS, 0), -1):
+        if small(rows[first - 1]):
+            return first
+    return 0
+
+
+def _old_wording_continues(block: Sequence[Row]) -> bool:
+    """Whether quoted old wording runs on to the next page."""
+    text = " ".join(r.text for r in block)
+    opened = max([text.rfind("\u201c"), *(m.start() for m in _READ_AS.finditer(text))])
+    return opened > text.rfind("\u201d")
 
 
 def _drop_footnotes(pages: Sequence[Sequence[Row]]) -> list[Sequence[Row]]:
@@ -237,10 +277,13 @@ def _drop_footnotes(pages: Sequence[Sequence[Row]]) -> list[Sequence[Row]]:
     usual = {note_size} if note_size is not None else set()
     out: list[Sequence[Row]] = []
     # Larger-than-body sizes of the previous page's notes, which may continue on this page.
-    # Smaller ones are not carried: outside the usual note size they are more likely tables.
+    # Smaller ones are likely tables, unless old wording is still open and the page starts in it.
     carried: set[float] = set()
+    continued: float | None = None
     in_notes = False
     for rows in pages:
+        if continued is not None and rows and rows[0].font_size == continued:
+            carried.add(continued)
         cut = _note_block_start(rows, usual | carried, body_size)
         block = rows[cut:]
         noted = any(_FOOTNOTE.match(r.text) or _AMENDMENT_NOTE.match(r.text) for r in block)
@@ -248,4 +291,6 @@ def _drop_footnotes(pages: Sequence[Sequence[Row]]) -> list[Sequence[Row]]:
         out.append(rows[:cut] if in_notes else rows)
         sizes = {r.font_size for r in block if r.font_size is not None} if in_notes else set()
         carried = {s for s in sizes if body_size is not None and s > body_size + _SIZE_TOLERANCE}
+        open_quote = in_notes and _old_wording_continues(block)
+        continued = block[-1].font_size if open_quote else None
     return out

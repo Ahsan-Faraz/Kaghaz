@@ -107,3 +107,45 @@ def test_repealed_table_printed_larger_than_the_body_is_dropped_across_pages() -
 
     assert _texts(lines)[-1] == "Current law on the second page."
     assert not any("old rate" in t for t in _texts(lines))
+
+
+def _page(*tail, page: int = 1):
+    body = [line(f"Body sentence {i} of the law.", page=page, y=200 + i * 12) for i in range(6)]
+    return body + [line(t, page=page, y=600 + i * 10, size=s) for i, (t, s) in enumerate(tail)]
+
+
+@pytest.mark.parametrize("last_line", ["in the official Gazette.”;", "prior to the date of sale."])
+def test_old_wording_whose_last_line_is_larger_is_dropped(last_line) -> None:
+    pages = _page(
+        ("(5) the old rule on sick units", 8),
+        ("shall be notified by the Board", 8),
+        (last_line, 12),
+        ("1 Added by the Finance Act, 2003.", 8),
+    )
+
+    assert _texts(pages)[-1] == "Body sentence 5 of the law."
+
+
+def test_small_tariff_rows_above_a_note_are_kept() -> None:
+    pages = _page(
+        ("84.12 Other engines", 8.3),
+        ("84.17 Industrial furnaces", 9),
+        ("1 The PCT Code 72.04 omitted by the Finance Act, 2022.", 8),
+    )
+
+    assert _texts(pages)[-1] == "84.17 Industrial furnaces"
+
+
+def test_open_quotation_continues_on_a_page_that_starts_in_the_same_print() -> None:
+    first = _page(
+        ("1 Section 9 substituted by the Finance Act, 2020, to read as follows:", 8),
+        ("“9. Old rule on disputes", 7),
+        ("the Committee shall decide", 7),
+    )
+    second = [line(f"old committee rule {i}", page=2, y=200 + i * 12, size=7) for i in range(4)]
+    table = [line("Rate table row", page=3, y=180, size=7), *_page(page=3)]
+
+    texts = _texts([*first, *second, *table])
+
+    assert not any("committee rule" in t for t in texts)
+    assert "Rate table row" in texts
