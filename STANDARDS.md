@@ -11,7 +11,7 @@
 
 Before writing code:
 1. Re-read the `CLAUDE.md` section(s) the task touches and the matching sections here.
-2. Name the milestone (§16) the work belongs to. Don't build ahead of the current milestone without saying so.
+2. Name the milestone (§16) the work belongs to. Follow the §16 build order; don't build ahead of the current step without saying so.
 3. Look at the existing code in the target folder first; follow its patterns.
 
 Every change is done only when **all** of these hold:

@@ -2,7 +2,7 @@
 
 > Read this whole file before writing any code. It is the single source of truth.
 > Owner: Ahsan Faraz (GitHub: Ahsan-Faraz). Purpose: a production-grade portfolio project for AI Engineer roles.
-> Build EVERYTHING in this spec. Nothing is optional. Follow the milestone order in §16.
+> Build EVERYTHING in this spec. Nothing is optional. Follow the build order in §16 (milestone numbers are ids, not the order).
 > **How** to build it (folder rules, security, performance, testing, pinned versions, per-prompt checklist) is in STANDARDS.md, imported below. Follow it on every prompt.
 
 @STANDARDS.md
@@ -48,6 +48,9 @@
 17. **Observability** — every request traced (Langfuse self-hosted): prompts, retrieved chunks, scores, tokens, latency, cost.
 18. **Background jobs** — ingestion/OCR/embedding run in Celery workers with progress status.
 19. **Production frontend** — Next.js app: chat with citations, PDF viewer with highlights, notice upload + extracted card, documents library, eval dashboard, admin (tenants, users, audit log).
+20. **Every mistake becomes a test** — a "Wrong answer" button saves the masked question, the retrieved passages and the answer; Kaghaz suggests which stage failed (source data, search, tax year, or writing); a human confirms the cause and the correct answer; the case joins a permanent regression set that CI runs on every change (§15).
+
+**Headline features** (finish these before anything else): right law for the right tax year (3), proof on the original PDF page (8), every mistake becomes a test (20).
 
 ---
 
@@ -134,8 +137,11 @@ audit_log(id, tenant_id, user_id, action, target, created_at)
 eval_runs(id, git_sha, config jsonb, metrics jsonb, created_at)
 eval_cases(id, question, language, tax_year, expected_answer, expected_chunk_ids uuid[],
            should_refuse bool, tags text[])
+answer_feedback(id, tenant_id, message_id, question_masked, answer_masked, retrieved_chunk_ids uuid[],
+           suggested_cause[source_data|search|tax_year|writing], confirmed_cause, correct_answer,
+           status[new|confirmed|rejected|promoted], reviewed_by, created_at)
 ```
-- RLS policies on `documents`, `chunks`, `notices`, `conversations`, `messages`, `pii_maps`: `tenant_id = current_setting('app.tenant_id')::uuid OR tenant_id IS NULL` (public corpus readable, never writable by tenants).
+- RLS policies on `documents`, `chunks`, `notices`, `conversations`, `messages`, `answer_feedback`, `pii_maps`: `tenant_id = current_setting('app.tenant_id')::uuid OR tenant_id IS NULL` (public corpus readable, never writable by tenants).
 - Indexes: HNSW on `embedding`, GIN on `tsv`, btree on `(document_id)`, `(tax_year_from, tax_year_to)`.
 
 ---
@@ -270,9 +276,15 @@ class NoticeExtraction(BaseModel):
 **Dashboard** page: metrics per eval run (git sha), strategy comparison bars, failure list with traces.
 **CI gate**: fail the build if recall@5, correctness or citation precision drop > 3 points vs main.
 
+**Regression set** (`eval/regressions.jsonl`): confirmed mistakes from the "Wrong answer" button.
+- Kept apart from the golden set and **never counted in headline metrics**: fixing a case and then scoring on it would inflate the results.
+- CI fails if any case that passed before fails again.
+- Nothing is added automatically: a human confirms the cause and the correct answer, and checks that no personal data remains.
+- Cause check, in order: is the stored passage itself right (source data)? Was the right passage retrieved (search)? Was it the right edition (tax year)? If all yes, the writing failed.
+
 ---
 
-## 16. Milestones (build in this order)
+## 16. Milestones
 
 | # | Deliverable | Done when |
 |---|---|---|
@@ -291,6 +303,21 @@ class NoticeExtraction(BaseModel):
 | 13 | Next.js frontend: chat, PDF viewer highlights, notices, library, eval dashboard, admin | full flow demo works |
 | 14 | Full golden set (100+), CI eval gate, GitHub Actions | CI green with gate |
 | 15 | Docs: README (architecture diagram, setup, results table), DECISIONS.md, demo video script | publishable |
+
+**Build order** (D-031). Milestone numbers stay fixed because code and decisions refer to them.
+
+| Step | Work | Milestones | Done when |
+|---|---|---|---|
+| 1 | Foundation, ingestion, chunking, vector search | 1, 2, 3 | done 2026-12-22 |
+| 2 | Hybrid search + reranker | 4 | metrics table for 4 strategies |
+| 3 | Right law for the right tax year | 5 | tax-year questions pick correct versions |
+| 4 | Cited, verified answers and refusal | 6 | answers cite; unsupported claims removed |
+| 5 | Roman Urdu and Urdu | 7 | Roman Urdu golden cases pass |
+| 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | a reported mistake becomes a CI test |
+| 7 | Public live demo: law questions only, no uploads, rate limited, spending cap | new | public link works |
+| 8 | Full PII masking, notices, injection defence | 8, 9 | metrics measured |
+| 9 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |
+| 10 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable |
 
 ---
 

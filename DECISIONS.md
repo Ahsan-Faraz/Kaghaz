@@ -157,3 +157,12 @@ Newest last. Never delete an entry; supersede it.
 - **Context:** vector-only recall@5 is 0.643 overall: English 0.929 (14 cases), Urdu 0.833 (6), Roman Urdu 0.000 (8). Report: `eval/reports/retrieval-20261222T100215Z.md`.
 - **Decision:** do not tune chunking or questions to these 28 cases. Roman Urdu is expected to need the normalisation and rewriting of milestone 7; exact terms should gain from BM25 and reranking in milestone 4.
 - **Trade-off:** groups are small, so one case moves a language score by 7 to 17 points.
+
+### D-031 · 2026-12-22 · accepted — Build a live, testable slice first; add "every mistake becomes a test"
+- **Context:** fifteen milestones in sequence put the first usable website at number 13. A finished, live slice is worth more than many half-visible features.
+- **Decision:** keep the milestone numbers but follow a new build order (CLAUDE.md §16): search, tax year, cited answers, languages, then a small website and a public demo, before notices, agent and MCP. Add feature 20, the "Wrong answer" loop that turns confirmed mistakes into a regression set.
+- **Why a separate regression set:** scoring on questions we have already fixed would inflate the headline numbers.
+- **Privacy:** saved questions can contain personal data, so regex masking moves ahead of the feedback button. The demo accepts no uploads because notice handling needs milestones 8 and 9.
+- **Trade-off:** milestones 8, 13 and 14 are built in two parts. Notices, the agent and MCP arrive later.
+- **Open:** demo hosting and model (a hosted model costs money; the local one needs a large server), and the licence. PyMuPDF is AGPL, which limits the choice; the repo has no licence file yet.
+- **Revisit:** before step 7.
