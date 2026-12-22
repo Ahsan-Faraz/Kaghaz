@@ -1,22 +1,30 @@
 """Run the golden questions through a retriever and write a report."""
 
+import asyncio
 import json
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from statistics import median
+from time import perf_counter
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.db.models import Chunk, Document
 from kaghaz.ml.embedder import Embedder
-from kaghaz.rag.retrieve import vector_search
+from kaghaz.ml.reranker import Reranker
+from kaghaz.rag.hybrid import fuse
+from kaghaz.rag.rerank import rerank
+from kaghaz.rag.retrieve import keyword_search, vector_search
 from kaghaz.rag.schemas import RetrievedChunk
 from kaghaz_eval.metrics.retrieval import RetrievalScores, summarise
 from kaghaz_eval.schemas import GoldenCase, Passage
 
 DEPTH = 50
+STRATEGIES = ("vector", "bm25", "hybrid", "hybrid+rerank")
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,18 +61,42 @@ async def missing_passages(session: AsyncSession, cases: Sequence[GoldenCase]) -
     ]
 
 
-async def run_vector(
-    session: AsyncSession, embedder: Embedder, cases: Sequence[GoldenCase]
-) -> list[CaseResult]:
-    """Vector-only retrieval for every answerable case."""
-    answerable = [c for c in cases if not c.should_refuse]
-    vectors = embedder.embed([c.question for c in answerable])
-    results = []
-    for case, vector in zip(answerable, vectors, strict=True):
-        hits = await vector_search(session, vector, model_id=embedder.model_id, limit=DEPTH)
-        ranks = [rank_of(p, hits) for p in case.expected_passages]
-        results.append(CaseResult(case, ranks, [h.text.split("\n", 1)[0] for h in hits[:3]]))
-    return results
+async def run_strategies(
+    session: AsyncSession, embedder: Embedder, reranker: Reranker, cases: Sequence[GoldenCase]
+) -> tuple[dict[str, list[CaseResult]], dict[str, float]]:
+    """Compare vector, BM25, hybrid and hybrid + rerank on every answerable case.
+
+    Returns:
+        Results per strategy, and the median seconds spent in each stage.
+    """
+    results: dict[str, list[CaseResult]] = {name: [] for name in STRATEGIES}
+    timings: dict[str, list[float]] = {}
+    for case in (c for c in cases if not c.should_refuse):
+        question = case.question
+        with _timed(timings, "embed"):
+            vector = (await asyncio.to_thread(embedder.embed, [question]))[0]
+        with _timed(timings, "vector"):
+            by_vector = await vector_search(
+                session, vector, model_id=embedder.model_id, limit=DEPTH
+            )
+        with _timed(timings, "bm25"):
+            by_keyword = await keyword_search(session, question, limit=DEPTH)
+        fused = fuse([by_vector, by_keyword], limit=DEPTH)
+        with _timed(timings, "rerank"):
+            reranked = await rerank(question, fused, reranker, limit=DEPTH)
+        rankings = (by_vector, by_keyword, fused, reranked)
+        for name, hits in zip(STRATEGIES, rankings, strict=True):
+            ranks = [rank_of(p, hits) for p in case.expected_passages]
+            top = [h.text.split("\n", 1)[0] for h in hits[:3]]
+            results[name].append(CaseResult(case, ranks, top))
+    return results, {stage: median(seconds) for stage, seconds in timings.items()}
+
+
+@contextmanager
+def _timed(timings: dict[str, list[float]], stage: str) -> Iterator[None]:
+    start = perf_counter()
+    yield
+    timings.setdefault(stage, []).append(perf_counter() - start)
 
 
 async def indexed_chunks(session: AsyncSession, model_id: str) -> int:
@@ -131,6 +163,9 @@ def _markdown(
     for strategy, rows in results.items():
         lines += ["", f"## Not in the top 5: {strategy}", ""]
         misses = [r for r in rows if any(k is None or k > 5 for k in r.ranks)]  # noqa: PLR2004
-        lines += [f"- `{r.case.id}` ranks {r.ranks}; first result: {r.top[0]}" for r in misses]
+        lines += [
+            f"- `{r.case.id}` ranks {r.ranks}; first result: {r.top[0] if r.top else 'none'}"
+            for r in misses
+        ]
         lines += [] if misses else ["None."]
     return "\n".join(lines) + "\n"
