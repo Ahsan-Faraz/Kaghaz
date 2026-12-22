@@ -15,7 +15,8 @@ from kaghaz.db.models import Chunk, Document, Page, PageLine
 from kaghaz.db.rls import bind_tenant
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.embed import IndexOptions, IndexStatus, index_document
-from kaghaz.rag.retrieve import vector_search
+from kaghaz.rag.hybrid import hybrid_search
+from kaghaz.rag.retrieve import keyword_search, vector_search
 
 pytestmark = pytest.mark.integration
 
@@ -230,3 +231,61 @@ async def test_search_uses_the_vector_index(public_document) -> None:
         )
 
     assert "ix_chunks_embedding" in "\n".join(plan.all())
+
+
+async def _index(document_id: uuid.UUID) -> None:
+    async with _session(None) as session:
+        await index_document(session, HashingEmbedder(), document_id, options=IndexOptions())
+
+
+async def test_keyword_search_ranks_the_rare_word_first(public_document) -> None:
+    await _index(public_document)
+
+    async with _session(None) as session:
+        hits = await keyword_search(session, "section appeal")
+        numbered = await keyword_search(session, "section 140")
+
+    assert hits[0].hierarchy["section"] == "127"
+    assert hits[0].score > hits[-1].score > 0
+    assert numbered[0].hierarchy["section"] == "140"
+
+
+@pytest.mark.parametrize("question", ["'; DROP TABLE chunks; --", "a & | ! ( <-> 'x", "the of", ""])
+async def test_keyword_search_treats_any_input_as_plain_text(public_document, question) -> None:
+    await _index(public_document)
+
+    async with _session(None) as session:
+        assert await keyword_search(session, question) == []
+
+
+async def test_keyword_and_hybrid_search_never_show_another_tenants_chunks(
+    public_document, make_account: Callable[..., object]
+) -> None:
+    await _index(public_document)
+    owner, other = make_account("Owner Co"), make_account("Other Co")
+    async with _session(owner.tenant_id) as session:
+        document_id = await _add_document(session, owner.tenant_id)
+        await session.execute(insert(Chunk).values(_chunk_values(document_id, owner.tenant_id)))
+        await session.commit()
+        own = await keyword_search(session, "synthetic private")
+
+    embedder = HashingEmbedder()
+    async with _session(other.tenant_id) as session:
+        question = "synthetic private appeal"
+        keyword = await keyword_search(session, question)
+        hybrid = await hybrid_search(
+            session, question, embedder.embed([question])[0], model_id=embedder.model_id
+        )
+
+    assert document_id in {h.document_id for h in own}
+    assert {h.document_id for h in [*keyword, *hybrid]} == {public_document}
+
+
+async def test_keyword_search_can_be_limited_to_documents(public_document) -> None:
+    await _index(public_document)
+
+    async with _session(None) as session:
+        inside = await keyword_search(session, "appeal", document_ids=[public_document])
+        outside = await keyword_search(session, "appeal", document_ids=[uuid.uuid4()])
+
+    assert (len(inside), outside) == (1, [])
