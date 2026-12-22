@@ -4,6 +4,7 @@ README and resume numbers come only from reports produced here.
 """
 
 import asyncio
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
@@ -11,8 +12,14 @@ import typer
 
 from kaghaz.core.config import get_settings
 from kaghaz.db.session import create_engine, create_sessionmaker
+from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import SentenceTransformerEmbedder
 from kaghaz.ml.reranker import CrossEncoderReranker
+from kaghaz.privacy.pii import mask_identifiers
+from kaghaz.rag import generate, verify
+from kaghaz.rag.pipeline import AnswerOptions
+from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz_eval.answer_run import AnswerResult, answer_case, rank_sources, write_answer_report
 from kaghaz_eval.retrieval_run import (
     AS_OF,
     check_years,
@@ -62,6 +69,90 @@ def retrieval(
     """Score retrieval on the golden set with and without the tax-year filter and reranking."""
     path = asyncio.run(_retrieval(load_golden(golden), out_dir, git_sha))
     typer.echo(path.with_suffix(".md").read_text(encoding="utf-8"))
+    typer.echo(f"report: {path}")
+
+
+@dataclass(frozen=True, slots=True)
+class RankedCases:
+    """Reranked candidates per case, and what produced them."""
+
+    passages: list[list[RetrievedChunk]]
+    reranker_model: str
+    indexed_chunks: int
+
+
+async def _rank(cases: list[GoldenCase], cache_dir: Path) -> RankedCases:
+    settings = get_settings()
+    embedder = SentenceTransformerEmbedder(settings.embedding_model)
+    reranker = CrossEncoderReranker(settings.reranker_model)
+    engine = create_engine(str(settings.database_url), pool_size=1)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            chunks = await indexed_chunks(session, embedder.model_id)
+            passages = [
+                await rank_sources(
+                    session,
+                    mask_identifiers(case.question),
+                    embedder,
+                    reranker,
+                    candidates=settings.rerank_candidates,
+                    cache_dir=cache_dir,
+                    index_version=str(chunks),
+                )
+                for case in cases
+            ]
+    finally:
+        await engine.dispose()
+    return RankedCases(passages, reranker.model_id, chunks)
+
+
+async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_dir: Path) -> Path:
+    settings = get_settings()
+    options = AnswerOptions.from_settings(settings)
+    llm = create_llm(settings)
+    ranked = await _rank(cases, cache_dir)
+    results: list[AnswerResult] = []
+    for case, passages in zip(cases, ranked.passages, strict=True):
+        results.append(await answer_case(case, passages, llm, options))
+        typer.echo(f"{len(results)}/{len(cases)} {case.id}")
+    config: dict[str, object] = {
+        "git_sha": git_sha,
+        "as_of": AS_OF.isoformat(),
+        "llm": llm.model_id,
+        "answer_prompt": generate.PROMPT_VERSION,
+        "verify_prompt": verify.PROMPT_VERSION,
+        "sources": options.sources,
+        "rerank_candidates": options.candidates,
+        "min_score": options.min_score,
+        "reranker_model": ranked.reranker_model,
+        "indexed_chunks": ranked.indexed_chunks,
+        "golden_cases": len(cases),
+    }
+    return write_answer_report(out_dir, results, config=config)
+
+
+@app.command()
+def rank(
+    golden: Annotated[Path, typer.Option(help="Golden set.")] = Path("eval/golden.jsonl"),
+    cache_dir: Annotated[Path, typer.Option(help="Reranked passages.")] = Path("eval/.cache"),
+) -> None:
+    """Search and rerank every golden question ahead of time, for ``answers``."""
+    ranked = asyncio.run(_rank(load_golden(golden), cache_dir))
+    typer.echo(f"{len(ranked.passages)} questions ranked")
+
+
+@app.command()
+def answers(
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    golden: Annotated[Path, typer.Option(help="Golden set.")] = Path("eval/golden.jsonl"),
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+    cache_dir: Annotated[Path, typer.Option(help="Reranked passages.")] = Path("eval/.cache"),
+    only: Annotated[str, typer.Option(help="Only cases whose id contains this.")] = "",
+) -> None:
+    """Answer the golden questions and check refusals, figures and citations."""
+    cases = [case for case in load_golden(golden) if only in case.id]
+    path = asyncio.run(_answers(cases, out_dir, git_sha, cache_dir))
+    typer.echo(path.read_text(encoding="utf-8"))
     typer.echo(f"report: {path}")
 
 
