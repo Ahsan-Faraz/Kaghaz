@@ -2,7 +2,8 @@
 
     uv run kaghaz-corpus ingest --manifest data/corpus.toml [--inline]
     uv run kaghaz-corpus index [--rebuild]
-    uv run kaghaz-corpus search "time limit to file an appeal"
+    uv run kaghaz-corpus versions --manifest data/corpus.toml
+    uv run kaghaz-corpus search "time limit to file an appeal in tax year 2026"
 
 Reads PDFs listed in the manifest from data/raw/, validates and stores them as public
 documents (role kaghaz_ingest), then queues ingestion (or runs it inline with --inline).
@@ -11,12 +12,13 @@ documents (role kaghaz_ingest), then queues ingestion (or runs it inline with --
 import argparse
 import time
 import tomllib
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import get_settings
@@ -26,9 +28,14 @@ from kaghaz.db.models import Document
 from kaghaz.ingest.embed import IndexStatus, index_document
 from kaghaz.ingest.intake import stage_file
 from kaghaz.ingest.pipeline import ingest_document
+from kaghaz.ingest.versions import apply_versions
 from kaghaz.jobs.queue import CeleryJobQueue
-from kaghaz.rag.retrieve import vector_search
+from kaghaz.rag.hybrid import hybrid_search
+from kaghaz.rag.schemas import SearchScope
+from kaghaz.rag.timefilter import amendment_notes, choose_tax_year
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
+
+_PAKISTAN = ZoneInfo("Asia/Karachi")  # tax years start at midnight local time
 
 
 class CorpusEntry(BaseModel):
@@ -151,19 +158,48 @@ async def index_corpus(*, rebuild: bool) -> None:
                 )
                 fresh = False
             print(f"{status.value} {title} ({time.monotonic() - started:.0f}s)")  # noqa: T201
+        await apply_versions(session)
+
+
+async def version_corpus(manifest: Manifest) -> None:
+    """Copy effective dates from the manifest, then set tax years and amendment links."""
+    runtime = get_runtime()
+    async with runtime.session_for(None) as session:
+        for entry in manifest.document:
+            await session.execute(
+                update(Document)
+                .where(Document.tenant_id.is_(None), Document.title == entry.title)
+                .values(effective_from=entry.effective_from)
+            )
+        marked = await apply_versions(session)
+        stmt = select(Document).where(Document.tenant_id.is_(None)).order_by(Document.title)
+        for document in await session.scalars(stmt):
+            period = f"{document.effective_from} to {document.effective_to or 'now'}"
+            count = marked.get(document.id, 0)
+            print(f"{period} | {document.title} | {count} passages amended later")  # noqa: T201
 
 
 async def search_corpus(query: str, *, limit: int) -> None:
-    """Print the nearest passages for a question."""
+    """Print the best passages in force for the tax year the question is about."""
     runtime = get_runtime()
     embedder = runtime.embedder()
+    choice = choose_tax_year(query, today=datetime.now(_PAKISTAN).date())
+    print(f"tax year {choice.year}{' (assumed)' if choice.assumed else ''}")  # noqa: T201
     async with runtime.session_for(None) as session:
-        hits = await vector_search(
-            session, embedder.embed([query])[0], model_id=embedder.model_id, limit=limit
+        hits = await hybrid_search(
+            session,
+            query,
+            embedder.embed([query])[0],
+            model_id=embedder.model_id,
+            limit=limit,
+            scope=SearchScope(tax_year=choice.year),
         )
+        notes = {n.chunk_id: n for n in await amendment_notes(session, hits)}
     for rank, hit in enumerate(hits, start=1):
         crumb, _, body = hit.text.partition("\n")
-        print(f"{rank}. {hit.score:.3f} p.{hit.page_start} {crumb}\n   {body[:200]}")  # noqa: T201
+        print(f"{rank}. p.{hit.page_start} {crumb} [{hit.source_version}]\n   {body[:200]}")  # noqa: T201
+        if note := notes.get(hit.chunk_id):
+            print(f"   changed by {note.act_title} from tax year {note.from_tax_year}")  # noqa: T201
 
 
 def main() -> None:
@@ -177,7 +213,9 @@ def main() -> None:
     )
     index = sub.add_parser("index", help="chunk and embed every ingested public document")
     index.add_argument("--rebuild", action="store_true", help="drop existing chunks first")
-    search = sub.add_parser("search", help="vector search over the public corpus")
+    versions = sub.add_parser("versions", help="set tax years and link amendments")
+    versions.add_argument("--manifest", type=Path, default=Path("data/corpus.toml"))
+    search = sub.add_parser("search", help="hybrid search in the law of the year asked about")
     search.add_argument("query")
     search.add_argument("--limit", type=int, default=5)
     args = parser.parse_args()
@@ -185,6 +223,8 @@ def main() -> None:
     loop = get_runtime().loop
     if args.command == "index":
         loop.run_until_complete(index_corpus(rebuild=args.rebuild))
+    elif args.command == "versions":
+        loop.run_until_complete(version_corpus(load_manifest(args.manifest)))
     elif args.command == "search":
         loop.run_until_complete(search_corpus(args.query, limit=args.limit))
     else:
