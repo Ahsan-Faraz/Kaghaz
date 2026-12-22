@@ -47,6 +47,7 @@ src = ["api/src", "worker/src", "mcp-server/src", "eval/src"]
 extend-exclude = ["web", "*.md"]
 
 [tool.ruff.lint]
+allowed-confusables = ["–", "’", "‘"]  # real punctuation in the statutes we parse
 select = [
     "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "RET", "PTH", "TRY",
     "ASYNC", "S", "BLE", "DTZ", "T20", "PT", "RUF", "PL", "ERA", "D", "ANN", "FAST", "PERF", "LOG", "G",
