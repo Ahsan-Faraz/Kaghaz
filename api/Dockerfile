@@ -58,4 +58,4 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 USER kaghaz
 CMD ["celery", "-A", "kaghaz_worker.celery_app:celery_app", "worker", \
-     "-Q", "ingest", "--concurrency=1", "--pool=solo", "--loglevel=INFO"]
+     "-Q", "ingest,embed", "--concurrency=1", "--pool=solo", "--loglevel=INFO"]

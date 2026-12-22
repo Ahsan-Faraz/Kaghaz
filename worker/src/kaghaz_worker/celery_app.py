@@ -7,12 +7,14 @@ from kaghaz.core.config import get_settings
 from kaghaz.core.logging import configure_logging
 from kaghaz.jobs.queue import INGEST_QUEUE
 
+TASK_MODULES = ["kaghaz_worker.tasks.ingest", "kaghaz_worker.tasks.index"]
+
 
 def create_celery() -> Celery:
     """Build the Celery app with safe defaults (late ack, prefetch 1, time limits, JSON only)."""
     settings = get_settings()
     broker = str(settings.redis_url)
-    app = Celery("kaghaz", broker=broker, backend=broker, include=["kaghaz_worker.tasks.ingest"])
+    app = Celery("kaghaz", broker=broker, backend=broker, include=TASK_MODULES)
     app.conf.update(
         task_serializer="json",
         accept_content=["json"],  # never pickle: payloads are untrusted

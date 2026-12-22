@@ -11,6 +11,8 @@ from celery import Celery
 
 INGEST_TASK = "kaghaz_worker.tasks.ingest.ingest_document"
 INGEST_QUEUE = "ingest"
+INDEX_TASK = "kaghaz_worker.tasks.index.index_document"
+EMBED_QUEUE = "embed"
 
 
 class JobQueue(Protocol):

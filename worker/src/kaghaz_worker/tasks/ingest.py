@@ -10,7 +10,7 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 
 from kaghaz.core.enums import DocumentStatus
 from kaghaz.ingest.pipeline import ingest_document as run_pipeline
-from kaghaz.jobs.queue import INGEST_QUEUE, INGEST_TASK
+from kaghaz.jobs.queue import EMBED_QUEUE, INDEX_TASK, INGEST_QUEUE, INGEST_TASK
 from kaghaz_worker.celery_app import celery_app
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
 
@@ -44,4 +44,7 @@ def ingest_document(self: Task[..., str], document_id: str, tenant_id: str | Non
     )
     if status == DocumentStatus.PROCESSING.value:
         self.apply_async(args=(document_id, tenant_id), queue=INGEST_QUEUE)
+    elif status == DocumentStatus.READY.value and tenant_id is None:
+        # Tenant uploads wait for PII masking (milestone 8) before they are indexed.
+        celery_app.send_task(INDEX_TASK, args=(document_id, tenant_id), queue=EMBED_QUEUE)
     return status

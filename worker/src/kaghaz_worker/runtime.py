@@ -13,8 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from kaghaz.core.config import Settings, get_settings
 from kaghaz.db.rls import bind_tenant
 from kaghaz.db.session import create_engine, create_sessionmaker
+from kaghaz.ingest.embed import IndexOptions
 from kaghaz.ingest.layout import DoclingLayoutAnalyzer, LayoutAnalyzer
 from kaghaz.ingest.pipeline import IngestOptions
+from kaghaz.ml.embedder import Embedder, SentenceTransformerEmbedder
 from kaghaz.storage.files import FileStore
 
 
@@ -28,6 +30,7 @@ class WorkerRuntime:
     public_sessions: async_sessionmaker[AsyncSession] | None
     store: FileStore
     _layout: LayoutAnalyzer | None = field(default=None, init=False)
+    _embedder: Embedder | None = field(default=None, init=False)
 
     @property
     def options(self) -> IngestOptions:
@@ -38,6 +41,23 @@ class WorkerRuntime:
             ocr_min_chars=self.settings.ocr_min_chars,
             pages_per_run=self.settings.ingest_pages_per_task,
         )
+
+    @property
+    def index_options(self) -> IndexOptions:
+        """Chunking and embedding tunables."""
+        return IndexOptions(
+            batch_size=self.settings.embed_batch_size,
+            batches_per_run=self.settings.embed_batches_per_task,
+            min_ocr_confidence=self.settings.ocr_min_confidence,
+        )
+
+    def embedder(self) -> Embedder:
+        """Embedding model, loaded on first use and then reused."""
+        if self._embedder is None:
+            self._embedder = SentenceTransformerEmbedder(
+                self.settings.embedding_model, batch_size=self.settings.embed_batch_size
+            )
+        return self._embedder
 
     def layout(self) -> LayoutAnalyzer | None:
         """Docling analyzer, created on first use and then reused (models load once)."""

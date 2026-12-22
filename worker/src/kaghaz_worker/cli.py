@@ -1,12 +1,15 @@
 """Operator CLI for the public law corpus.
 
     uv run kaghaz-corpus ingest --manifest data/corpus.toml [--inline]
+    uv run kaghaz-corpus index [--rebuild]
+    uv run kaghaz-corpus search "time limit to file an appeal"
 
 Reads PDFs listed in the manifest from data/raw/, validates and stores them as public
 documents (role kaghaz_ingest), then queues ingestion (or runs it inline with --inline).
 """
 
 import argparse
+import time
 import tomllib
 from datetime import date
 from pathlib import Path
@@ -20,9 +23,11 @@ from kaghaz.core.config import get_settings
 from kaghaz.core.enums import DocumentKind, DocumentStatus
 from kaghaz.core.logging import configure_logging
 from kaghaz.db.models import Document
+from kaghaz.ingest.embed import IndexStatus, index_document
 from kaghaz.ingest.intake import stage_file
 from kaghaz.ingest.pipeline import ingest_document
 from kaghaz.jobs.queue import CeleryJobQueue
+from kaghaz.rag.retrieve import vector_search
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
 
 
@@ -124,6 +129,43 @@ async def ingest_manifest(manifest: Manifest, raw_dir: Path, *, inline: bool) ->
                 await queue.enqueue_ingest(document.id, None)
 
 
+async def index_corpus(*, rebuild: bool) -> None:
+    """Chunk and embed every parsed public document in this process, smallest first."""
+    runtime = get_runtime()
+    async with runtime.session_for(None) as session:
+        stmt = (
+            select(Document.id, Document.title)
+            .where(Document.tenant_id.is_(None), Document.status == DocumentStatus.READY.value)
+            .order_by(Document.page_count)
+        )
+        documents = (await session.execute(stmt)).all()
+        for document_id, title in documents:
+            started, status, fresh = time.monotonic(), IndexStatus.PARTIAL, rebuild
+            while status == IndexStatus.PARTIAL:
+                status = await index_document(
+                    session,
+                    runtime.embedder(),
+                    document_id,
+                    options=runtime.index_options,
+                    rebuild=fresh,
+                )
+                fresh = False
+            print(f"{status.value} {title} ({time.monotonic() - started:.0f}s)")  # noqa: T201
+
+
+async def search_corpus(query: str, *, limit: int) -> None:
+    """Print the nearest passages for a question."""
+    runtime = get_runtime()
+    embedder = runtime.embedder()
+    async with runtime.session_for(None) as session:
+        hits = await vector_search(
+            session, embedder.embed([query])[0], model_id=embedder.model_id, limit=limit
+        )
+    for rank, hit in enumerate(hits, start=1):
+        crumb, _, body = hit.text.partition("\n")
+        print(f"{rank}. {hit.score:.3f} p.{hit.page_start} {crumb}\n   {body[:200]}")  # noqa: T201
+
+
 def main() -> None:
     """Entry point for ``kaghaz-corpus``."""
     parser = argparse.ArgumentParser(prog="kaghaz-corpus")
@@ -133,9 +175,19 @@ def main() -> None:
     ingest.add_argument(
         "--inline", action="store_true", help="ingest in this process, not the queue"
     )
+    index = sub.add_parser("index", help="chunk and embed every ingested public document")
+    index.add_argument("--rebuild", action="store_true", help="drop existing chunks first")
+    search = sub.add_parser("search", help="vector search over the public corpus")
+    search.add_argument("query")
+    search.add_argument("--limit", type=int, default=5)
     args = parser.parse_args()
     configure_logging(get_settings().log_level, json=False)
-    runtime = get_runtime()
-    manifest = load_manifest(args.manifest)
-    raw_dir = args.manifest.parent / "raw"
-    runtime.loop.run_until_complete(ingest_manifest(manifest, raw_dir, inline=args.inline))
+    loop = get_runtime().loop
+    if args.command == "index":
+        loop.run_until_complete(index_corpus(rebuild=args.rebuild))
+    elif args.command == "search":
+        loop.run_until_complete(search_corpus(args.query, limit=args.limit))
+    else:
+        manifest = load_manifest(args.manifest)
+        raw_dir = args.manifest.parent / "raw"
+        loop.run_until_complete(ingest_manifest(manifest, raw_dir, inline=args.inline))
