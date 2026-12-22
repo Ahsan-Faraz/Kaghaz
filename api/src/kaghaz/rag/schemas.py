@@ -1,10 +1,15 @@
 """Answer, Claim and retrieval result models."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from enum import StrEnum
 from uuid import UUID
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from kaghaz.core.types import TaxYear
+from kaghaz.llm.adapter import Usage
+from kaghaz.rag.language import Language
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,3 +40,65 @@ class RetrievedChunk:
     tax_year_from: int | None = None
     tax_year_to: int | None = None  # None: still in force
     amended_by: tuple[UUID, ...] = ()  # Finance Act chunks that later changed this place
+
+
+class DraftClaim(BaseModel):
+    """One sentence written by the model, before checking."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    text: str = Field(min_length=1)
+    citations: list[int]
+
+
+class DraftAnswer(BaseModel):
+    """What the model must return. The tax year is not asked for: the search already fixed it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    claims: list[DraftClaim]
+    insufficient_evidence: bool
+    clarifying_question: str | None
+
+
+class Verdict(StrEnum):
+    """How well the cited passages support a claim."""
+
+    SUPPORTED = "supported"
+    PARTIAL = "partial"
+    UNSUPPORTED = "unsupported"
+
+
+@dataclass(frozen=True, slots=True)
+class CheckedClaim:
+    """A claim with its verdict."""
+
+    text: str
+    citations: tuple[int, ...]  # 1-based numbers of the sources given to the model
+    verdict: Verdict
+    reason: str
+
+
+class RefusalReason(StrEnum):
+    """Why there is no answer."""
+
+    NO_LAW_FOR_YEAR = "no_law_for_year"
+    NOTHING_RELEVANT = "nothing_relevant"
+    NOT_IN_SOURCES = "not_in_sources"  # the model found no answer in the passages
+    NOT_SUPPORTED = "not_supported"  # an answer was written but failed the check
+
+
+@dataclass(frozen=True, slots=True)
+class GroundedAnswer:
+    """A checked answer, or a refusal with a question back to the user."""
+
+    question: str  # identifiers masked
+    language: Language
+    tax_year: TaxYear
+    tax_year_assumed: bool
+    sources: tuple[RetrievedChunk, ...]  # citation n is sources[n - 1]
+    claims: tuple[CheckedClaim, ...]  # shown to the user; empty when refused
+    removed: tuple[CheckedClaim, ...]  # failed the check: for evaluation, never shown
+    refusal: RefusalReason | None = None
+    clarifying_question: str | None = None
+    usage: Usage = field(default_factory=Usage)
