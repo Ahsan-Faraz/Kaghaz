@@ -132,6 +132,7 @@ Newest last. Never delete an entry; supersede it.
 - **Context:** FBR's consolidated PDFs print amendment notes under the text, often with the full *repealed* wording or rate tables. In the Income Tax Ordinance about 40% of the characters are such notes. Recent repeals (2024–2026) are printed larger than the body, so a font-size rule alone let old tax slabs through as if they were current.
 - **Options:** (a) index everything and rely on the model to notice; (b) filter by font size; (c) filter by each document's own footnote size *and* by the wording of amendment notes.
 - **Decision:** (c), in `ingest/clean.py`, together with running heads, contents pages, watermarks and OCR lines below 0.6 confidence (`KAGHAZ_OCR_MIN_CONFIDENCE`). Raw lines stay in `page_lines`.
+- **Update (milestone 5):** comparing two editions showed repealed wording still leaking where its last line is printed larger or it runs onto the next page. Both are now removed. Income Tax Ordinance sections that differ between the 2025 and 2026 editions with no amendment explaining it fell from 14 to 7 (100C, 116, 136, 205, 22, 4, 63); Sales Tax Act: 1 (47AAA).
 - **Trade-off:** rules are tuned to FBR's layout. Known leftovers: a handful of chunks in the two Ordinance editions still contain part of a note, and about 5 pages of the Income Tax Rules lose some body text next to a note.
 - **Revisit:** milestone 5, which reads the same notes to build amendment history; milestone 4 for the 0.6 floor, which has not been tuned on an eval.
 
@@ -185,3 +186,30 @@ Newest last. Never delete an entry; supersede it.
 - **Not measured:** vector + rerank without BM25, and smaller candidate lists.
 - **Problem:** reranking 50 passages takes a median of 38.6 s on the laptop CPU (6 threads). Options to measure: rerank about 20 candidates, skip the duplicate passages of the two editions once milestone 5 picks one, int8/ONNX, a hosted GPU.
 - **Revisit:** after milestone 5, and before any live chat.
+
+### D-035 · 2026-12-22 · accepted — One edition of a law = the law for the tax years it was in force
+- **Context:** an answer must use the law of the tax year asked about. Finance Acts describe changes as instructions ("for the word X, substitute Y"), and FBR also publishes the full text after each Act.
+- **Options:** (a) rebuild every past version by applying the Finance Acts' instructions; (b) load FBR's own edition for each year and date it.
+- **Decision:** (b). `effective_from` is set per edition in `data/corpus.toml`: 1 July, when the Finance Act it includes takes effect. An edition ends when the next edition of the same law starts (`ingest/versions.py`). Which Act an edition includes was checked in its text. Tax year N runs from 1 July N-1 to 30 June N.
+- **Why:** applying edits to OCR'd text would create law nobody published, and one mistake would be a wrong answer with a convincing citation.
+- **Trade-off:** changes made during a tax year are not separated. A procedural rule may depend on the date of an event rather than the tax year. Coverage: Income Tax Ordinance 2023 onwards, Sales Tax Act 2024 onwards, the other laws only 2027.
+- **Revisit:** when a mid-year change matters for a real question, or when more editions are added.
+
+### D-036 · 2026-12-22 · accepted — Finance Acts are read for "what changed", at section level
+- **Decision:** `ingest/amendments.py` reads which section or schedule division each instruction changes. The older edition's passages for that place get `amended_by`, which gives the note "changed by Finance Act, 2026 from tax year 2027".
+- **Checked against the real difference between editions:** 42 of the 43 Income Tax Ordinance sections named by the Finance Act 2026 differ, and 16 of 16 for the Sales Tax Act.
+- **Trade-off:** the note says the *section* changed, not that the quoted sentence did. The scanned Finance Act 2025 gives only 31 instructions and none for income tax, and the Acts of 2023 and 2024 are not loaded, so notes are missing for changes before tax year 2027. The right edition is still used.
+- **Revisit:** milestone 6, when the note is shown in answers.
+
+### D-037 · 2026-12-22 · accepted — The tax year is read from the question by rules, not a model
+- **Decision:** `rag/timefilter.py` handles years, ranges ("2025-26"), dates ("August 2025" is tax year 2026) and words like "last year" in English, Urdu and Roman Urdu, and ignores law names, SRO numbers and amounts. With no year in the question, the current tax year is used and marked as assumed.
+- **Why:** instant, free, testable, and it cannot invent a year. The spec's "LLM + regex" keeps the LLM part for milestone 7, if real questions show the rules missing cases.
+- **Trade-off:** a bare "2023" is read as tax year 2023, although some people mean the calendar year.
+
+### D-038 · 2026-12-22 · accepted — The year filter runs inside each search, and a missing year returns nothing
+- **Decision:** the vector, keyword and named-section searches all filter by tax year in SQL. Filtering after the search would let five near-identical editions fill the top 50. Public law without dates is left out when a year is set; a tenant's own documents stay in.
+- **Trade-off:** laws loaded only as a 2026 edition (Customs, Federal Excise, Rules) return nothing for earlier years. Refusing beats quoting the wrong year's law.
+
+### D-039 · 2026-12-22 · accepted — Identical text shares one vector across public editions
+- **Decision:** when a document is indexed, passages whose exact text already has a vector from the same model reuse it. Only public documents are read, so nothing crosses from a tenant.
+- **Why:** most sections do not change from year to year, and embedding is the slow step on this laptop.
