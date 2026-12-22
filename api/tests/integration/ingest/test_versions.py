@@ -73,7 +73,11 @@ async def editions() -> AsyncIterator[dict[str, uuid.UUID]]:
             "old": await _add(
                 session,
                 f"{LAW} (up to 2025)",
-                [({"section": "5"}, "levy rate nine percent"), ({"section": "6"}, "levy records")],
+                [
+                    ({"section": "5"}, "levy rate nine percent"),
+                    ({"section": "6"}, "levy records"),
+                    ({"section": "5", "schedule": "FIRST"}, "levy forms"),
+                ],
                 starts=date(2025, 7, 1),
             ),
             "new": await _add(
@@ -127,6 +131,7 @@ async def test_every_search_returns_only_the_edition_in_force(editions) -> None:
     assert all(editions["new"] in found for found in new_year)
     assert not any({editions["new"], editions["undated"]} & found for found in old_year)
     assert not any({editions["old"], editions["undated"]} & found for found in new_year)
+    assert old_year[2] == {editions["old"]}
     assert before == [set()] * 4  # no edition loaded: nothing, rather than the wrong law
 
 
@@ -143,11 +148,11 @@ async def test_changed_section_is_linked_to_the_act_and_unchanged_one_is_not(edi
             select(Chunk.amended_by).where(Chunk.document_id == editions["old"])
         )
 
-    changed = {h.chunk_id for h in hits if h.hierarchy["section"] == "5"}
+    changed = {h.chunk_id for h in hits if h.hierarchy == {"section": "5"}}
     assert {n.chunk_id for n in notes} == changed
     assert (notes[0].act_title, notes[0].from_tax_year) == ("Finance Act, 2026", TaxYear(2027))
     assert repeat[editions["old"]] == 1
-    assert sorted(map(len, links)) == [0, 1]  # repeating does not duplicate links
+    assert sorted(map(len, links)) == [0, 0, 1]  # repeating does not duplicate links
 
 
 async def test_own_documents_stay_visible_for_any_tax_year(

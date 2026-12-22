@@ -34,6 +34,8 @@ class Passage(BaseModel):
             "part": self.part,
             "division": self.division,
         }
+        if self.schedule is None and "schedule" in hierarchy:
+            return False  # paragraph 7E of a schedule is not section 7E
         return title.startswith(self.law) and all(
             hierarchy.get(k) == v for k, v in place.items() if v is not None
         )

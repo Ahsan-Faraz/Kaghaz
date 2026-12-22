@@ -41,6 +41,11 @@ def test_passage_needs_law_place_and_phrase() -> None:
     assert passage.matches(**chunk, text="within Thirty Days of service")
     assert not passage.matches(**chunk, text="within sixty days")
     assert not passage.matches(
+        title="Synthetic Act, 1990",
+        hierarchy={"section": "5", "schedule": "FIRST"},
+        text="thirty days",
+    )
+    assert not passage.matches(
         title="Synthetic Act, 1990", hierarchy={"section": "6"}, text="thirty days"
     )
 

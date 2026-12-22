@@ -122,9 +122,12 @@ async def _link_act(
             sources[replaced[change.law_code], change.place].append(change.chunk_id)
     counts: dict[UUID, int] = defaultdict(int)
     for (document_id, place), act_chunks in sources.items():
+        where = [Chunk.document_id == document_id, Chunk.hierarchy.contains(dict(place))]
+        if "schedule" not in dict(place):  # paragraph 7E of a schedule is not section 7E
+            where.append(~Chunk.hierarchy.has_key("schedule"))
         result = await session.scalars(
             update(Chunk)
-            .where(Chunk.document_id == document_id, Chunk.hierarchy.contains(dict(place)))
+            .where(*where)
             .values(amended_by=Chunk.amended_by.op("||")(act_chunks))
             .returning(Chunk.id)
         )

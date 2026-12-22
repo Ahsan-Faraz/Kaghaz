@@ -181,6 +181,7 @@ async def section_search(
         .join(Document, Document.id == Chunk.document_id)
         .where(
             Chunk.hierarchy["section"].astext.in_(numbers),
+            ~Chunk.hierarchy.has_key("schedule"),  # a schedule paragraph is not a section
             Chunk.embedding_model == model_id,
             *_within(scope),
         )
