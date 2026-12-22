@@ -65,10 +65,17 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama", "anthropic", "openai", "fake"] = "ollama"
     llm_model: str = "qwen3:8b"
     ollama_base_url: str = "http://ollama:11434"
+    llm_timeout_seconds: float = Field(default=300, gt=0)  # per attempt; local models are slow
+    llm_context_tokens: int = Field(default=8192, ge=2048)  # must hold sources and reply
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     embedding_model: str = "BAAI/bge-m3"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    # Answering: candidates the reranker reads, and passages the model is given.
+    rerank_candidates: int = Field(default=50, ge=1, le=200)
+    answer_sources: int = Field(default=6, ge=1, le=20)
+    # Passages the reranker scores below this are dropped; none left means refusal.
+    answer_min_score: float = Field(default=0.0, ge=0, le=1)
     embed_batch_size: int = Field(default=16, ge=1, le=256)
     # Batches per index task run; the task re-queues itself until every chunk has a vector.
     embed_batches_per_task: int = Field(default=20, ge=1, le=1000)
