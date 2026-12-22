@@ -42,6 +42,7 @@ class Document(UUIDPrimaryKey, CreatedAt, Base):
     page_count: Mapped[int] = mapped_column(Integer)
     pages_processed: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     error_code: Mapped[str | None] = mapped_column(String(50))
+    indexed_at: Mapped[datetime | None]  # chunks and embeddings are complete
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
