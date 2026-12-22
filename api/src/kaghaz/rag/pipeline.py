@@ -111,11 +111,27 @@ async def answer_question(
     year = choose_tax_year(question, today=today)
     sources, refusal = await find_sources(session, question, models, year=year, options=options)
     if refusal:
-        return _finish(question, year, sources, refusal=refusal)
+        return refuse(question, year, refusal)
+    return await answer_from_sources(models.llm, question, sources, year=year)
 
+
+async def answer_from_sources(
+    llm: LLM, question: str, sources: list[RetrievedChunk], *, year: TaxYearChoice
+) -> GroundedAnswer:
+    """Write and check an answer from passages already found.
+
+    Args:
+        llm: The language model.
+        question: The question, with identifiers already masked.
+        sources: Passages in force for the year, best first.
+        year: The tax year the passages were searched for.
+
+    Returns:
+        Supported claims with citations, or a refusal.
+    """
     language = detect_language(question)
     draft, usage = await generate_answer(
-        models.llm, question, sources, language=language, tax_year=year.year
+        llm, question, sources, language=language, tax_year=year.year
     )
     if draft.insufficient_evidence or not draft.claims:
         return _finish(
@@ -127,10 +143,15 @@ async def answer_question(
             usage=usage,
         )
     checked, cost = await verify_claims(
-        models.llm, draft.claims, sources, question=question, tax_year=year.year
+        llm, draft.claims, sources, question=question, tax_year=year.year
     )
     refusal = None if enough_support(checked) else RefusalReason.NOT_SUPPORTED
     return _finish(question, year, sources, checked, refusal=refusal, usage=usage + cost)
+
+
+def refuse(question: str, year: TaxYearChoice, reason: RefusalReason) -> GroundedAnswer:
+    """A refusal before any model was asked."""
+    return _finish(question, year, [], refusal=reason)
 
 
 def _finish(
