@@ -11,7 +11,8 @@ from kaghaz.llm.adapter import LLM, LLMRequest
 from kaghaz.llm.providers.fake import FakeProvider
 from kaghaz.rag import hybrid
 from kaghaz.rag.language import detect_language, normalise_roman_urdu
-from kaghaz.rag.rewrite import SearchText, rewrite_question
+from kaghaz.rag.rewrite import rewrite_question
+from kaghaz.rag.schemas import SearchText
 
 pytestmark = pytest.mark.unit
 

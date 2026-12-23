@@ -1,6 +1,7 @@
 """Writing, checking and refusing, with a scripted model."""
 
 import json
+import re
 import uuid
 from datetime import date
 from typing import Any
@@ -15,7 +16,14 @@ from kaghaz.rag import pipeline
 from kaghaz.rag.language import detect_language
 from kaghaz.rag.pipeline import AnswerOptions, Models, answer_question
 from kaghaz.rag.refuse import clarifying_question
-from kaghaz.rag.schemas import DraftClaim, GroundedAnswer, RefusalReason, RetrievedChunk, Verdict
+from kaghaz.rag.schemas import (
+    DraftClaim,
+    GroundedAnswer,
+    RefusalReason,
+    RetrievedChunk,
+    SearchText,
+    Verdict,
+)
 from kaghaz.rag.verify import numbers_in, verify_claims
 
 pytestmark = pytest.mark.unit
@@ -33,6 +41,21 @@ RATE = _source("Synthetic Act > Section 5\nThe levy is 3% of the value, or eight
 OTHER = _source("Synthetic Act > Section 6\nRecords are kept for six years.")
 
 
+def _opinion(request: str, claim: int, verdict: str) -> dict[str, Any]:
+    """An opinion that quotes the whole document the claim cites."""
+    cited = re.search(rf'<claim id="{claim}" documents="(\d+)', request)
+    document = cited and re.search(
+        rf'<document id="{cited[1]}">\n(.*?)\n</document>', request, re.DOTALL
+    )
+    return {
+        "claim": claim,
+        "evidence": document[1] if document else "",
+        "subject": "different" if verdict == "off_topic" else "same",
+        "fact": "not_stated" if verdict == "unsupported" else "stated",
+        "condition": "only for some" if verdict == "partial" else None,
+    }
+
+
 def _script(
     claims: list[tuple[str, list[int]]],
     verdicts: list[tuple[int, str]],
@@ -43,9 +66,7 @@ def _script(
     def respond(request: LLMRequest) -> str:
         reply: dict[str, Any]
         if "verdicts" in request.schema["properties"]:
-            reply = {
-                "verdicts": [{"claim": n, "verdict": v, "reason": "scripted"} for n, v in verdicts]
-            }
+            reply = {"verdicts": [_opinion(request.user, n, v) for n, v in verdicts]}
         else:
             reply = {
                 "claims": [{"text": t, "citations": c} for t, c in claims],
@@ -109,7 +130,7 @@ async def test_supported_claims_are_shown_and_unsupported_ones_removed(monkeypat
 async def test_answer_with_too_little_support_is_refused(monkeypatch) -> None:
     provider = _script(
         [("The levy is 3%.", [1]), ("It is monthly.", [1])],
-        [(1, "supported"), (2, "partial")],
+        [(1, "supported"), (2, "unsupported")],
     )
 
     answer = await _answer(monkeypatch, provider)
@@ -185,7 +206,7 @@ async def test_code_rejects_bad_numbers_and_citations_without_a_model(
         LLM(provider, timeout_seconds=5),
         [DraftClaim(text=claim, citations=citations)],
         [RATE, OTHER],
-        question="levy?",
+        search=SearchText("levy?"),
         tax_year=YEAR,
     )
 
@@ -194,13 +215,13 @@ async def test_code_rejects_bad_numbers_and_citations_without_a_model(
 
 
 async def test_a_claim_the_checker_skips_is_unsupported() -> None:
-    provider = _script([], [(1, "supported"), (1, "partial")])
+    provider = _script([], [(1, "supported"), (1, "partial"), (9, "supported")])
 
     checked, _ = await verify_claims(
         LLM(provider, timeout_seconds=5),
         [DraftClaim(text="The levy is 18%.", citations=[1]), DraftClaim(text="x", citations=[1])],
         [RATE],
-        question="levy?",
+        search=SearchText("levy?"),
         tax_year=YEAR,
     )
 
@@ -284,7 +305,7 @@ async def test_repeated_claim_counts_once_and_keeps_only_the_proven_citation(mon
 async def test_repeating_an_unproven_claim_does_not_make_it_proven(monkeypatch) -> None:
     provider = _script(
         [("The levy is monthly.", [1]), ("The levy is monthly.", [2])],
-        [(1, "partial"), (2, "unsupported")],
+        [(1, "unsupported"), (2, "unsupported")],
     )
 
     answer = await _answer(monkeypatch, provider)
@@ -298,3 +319,66 @@ async def test_checker_is_told_the_tax_year_of_the_documents(monkeypatch) -> Non
     await _answer(monkeypatch, provider)
 
     assert "Tax year: 2024" in provider.requests[-1].user
+
+
+async def test_off_topic_claim_is_dropped_without_sinking_the_answer(monkeypatch) -> None:
+    provider = _script(
+        [("The levy is 3%.", [1]), ("Records last six years.", [2])],
+        [(1, "supported"), (2, "off_topic")],
+    )
+
+    answer = await _answer(monkeypatch, provider)
+
+    assert answer.refusal is None
+    assert [c.text for c in answer.claims] == ["The levy is 3%."]
+    assert [c.verdict for c in answer.removed] == [Verdict.OFF_TOPIC]
+
+
+async def test_a_limit_the_claim_leaves_out_is_shown_with_it(monkeypatch) -> None:
+    provider = _script([("The levy is 3%.", [1])], [(1, "partial")])
+
+    answer = await _answer(monkeypatch, provider)
+
+    assert [(c.verdict, c.condition) for c in answer.claims] == [(Verdict.PARTIAL, "only for some")]
+
+
+@pytest.mark.parametrize(
+    ("evidence", "condition", "verdict", "shown_condition"),
+    [
+        ("The levy is 3% of the value", None, Verdict.SUPPORTED, None),
+        ("eighteen per cent", None, Verdict.UNSUPPORTED, None),  # its own quote disagrees
+        ("The levy is 3% for every tractor sold", None, Verdict.UNSUPPORTED, None),  # invented
+        ("", None, Verdict.UNSUPPORTED, None),
+        ("The levy is 3%", "only up to Rs. 70", Verdict.PARTIAL, "The levy is 3%"),
+        ("The levy is 3%", "only for a levy", Verdict.SUPPORTED, None),  # says nothing new
+    ],
+)
+async def test_the_quote_of_the_checker_is_checked_too(
+    evidence: str, condition: str | None, verdict: Verdict, shown_condition: str | None
+) -> None:
+    opinion = {"claim": 1, "evidence": evidence, "subject": "same", "fact": "stated"}
+    reply = json.dumps({"verdicts": [opinion | {"condition": condition}]})
+
+    checked, _ = await verify_claims(
+        LLM(FakeProvider(lambda _: reply), timeout_seconds=5),
+        [DraftClaim(text="The levy is 3%.", citations=[1])],
+        [RATE],
+        search=SearchText("levy?"),
+        tax_year=YEAR,
+    )
+
+    assert (checked[0].verdict, checked[0].condition) == (verdict, shown_condition)
+
+
+async def test_checker_sees_the_english_version_of_the_question() -> None:
+    provider = _script([], [(1, "supported")])
+
+    await verify_claims(
+        LLM(provider, timeout_seconds=5),
+        [DraftClaim(text="Levy 3% hai.", citations=[1])],
+        [RATE],
+        search=SearchText("levy kitni hai?", "What is the levy?"),
+        tax_year=YEAR,
+    )
+
+    assert "What is the levy?" in provider.requests[0].user
