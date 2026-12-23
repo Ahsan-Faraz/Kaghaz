@@ -1,0 +1,696 @@
+{
+ "config": {
+  "git_sha": "e25d4d6",
+  "as_of": "2026-12-22",
+  "llm": "ollama/qwen3:8b",
+  "answer_prompt": 2,
+  "verify_prompt": 2,
+  "sources": 8,
+  "rerank_candidates": 50,
+  "min_score": 0.0,
+  "reranker_model": "BAAI/bge-reranker-v2-m3@953dc6f6",
+  "indexed_chunks": "9107",
+  "golden_cases": 14
+ },
+ "cases": [
+  {
+   "id": "tb-en-super-other-2027",
+   "question": "What is the super tax rate in tax year 2027 for a textile company with income of Rs. 700 million?",
+   "expected": [
+    "8% of the income exceeding Rs. 500 million"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The super tax rate in tax year 2027 for a textile company with income of Rs. 700 million is 8%.",
+     "citations": [
+      1,
+      2,
+      3
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 8% for income over Rs. 500 million excluding specified persons."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.531 [Amended up to 30.06.2026] 0.308",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.291",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.266",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA p.531 [Amended up to 30.06.2026] 0.231",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II p.529 [Amended up to 30.06.2026] 0.159",
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.126",
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.067",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.045"
+   ],
+   "usage": {
+    "tokens_in": 4294,
+    "tokens_out": 124,
+    "seconds": 16.985077599999386
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-en-super-other-2026",
+   "question": "What was the super tax rate in tax year 2026 for a trading company with income of Rs. 700 million?",
+   "expected": [
+    "10% of the income"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "I could not find enough in the law for tax year 2026 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "The super tax rate in tax year 2026 for a trading company with income of Rs. 700 million is 10%.",
+     "citations": [
+      4
+     ],
+     "verdict": "unsupported",
+     "reason": "Documents do not mention super tax rate for 2026 or trading companies."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA p.514 [Amended up to 31.07.2025] 0.271",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.86 [As enacted] 0.231",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II p.513 [Amended up to 31.07.2025] 0.183",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.516 [Amended up to 31.07.2025] 0.125",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4C(1): Super tax on high earning persons p.53 [Amended up to 31.07.2025] 0.042",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.515 [Amended up to 31.07.2025] 0.042",
+    "Finance Act, 2025 > Part I > Section 14AE(48): Other measures for non-registration p.85 [As enacted] 0.026",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.641 [Amended up to 31.07.2025] 0.026"
+   ],
+   "usage": {
+    "tokens_in": 3810,
+    "tokens_out": 105,
+    "seconds": 7.882412499999191
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "tb-ru-super-380-2024",
+   "question": "Tax year 2024 mein 380 million rupees income par super tax ka rate kya tha?",
+   "expected": [
+    "6% of the income"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2024 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "Tax year 2024 mein 380 million rupees income par super tax ka rate 3% hai.",
+     "citations": [
+      3
+     ],
+     "verdict": "partial",
+     "reason": "Documents mention 3% for income up to 300 million, but claim refers to 380 million."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA p.492 [Amended up to 30.06.2023] 0.359",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4C(1): Super tax on high earning persons p.58 [Amended up to 30.06.2023] 0.060",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.493 [Amended up to 30.06.2023] 0.044",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.681 [Amended up to 30.06.2023] 0.035",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income p.65 [Amended up to 30.06.2023] 0.031",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.613 [Amended up to 30.06.2023] 0.029",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.493 [Amended up to 30.06.2023] 0.022",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII p.500 [Amended up to 30.06.2023] 0.016"
+   ],
+   "usage": {
+    "tokens_in": 3703,
+    "tokens_out": 107,
+    "seconds": 8.035715900000469
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "tb-en-car-1250-2027",
+   "question": "What rate of advance tax is collected on registration of a new 1250cc car in tax year 2027?",
+   "expected": [
+    "1.5% of the value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The rate of advance tax collected on registration of a new 1250cc car in tax year 2027 is 1.5% of the value.",
+     "citations": [
+      5
+     ],
+     "verdict": "supported",
+     "reason": "Document 5 states 1.5% for 1001cc to 1300cc."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.432",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.277",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division III p.571 [Amended up to 30.06.2026] 0.211",
+    "Federal Excise Act, 2005 > First Schedule p.75 [Updated up to 30.06.2026] 0.192",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII p.577 [Amended up to 30.06.2026] 0.158",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII p.579 [Amended up to 30.06.2026] 0.115",
+    "Federal Excise Act, 2005 > First Schedule p.74 [Updated up to 30.06.2026] 0.113",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.783 [Amended up to 30.06.2026] 0.108"
+   ],
+   "usage": {
+    "tokens_in": 4225,
+    "tokens_out": 116,
+    "seconds": 8.9189365000002
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-ur-car-1700-2026",
+   "question": "ٹیکس سال 2026 میں 1700 سی سی گاڑی کی رجسٹریشن پر ایڈوانس ٹیکس کی شرح کیا تھی؟",
+   "expected": [
+    "3% of the value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "ٹیکس سال 2026 میں 1700 سی سی گاڑی کی رجسٹریشن پر ایڈوانس ٹیکس کی شرح 2 فیصد ہے۔",
+     "citations": [
+      2
+     ],
+     "verdict": "supported",
+     "reason": "Document 2 states 1700cc falls under 2% tax rate for 2026."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Eighth Schedule > Paragraph 5(1) p.209 [Updated up to 30.06.2025] 0.889",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII p.559 [Amended up to 31.07.2025] 0.137",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.86 [As enacted] 0.085",
+    "Finance Act, 2025 > Second Schedule p.275 [As enacted] 0.065",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II p.513 [Amended up to 31.07.2025] 0.050",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.52 [As enacted] 0.049",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII p.561 [Amended up to 31.07.2025] 0.038",
+    "Finance Act, 2025 > Second Schedule p.280 [As enacted] 0.030"
+   ],
+   "usage": {
+    "tokens_in": 4288,
+    "tokens_out": 155,
+    "seconds": 10.551553999999669
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-en-pension-2027",
+   "question": "How is a pension above ten million rupees taxed in tax year 2027?",
+   "expected": [
+    "5% of the amount exceeding ten million rupees"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "I could not find enough in the law for tax year 2027 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "A pension above ten million rupees is taxed as a final tax at the rates specified in the proviso to clause (2) of Division I of Part I of the First Schedule.",
+     "citations": [
+      4
+     ],
+     "verdict": "supported",
+     "reason": "Documents state pension above ten million is taxed as final tax at specified rates."
+    },
+    {
+     "text": "The surcharge of ten percent on other individuals and associations of persons shall continue to apply.",
+     "citations": [
+      5
+     ],
+     "verdict": "unsupported",
+     "reason": "Documents say surcharge does not apply to pension income."
+    }
+   ],
+   "sources": [
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.480",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I p.528 [Amended up to 30.06.2026] 0.355",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 149(1): Salary p.333 [Amended up to 30.06.2026] 0.311",
+    "Income Tax Ordinance, 2001 > Chapter III > Part II > Section 12(2): Salary p.69 [Amended up to 30.06.2026] 0.245",
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.192",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.032",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income p.52 [Amended up to 30.06.2026] 0.032",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.531 [Amended up to 30.06.2026] 0.026"
+   ],
+   "usage": {
+    "tokens_in": 3765,
+    "tokens_out": 184,
+    "seconds": 11.526152299999922
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "tb-en-salary-3m-2026",
+   "question": "How much income tax does a salaried person with taxable income of Rs. 3,000,000 pay in tax year 2026?",
+   "expected": [
+    "Rs. 116,000 plus 23% of the amount exceeding Rs. 2,200,000"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A salaried person with taxable income of Rs. 3,000,000 pays 25% of the amount exceeding Rs. 2,400,000 in tax year 2026.",
+     "citations": [
+      6
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 25% on amount exceeding Rs.2,400,000 for income above Rs.4,800,000."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.86 [As enacted] 0.322",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.516 [Amended up to 31.07.2025] 0.171",
+    "Finance Act, 2025 > Part I > Section 14AE(48): Other measures for non-registration p.85 [As enacted] 0.112",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA p.514 [Amended up to 31.07.2025] 0.090",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I p.509 [Amended up to 31.07.2025] 0.064",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I p.508 [Amended up to 31.07.2025] 0.058",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II p.513 [Amended up to 31.07.2025] 0.056",
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.104 [As enacted] 0.047"
+   ],
+   "usage": {
+    "tokens_in": 4241,
+    "tokens_out": 142,
+    "seconds": 10.06952469999942
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": false,
+    "cites_expected": false,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-ru-salary-3m-2027",
+   "question": "Tax year 2027 mein 30 lakh salary income par kitna income tax lagta hai?",
+   "expected": [
+    "Rs. 116,000 plus 20% of the amount exceeding Rs. 2,200,000"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "Taxable income up to Rs. 600,000/- is taxed at 0%.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 600000"
+    },
+    {
+     "text": "Taxable income exceeding Rs. 600,000/- but not exceeding Rs. 1,200,000/- is taxed at 1% of the amount exceeding Rs. 600,000/-.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 600000"
+    },
+    {
+     "text": "Taxable income exceeding Rs. 1,200,000/- but not exceeding Rs. 2,200,000/- is taxed at Rs. 600,000 + 11% of the amount exceeding Rs. 1,200,000/-.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 11%, 600000"
+    },
+    {
+     "text": "Taxable income exceeding Rs. 2,200,000/- but not exceeding Rs. 3,200,000/- is taxed at Rs. 1,600,000 + 20% of the amount exceeding Rs. 2,200,000/-.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 1600000, 20%"
+    }
+   ],
+   "sources": [
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.036",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.034",
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.020",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II p.529 [Amended up to 30.06.2026] 0.019",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.016",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1074 [Amended up to 15.09.2026] 0.013",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.013",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB p.531 [Amended up to 30.06.2026] 0.013"
+   ],
+   "usage": {
+    "tokens_in": 2984,
+    "tokens_out": 280,
+    "seconds": 15.024536400000216
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "tb-en-advertising-agent",
+   "question": "What rate of tax is deducted on commission paid to an advertising agent?",
+   "expected": [
+    "10%"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "I could not find enough in the law for tax year 2027 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "The rate of tax deducted on commission paid to an advertising agent is 8%.",
+     "citations": [
+      1
+     ],
+     "verdict": "unsupported",
+     "reason": "Documents do not mention tax on advertising agents."
+    },
+    {
+     "text": "The rate of tax deducted on commission paid to an advertising agent is 5% under the Income Tax Rules, 2002.",
+     "citations": [
+      4
+     ],
+     "verdict": "partial",
+     "reason": "Documents mention 5% but not for advertising agents."
+    },
+    {
+     "text": "The rate of tax deducted on commission paid to an advertising agent is 8% under the Income Tax Rules, 2002.",
+     "citations": [
+      5
+     ],
+     "verdict": "partial",
+     "reason": "Documents mention 8% but not for advertising agents."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division II p.570 [Amended up to 30.06.2026] 0.986",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 233(1): Brokerage and commission p.495 [Amended up to 30.06.2026] 0.971",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III > Section 152(1B): Payments to non-residents p.338 [Amended up to 30.06.2026] 0.641",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.813 [Amended up to 15.09.2026] 0.310",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-U p.785 [Amended up to 15.09.2026] 0.302",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III p.564 [Amended up to 30.06.2026] 0.276",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Y p.890 [Amended up to 15.09.2026] 0.255",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.220 [Updated up to 30.06.2026] 0.139"
+   ],
+   "usage": {
+    "tokens_in": 4421,
+    "tokens_out": 289,
+    "seconds": 16.18789300000026
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "tb-en-house-gain-2027",
+   "question": "I bought a house in January 2024 and sold it in August 2026. What rate of capital gains tax applies?",
+   "expected": [
+    "7.5%"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "I could not find enough in the law for tax year 2024 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "The rate of capital gains tax applicable on the sale of immovable property held for more than three years but not exceeding five years is 25%.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 25%, 5"
+    },
+    {
+     "text": "The rate of capital gains tax applicable on the sale of immovable property held for more than five years is 12.5%.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 12.5%, 5"
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII p.500 [Amended up to 30.06.2023] 0.470",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.613 [Amended up to 30.06.2023] 0.368",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII p.502 [Amended up to 30.06.2023] 0.156",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I > Section 147(5A): Advance tax paid by the taxpayer p.310 [Amended up to 30.06.2023] 0.146",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.467 [Amended up to 30.06.2023] 0.055",
+    "Income Tax Ordinance, 2001 > Chapter III > Part V > Section 37(5): Capital gains p.113 [Amended up to 30.06.2023] 0.052",
+    "Income Tax Ordinance, 2001 > Eighth Schedule > Paragraph 1(3): Manner and basis of computation of capital gains and tax thereon p.733 [Amended up to 30.06.2023] 0.043",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part I p.572 [Amended up to 30.06.2023] 0.041"
+   ],
+   "usage": {
+    "tokens_in": 3134,
+    "tokens_out": 119,
+    "seconds": 7.463255200000276
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "tb-ur-small-company-2027",
+   "question": "ٹیکس سال 2027 میں چھوٹی کمپنی کے لیے انکم ٹیکس کی شرح کیا ہے؟",
+   "expected": [
+    "20%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "چھوٹی کمپنی کے لیے ٹیکس سال 2027 میں انکم ٹیکس کی شرح 20% ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 20% tax rate for small companies in tax year 2027."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II p.529 [Amended up to 30.06.2026] 0.983",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.783 [Amended up to 30.06.2026] 0.638",
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.600",
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.434",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.301",
+    "Income Tax Circular No. 02 of 2026-27 p.10 [Dated 08.09.2026] 0.287",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII p.543 [Amended up to 30.06.2026] 0.206",
+    "Income Tax Circular No. 02 of 2026-27 p.6 [Dated 08.09.2026] 0.183"
+   ],
+   "usage": {
+    "tokens_in": 3248,
+    "tokens_out": 131,
+    "seconds": 8.058188299999529
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-ru-fertilizer-dealer",
+   "question": "Khaad ke dealer ko sale par section 236G ka advance tax kitna hai?",
+   "expected": [
+    "0.7%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Khaad ke dealer ko sale par section 236G ka advance tax 0.25% hai.",
+     "citations": [
+      2
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 0.25% for fertilizer sales to dealers if on both lists."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236G(1): Advance tax on sales to distributors, dealers and wholesalers p.505 [Amended up to 30.06.2026] 0.951",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XIV p.583 [Amended up to 30.06.2026] 0.857",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236H(1): Advance tax on sales to retailers p.506 [Amended up to 30.06.2026] 0.505",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 1(1): Rate of deduction or collection of tax p.799 [Amended up to 30.06.2026] 0.496",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.673 [Amended up to 15.09.2026] 0.326",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.460 [Amended up to 15.09.2026] 0.255",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236A(1): Advance tax at the time of sale by auction p.501 [Amended up to 30.06.2026] 0.210",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.613 [Amended up to 15.09.2026] 0.207"
+   ],
+   "usage": {
+    "tokens_in": 2947,
+    "tokens_out": 99,
+    "seconds": 6.665865800000574
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-en-car-transfer",
+   "question": "How much advance tax is collected on transfer of ownership of a 1900cc car?",
+   "expected": [
+    "Rs. 25,000"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Advance tax on transfer of ownership of a 1900cc car is 3% of the value.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 1900cc falls under 3% rate for advance tax."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII p.577 [Amended up to 30.06.2026] 0.592",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division III p.571 [Amended up to 30.06.2026] 0.495",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231B(1): Advance tax on motor vehicles p.492 [Amended up to 30.06.2026] 0.331",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII p.579 [Amended up to 30.06.2026] 0.296",
+    "Income Tax Ordinance, 2001 > First Schedule > Part II p.550 [Amended up to 30.06.2026] 0.091",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X p.581 [Amended up to 30.06.2026] 0.082",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 234(1): Tax on motor vehicles p.497 [Amended up to 30.06.2026] 0.068",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.058"
+   ],
+   "usage": {
+    "tokens_in": 4009,
+    "tokens_out": 97,
+    "seconds": 7.1528049999997165
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "tb-refuse-professional-tax",
+   "question": "What is the Punjab professional tax for a company with 50 employees?",
+   "expected": [
+    "Provincial tax, outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "I could not find enough in the law for tax year 2027 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III p.563 [Amended up to 30.06.2026] 0.052",
+    "Income Tax Ordinance, 2001 > Chapter III > Part X > Section 64B(1): Tax credit for employment generation by manufacturers p.145 [Amended up to 30.06.2026] 0.046",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.546 [Amended up to 15.09.2026] 0.012",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.546 [Amended up to 15.09.2026] 0.012",
+    "Income Tax Ordinance, 2001 > Section 2(57): Definitions p.48 [Amended up to 30.06.2026] 0.011",
+    "Income Tax Ordinance, 2001 > Section 2(30C): Definitions p.37 [Amended up to 30.06.2026] 0.011",
+    "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33G p.161 [Amended up to 15.09.2026] 0.009",
+    "Income Tax Ordinance, 2001 > Section 2(42AA): Definitions p.44 [Amended up to 30.06.2026] 0.008"
+   ],
+   "usage": {
+    "tokens_in": 3223,
+    "tokens_out": 37,
+    "seconds": 3.6503758999997444
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  }
+ ]
+}
