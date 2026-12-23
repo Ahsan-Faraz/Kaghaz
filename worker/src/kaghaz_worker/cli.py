@@ -235,6 +235,8 @@ async def ask(question: str) -> None:
         print(f"no answer ({answer.refusal.value}): {answer.clarifying_question}")  # noqa: T201
     for claim in answer.claims:
         print(f"- {claim.text} {list(claim.citations)} ({claim.verdict.value})")  # noqa: T201
+        if claim.condition:
+            print(f"  condition in the law: {claim.condition}")  # noqa: T201
     for claim in answer.removed:
         print(f"  removed: {claim.text} ({claim.reason})")  # noqa: T201
     for n in sorted(cited):

@@ -36,8 +36,13 @@ class WordOverlap:
 
 def _respond(request: LLMRequest) -> str:
     if "verdicts" in request.schema["properties"]:
-        opinion = {"claim": 1, "verdict": "supported", "reason": "stated"}
-        return json.dumps({"verdicts": [opinion]})
+        opinion = {
+            "claim": 1,
+            "evidence": "levy rate nine percent",
+            "subject": "same",
+            "fact": "stated",
+        }
+        return json.dumps({"verdicts": [opinion | {"condition": None}]})
     if "nine percent" not in request.user:
         return json.dumps(
             {"claims": [], "insufficient_evidence": True, "clarifying_question": None}
@@ -67,7 +72,12 @@ def test_answer_cites_the_edition_of_the_year_asked_about(
     assert body["refusal"] is None
     assert body["tax_year"] == 2026
     assert body["claims"] == [
-        {"text": "The levy rate is nine percent.", "citations": [1], "support": "supported"}
+        {
+            "text": "The levy rate is nine percent.",
+            "citations": [1],
+            "support": "supported",
+            "condition": None,
+        }
     ]
     assert [(s["number"], s["document_id"]) for s in body["sources"]] == [(1, str(editions["old"]))]
     assert body["later_amendments"] == [{"act_title": "Finance Act, 2026", "from_tax_year": 2027}]

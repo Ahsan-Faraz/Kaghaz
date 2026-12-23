@@ -45,7 +45,12 @@ def _to_read(answer: GroundedAnswer, cited: list[int], notes: list[AmendmentNote
         tax_year_assumed=answer.tax_year_assumed,
         claims=[
             ClaimRead.model_validate(
-                {"text": c.text, "citations": list(c.citations), "support": c.verdict.value}
+                {
+                    "text": c.text,
+                    "citations": list(c.citations),
+                    "support": c.verdict.value,
+                    "condition": c.condition,
+                }
             )
             for c in answer.claims
         ],

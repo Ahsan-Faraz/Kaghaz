@@ -31,6 +31,7 @@ class ClaimRead(BaseModel):
     text: str
     citations: list[int]
     support: Literal["supported", "partial"]
+    condition: str | None  # for partial support: a limit the sentence leaves out, in English
 
 
 class SourceRead(BaseModel):
