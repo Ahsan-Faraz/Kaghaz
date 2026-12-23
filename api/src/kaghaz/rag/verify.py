@@ -72,7 +72,8 @@ _DIGIT = "|".join(list(_UNITS)[:9])
 _WORD = "|".join((*_TENS, *_UNITS))
 _NUMBER_WORDS = re.compile(
     rf"\b(?:(?P<hundreds>{_DIGIT}) hundred(?:(?: and)? (?=(?:{_WORD})\b))?)?"
-    rf"(?:(?P<tens>{'|'.join(_TENS)})(?:[- ](?P<unit>{_DIGIT}))?|(?P<single>{'|'.join(_UNITS)}))?\b",
+    rf"(?:(?P<tens>{'|'.join(_TENS)})(?:[- ](?P<unit>{_DIGIT}))?"
+    rf"|(?P<single>{'|'.join(_UNITS)}))?\b",
     re.IGNORECASE,
 )
 
