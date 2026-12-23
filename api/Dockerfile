@@ -35,9 +35,11 @@ RUN groupadd --system --gid 10001 kaghaz \
 WORKDIR /app
 # Mount points for named volumes: created here so the non-root user owns them.
 RUN mkdir -p /models /data/uploads && chown -R kaghaz:kaghaz /models /data
+# Without the last one, transformers downloads a second 2 GB copy of the embedder in the background.
 ENV PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/models \
-    HF_HUB_DISABLE_TELEMETRY=1
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    DISABLE_SAFETENSORS_CONVERSION=1
 
 # ---------- api
 FROM runtime AS api
