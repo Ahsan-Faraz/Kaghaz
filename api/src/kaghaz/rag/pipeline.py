@@ -14,19 +14,20 @@ from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.generate import generate_answer
 from kaghaz.rag.hybrid import search_candidates
 from kaghaz.rag.language import detect_language
+from kaghaz.rag.links import add_rate_tables
 from kaghaz.rag.refuse import clarifying_question
 from kaghaz.rag.rerank import rerank
-from kaghaz.rag.rewrite import SearchText, rewrite_question
+from kaghaz.rag.rewrite import rewrite_question
 from kaghaz.rag.schemas import (
     CheckedClaim,
     GroundedAnswer,
     RefusalReason,
     RetrievedChunk,
     SearchScope,
-    Verdict,
+    SearchText,
 )
 from kaghaz.rag.timefilter import TaxYearChoice, choose_tax_year
-from kaghaz.rag.verify import enough_support, verify_claims
+from kaghaz.rag.verify import STANDING, enough_support, verify_claims
 
 log = structlog.get_logger(__name__)
 
@@ -63,27 +64,32 @@ async def find_sources(
     options: AnswerOptions,
 ) -> tuple[list[RetrievedChunk], RefusalReason | None]:
     """The best passages in force for the year, or why there are none."""
+    # Uploads may hold personal data and hidden instructions. Until they are masked and
+    # scanned (milestones 8 and 9), no answer may put their text in front of a model.
+    scope = SearchScope(tax_year=year.year, public_only=True)
     candidates = await search_candidates(
-        session,
-        search,
-        models.embedder,
-        limit=options.candidates,
-        # Uploads may hold personal data and hidden instructions. Until they are masked and
-        # scanned (milestones 8 and 9), no answer may put their text in front of a model.
-        scope=SearchScope(tax_year=year.year, public_only=True),
+        session, search, models.embedder, limit=options.candidates, scope=scope
     )
     # Reranking and writing can take longer than the database lets a transaction sit idle.
     await session.rollback()
     if not candidates:
         return [], RefusalReason.NO_LAW_FOR_YEAR
-    sources = await rerank(
-        search.best,
-        candidates,
-        models.reranker,
-        limit=options.sources,
-        min_score=options.min_score,
-    )
+    ranked = await rerank(search.best, candidates, models.reranker, limit=options.candidates)
+    sources = await choose_sources(session, ranked, scope=scope, options=options)
+    await session.rollback()  # the writer is slow too
     return sources, None if sources else RefusalReason.NOTHING_RELEVANT
+
+
+async def choose_sources(
+    session: AsyncSession,
+    ranked: list[RetrievedChunk],
+    *,
+    scope: SearchScope,
+    options: AnswerOptions,
+) -> list[RetrievedChunk]:
+    """The passages to answer from: the best ones and the rate tables they point to."""
+    best = [c for c in ranked if c.score >= options.min_score][: options.sources]
+    return await add_rate_tables(session, best, ranked, scope=scope)
 
 
 async def answer_question(
@@ -115,12 +121,17 @@ async def answer_question(
     sources, refusal = await find_sources(session, search, models, year=year, options=options)
     if refusal:
         return refuse(question, year, refusal)
-    answer = await answer_from_sources(models.llm, question, sources, year=year)
+    answer = await answer_from_sources(models.llm, question, sources, year=year, search=search)
     return replace(answer, usage=answer.usage + cost)
 
 
 async def answer_from_sources(
-    llm: LLM, question: str, sources: list[RetrievedChunk], *, year: TaxYearChoice
+    llm: LLM,
+    question: str,
+    sources: list[RetrievedChunk],
+    *,
+    year: TaxYearChoice,
+    search: SearchText,
 ) -> GroundedAnswer:
     """Write and check an answer from passages already found.
 
@@ -129,6 +140,8 @@ async def answer_from_sources(
         question: The question, with identifiers already masked.
         sources: Passages in force for the year, best first.
         year: The tax year the passages were searched for.
+        search: What was searched for; its English version helps the checker to see whether a
+            passage is about the same thing.
 
     Returns:
         Supported claims with citations, or a refusal.
@@ -147,7 +160,7 @@ async def answer_from_sources(
             usage=usage,
         )
     checked, cost = await verify_claims(
-        llm, draft.claims, sources, question=question, tax_year=year.year
+        llm, draft.claims, sources, search=search, tax_year=year.year
     )
     refusal = None if enough_support(checked) else RefusalReason.NOT_SUPPORTED
     return _finish(question, year, sources, checked, refusal=refusal, usage=usage + cost)
@@ -170,7 +183,7 @@ def _finish(
 ) -> GroundedAnswer:
     language = detect_language(question)
     checked = checked or []
-    shown = [c for c in checked if refusal is None and c.verdict is not Verdict.UNSUPPORTED]
+    shown = [c for c in checked if refusal is None and c.verdict in STANDING]
     log.info(
         "question_answered",
         language=language,

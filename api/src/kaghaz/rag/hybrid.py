@@ -9,8 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.ml.embedder import Embedder
 from kaghaz.rag.retrieve import EVERYTHING, keyword_search, section_search, vector_search
-from kaghaz.rag.rewrite import SearchText
-from kaghaz.rag.schemas import RetrievedChunk, SearchScope
+from kaghaz.rag.schemas import RetrievedChunk, SearchScope, SearchText
 
 RRF_K = 60
 

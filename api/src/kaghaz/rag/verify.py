@@ -1,13 +1,15 @@
 """Claim-level citation verification and refusal decision.
 
-Two independent checks: plain code compares numbers and citations, then a model call compares
-meaning. A claim must pass both. Anything missing or unclear counts as unsupported.
+Three steps, and a claim must pass all of them. Plain code compares numbers and citations. A model
+quotes the words that decide the claim and says whether they fit it. Plain code then checks the
+quote. Anything missing or unclear counts as unsupported.
 """
 
 import re
 from collections.abc import Sequence
 from dataclasses import replace
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -15,11 +17,15 @@ from kaghaz.core.types import TaxYear
 from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.prompts import load_prompt
 from kaghaz.rag.generate import as_data, render_sources
-from kaghaz.rag.schemas import CheckedClaim, DraftClaim, RetrievedChunk, Verdict
+from kaghaz.rag.schemas import CheckedClaim, DraftClaim, RetrievedChunk, SearchText, Verdict
 
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 MIN_SUPPORTED_SHARE = 0.6
-_MAX_TOKENS = 600
+_MAX_TOKENS = 1200
+_QUOTED_SHARE = 0.8  # of the quoted words must be in the source; models drop a word or two
+_WORD_OR_NUMBER = re.compile(r"\w+")
+_REPEATED_SHARE = 0.5  # of a condition's words: it then says nothing new
+_STEM = 4  # letters compared, so "company" matches "companies"
 _FULL_STOPS = ".\u06d4"  # Latin and Urdu
 
 _SCALES = {
@@ -104,8 +110,10 @@ class ClaimVerdict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     claim: int
-    verdict: Verdict
-    reason: str
+    evidence: str
+    subject: Literal["same", "different"]
+    fact: Literal["stated", "contradicted", "not_stated"]
+    condition: str | None
 
 
 class Verdicts(BaseModel):
@@ -195,7 +203,7 @@ async def verify_claims(
     claims: Sequence[DraftClaim],
     sources: Sequence[RetrievedChunk],
     *,
-    question: str,
+    search: SearchText,
     tax_year: TaxYear,
 ) -> tuple[list[CheckedClaim], Usage]:
     """Check every claim against the passages it cites.
@@ -204,32 +212,109 @@ async def verify_claims(
         llm: The checking model; it sees only the claims and the passages they cite.
         claims: Claims from ``generate_answer``.
         sources: The same passages that were given to the writer.
-        question: The masked question; a claim may repeat its numbers.
+        search: The masked question, whose numbers a claim may repeat, and its English version.
         tax_year: The year the passages apply to.
 
     Returns:
         The claims with their verdicts, repeated sentences merged, and the cost of the model call.
     """
+    question = search.original
     problems = [code_check(c, sources, question=question, tax_year=tax_year) for c in claims]
     open_claims = [n for n, problem in enumerate(problems) if problem is None]
     opinions: dict[int, ClaimVerdict] = {}
     usage = Usage()
     if open_claims:
         context = f"Tax year: {tax_year}\n<question>{as_data(question)}</question>"
+        if search.english:
+            context += f"\n<question_in_english>{as_data(search.english)}</question_in_english>"
         asked = [claims[n] for n in open_claims]
         opinions, usage = await _ask(llm, asked, sources, context)
-    checked = []
-    for n, (claim, problem) in enumerate(zip(claims, problems, strict=True)):
-        opinion = opinions.get(open_claims.index(n) + 1) if problem is None else None
-        checked.append(
-            CheckedClaim(
-                text=claim.text,
-                citations=tuple(dict.fromkeys(claim.citations)),
-                verdict=opinion.verdict if opinion else Verdict.UNSUPPORTED,
-                reason=opinion.reason if opinion else problem or "not checked by the verifier",
-            )
-        )
+    by_claim = {open_claims[number - 1]: opinion for number, opinion in opinions.items()}
+    checked = [
+        _judge(claim, problem, by_claim.get(n), sources, search)
+        for n, (claim, problem) in enumerate(zip(claims, problems, strict=True))
+    ]
     return _merge_repeated(checked), usage
+
+
+def _judge(
+    claim: DraftClaim,
+    problem: str | None,
+    opinion: ClaimVerdict | None,
+    sources: Sequence[RetrievedChunk],
+    search: SearchText,
+) -> CheckedClaim:
+    """Combine the code checks and the model's opinion, so the model alone never decides."""
+    condition = None
+    if opinion is None:
+        verdict, reason = Verdict.UNSUPPORTED, problem or "not checked by the verifier"
+    elif failed := quote_check(claim, opinion, sources, question=search.original):
+        off_topic = opinion.subject == "different"
+        verdict, reason = Verdict.OFF_TOPIC if off_topic else Verdict.UNSUPPORTED, failed
+    else:
+        condition = _condition(claim, opinion, sources, search)
+        verdict, reason = Verdict.PARTIAL if condition else Verdict.SUPPORTED, opinion.evidence
+    return CheckedClaim(
+        text=claim.text,
+        citations=tuple(dict.fromkeys(claim.citations)),
+        verdict=verdict,
+        reason=reason,
+        condition=condition,
+    )
+
+
+def quote_check(
+    claim: DraftClaim, opinion: ClaimVerdict, sources: Sequence[RetrievedChunk], *, question: str
+) -> str | None:
+    """Why a claim fails after the model's opinion, or ``None`` if it stands.
+
+    The model quotes well but sometimes calls a claim right although its own quote shows another
+    figure, so figures are compared again, this time with the few words that matter.
+    """
+    if opinion.subject != "same":
+        return f"about something else than the question: {opinion.evidence}"
+    if opinion.fact != "stated":
+        return f"{opinion.fact.replace('_', ' ')}: {opinion.evidence}"
+    words = set(_WORD_OR_NUMBER.findall(opinion.evidence.casefold()))
+    cited = " ".join(sources[n - 1].text for n in claim.citations).casefold()
+    known = set(_WORD_OR_NUMBER.findall(cited))
+    if not words or len(words & known) < _QUOTED_SHARE * len(words):
+        return "the quoted evidence is not in the cited source"
+    # As written too: in a flattened table the scale word can be far from its number.
+    quoted = _figures(opinion.evidence) | {n for n, _, _ in _numbers(opinion.evidence)}
+    claimed = _figures(claim.text) - _figures(question)
+    asked = {n for n, _, _ in _numbers(question)}
+    written = {n for n, _, percent in _numbers(claim.text) if not percent} - asked
+    if claimed and quoted and not (claimed | written) & quoted:
+        return f"another figure than the source: {opinion.evidence}"
+    return None
+
+
+def _condition(
+    claim: DraftClaim, opinion: ClaimVerdict, sources: Sequence[RetrievedChunk], search: SearchText
+) -> str | None:
+    """The limit to show next to a claim; the law's own words if the model changed a number.
+
+    The model writes a limit for almost every claim. One that only repeats the question ("only for
+    banking companies") tells the reader nothing, so it is dropped.
+    """
+    if not opinion.condition:
+        return None
+    said = f"{search.original} {search.english or ''} {claim.text}"
+    words = _content_words(opinion.condition)
+    repeated = len(words & _content_words(said)) >= _REPEATED_SHARE * len(words)
+    if repeated and _figures(opinion.condition) <= _figures(said):
+        return None
+    cited = " ".join(sources[n - 1].text for n in claim.citations)
+    return opinion.condition if _figures(opinion.condition) <= _figures(cited) else opinion.evidence
+
+
+def _content_words(text: str) -> set[str]:
+    return {w[:_STEM] for w in _WORD_OR_NUMBER.findall(text.casefold()) if len(w) >= _STEM}
+
+
+def _figures(text: str) -> set[str]:
+    return {f"{n}%" if percent else scaled for n, scaled, percent in _numbers(text)}
 
 
 def _merge_repeated(claims: Sequence[CheckedClaim]) -> list[CheckedClaim]:
@@ -269,16 +354,33 @@ async def _ask(
     )
     opinions: dict[int, ClaimVerdict] = {}
     for opinion in reply.verdicts:
+        if not 1 <= opinion.claim <= len(claims):
+            continue
         earlier = opinions.get(opinion.claim)
-        if earlier is None or _STRICTNESS[opinion.verdict] > _STRICTNESS[earlier.verdict]:
-            opinions[opinion.claim] = opinion  # two opinions on one claim: the stricter counts
+        if earlier is None or _accepts(earlier):  # two opinions on one claim: a rejection counts
+            opinions[opinion.claim] = opinion
     return opinions, usage
 
 
-_STRICTNESS = {Verdict.SUPPORTED: 0, Verdict.PARTIAL: 1, Verdict.UNSUPPORTED: 2}
+def _accepts(opinion: ClaimVerdict) -> bool:
+    return opinion.subject == "same" and opinion.fact == "stated"
+
+
+STANDING = (Verdict.SUPPORTED, Verdict.PARTIAL)
+_STRICTNESS = {
+    Verdict.SUPPORTED: 0,
+    Verdict.PARTIAL: 1,
+    Verdict.UNSUPPORTED: 2,
+    Verdict.OFF_TOPIC: 3,
+}
 
 
 def enough_support(claims: Sequence[CheckedClaim]) -> bool:
-    """Whether an answer may be shown: at least 60% of its claims, and one, fully supported."""
-    supported = sum(claim.verdict is Verdict.SUPPORTED for claim in claims)
-    return supported > 0 and supported >= MIN_SUPPORTED_SHARE * len(claims)
+    """Whether an answer may be shown: at least one claim, and 60% of them, stand.
+
+    A partial claim stands: its fact is proven, and its condition is shown with it. An off-topic
+    claim is dropped without counting: it says nothing about whether the others are right.
+    """
+    standing = sum(claim.verdict in STANDING for claim in claims)
+    on_topic = sum(claim.verdict is not Verdict.OFF_TOPIC for claim in claims)
+    return standing > 0 and standing >= MIN_SUPPORTED_SHARE * on_topic

@@ -13,6 +13,19 @@ from kaghaz.rag.language import Language
 
 
 @dataclass(frozen=True, slots=True)
+class SearchText:
+    """What to search for: the question as asked and, if it was not English, its translation."""
+
+    original: str
+    english: str | None = None
+
+    @property
+    def best(self) -> str:
+        """The wording closest to the law's own: used to rank passages."""
+        return self.english or self.original
+
+
+@dataclass(frozen=True, slots=True)
 class SearchScope:
     """What a search may return, on top of what row-level security allows.
 
@@ -68,6 +81,7 @@ class Verdict(StrEnum):
     SUPPORTED = "supported"
     PARTIAL = "partial"
     UNSUPPORTED = "unsupported"
+    OFF_TOPIC = "off_topic"  # about another tax, person or transaction than the question
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,7 +91,8 @@ class CheckedClaim:
     text: str
     citations: tuple[int, ...]  # 1-based numbers of the sources given to the model
     verdict: Verdict
-    reason: str
+    reason: str  # the quoted evidence, or why the claim failed
+    condition: str | None = None  # a limit the claim leaves out, shown next to it
 
 
 class RefusalReason(StrEnum):

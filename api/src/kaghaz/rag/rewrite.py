@@ -5,8 +5,6 @@ and checked against the user's own question, so a poor rewrite can cost a passag
 change a fact.
 """
 
-from dataclasses import dataclass
-
 import structlog
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -15,6 +13,7 @@ from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.prompts import load_prompt
 from kaghaz.rag.generate import as_data
 from kaghaz.rag.language import detect_language, normalise_roman_urdu
+from kaghaz.rag.schemas import SearchText
 from kaghaz.rag.verify import numbers_in, urdu_numbers_as_digits
 
 log = structlog.get_logger(__name__)
@@ -29,19 +28,6 @@ class EnglishQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     english: str = Field(min_length=3, max_length=_MAX_CHARS)
-
-
-@dataclass(frozen=True, slots=True)
-class SearchText:
-    """What to search for: the question as asked and, if it was not English, its translation."""
-
-    original: str
-    english: str | None = None
-
-    @property
-    def best(self) -> str:
-        """The wording closest to the law's own: used to rank passages."""
-        return self.english or self.original
 
 
 async def rewrite_question(llm: LLM, question: str) -> tuple[SearchText, Usage]:
