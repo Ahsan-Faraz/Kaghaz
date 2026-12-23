@@ -7,30 +7,30 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 **Status:** milestones 1–6 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers). Next: Roman Urdu and Urdu.
 
-Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T103012Z.md)). The prompts were adjusted on these same questions, so expect lower scores on new ones:
+Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T125018Z.md)). The prompts were adjusted on these same questions, so 14 questions about rate tables that nothing was adjusted on are scored apart ([report](eval/reports/answers-20261223T114359Z.md)):
 
-| Check | Result |
-|---|---|
-| Refused when it should | 11 of 13 |
-| Answered when it should | 37 of 47 |
-| Key figures right (answers with figures) | 28 of 35 |
-| Cites the expected passage | 32 of 37 |
-| Answer in the question's language | 39 of 39 |
+| Check | 60 questions | 14 new, rate tables only |
+|---|---|---|
+| Refused when it should | 11 of 13 | 1 of 1 |
+| Answered when it should | 37 of 47 | 8 of 13 |
+| Key figures right (answers with figures) | 31 of 34 | 5 of 8 |
+| Cites the expected passage | 33 of 37 | 5 of 8 |
+| Answer in the question's language | 39 of 39 | 8 of 8 |
 
-**Known problem:** some shown answers contain a wrong rate, mostly where a rate table lost its columns in the PDF text ([D-047](DECISIONS.md)). Do not rely on the answers.
+**Known problem:** some shown answers still contain a wrong rate. Tables are now read row by row with their headings, but the small model can pick the wrong row or passage ([D-049](DECISIONS.md)). Do not rely on the answers.
 
-Retrieval on 47 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261222T134856Z.md)). For questions about a tax year, only a passage from that year's edition counts:
+Retrieval on 47 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261223T132707Z.md)). For questions about a tax year, only a passage from that year's edition counts:
 
 | Strategy | recall@5 | recall@10 | MRR | nDCG@10 | Right edition (20 tax-year questions) |
 |---|---|---|---|---|---|
-| Vector (BGE-M3) | 0.511 | 0.638 | 0.421 | 0.466 | 6 |
-| BM25 | 0.213 | 0.340 | 0.168 | 0.200 | 1 |
-| Hybrid (RRF) | 0.362 | 0.553 | 0.336 | 0.376 | 5 |
-| Hybrid + tax-year filter | 0.532 | 0.702 | 0.432 | 0.485 | 12 |
-| + reranker, top 20 | 0.660 | 0.809 | 0.537 | 0.601 | 15 |
-| + reranker, top 50 | **0.723** | **0.872** | **0.551** | **0.624** | **16** |
+| Vector (BGE-M3) | 0.532 | 0.638 | 0.449 | 0.487 | 6 |
+| BM25 | 0.213 | 0.383 | 0.172 | 0.215 | 2 |
+| Hybrid (RRF) | 0.404 | 0.574 | 0.341 | 0.384 | 6 |
+| Hybrid + tax-year filter | 0.574 | 0.702 | 0.437 | 0.490 | 12 |
+| + reranker, top 20 | 0.702 | 0.809 | 0.506 | 0.577 | 15 |
+| + reranker, top 50 | **0.723** | **0.872** | **0.541** | **0.617** | **16** |
 
-"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the last row by language: English 0.846 (26 questions), Urdu 0.667 (9), Roman Urdu 0.500 (12). Reranking takes a median of about 16 s for 20 passages and 39 s for 50 on a laptop CPU, which is too slow for live chat.
+"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the last row by language: English 0.808 (26 questions), Urdu 0.778 (9), Roman Urdu 0.500 (12). Reranking takes a median of about 18 s for 20 passages and 45 s for 50 on a laptop CPU, which is too slow for live chat.
 
 Tax years covered: Income Tax Ordinance 2023 onwards, Sales Tax Act 2024 onwards, Customs Act, Federal Excise Act and Income Tax Rules 2027 only.
 
