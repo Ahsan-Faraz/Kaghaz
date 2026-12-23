@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from kaghaz.llm.adapter import LLM
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.hybrid import search_candidates
+from kaghaz.rag.language import detect_language
 from kaghaz.rag.pipeline import AnswerOptions, Models, answer_from_sources, refuse
 from kaghaz.rag.rerank import rerank
 from kaghaz.rag.rewrite import SearchText, rewrite_question
@@ -91,7 +92,10 @@ async def rank_sources(
     candidates: int,
 ) -> Ranked:
     """Every candidate for a question with its reranker score, best first."""
-    search, _ = await rewrite_question(models.llm, question)
+    search, cost = await rewrite_question(models.llm, question)
+    if detect_language(question) != "en" and not cost.tokens_in:
+        # The product falls back to the original question; a score must not hide that.
+        raise RuntimeError("the language model is unreachable: questions cannot be rewritten")
     found = await search_candidates(
         session,
         search,

@@ -147,7 +147,9 @@ async def run_strategies(
                 session, question, vector, model_id=model_id, limit=DEPTH, scope=scope
             )
         with _timed(timings, "rewrite"):
-            search, _ = await rewrite_question(models.llm, question)
+            search, cost = await rewrite_question(models.llm, question)
+        if case.language != "en" and not cost.tokens_in:
+            raise RuntimeError("the language model is unreachable: questions cannot be rewritten")
         found = await search_candidates(session, search, embedder, limit=DEPTH, scope=scope)
         # Scores are per passage, so the short list is scored once and shared by both variants.
         with _timed(timings, f"rerank{SHORTLIST}"):
