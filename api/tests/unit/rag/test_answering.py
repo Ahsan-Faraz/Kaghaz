@@ -24,7 +24,7 @@ from kaghaz.rag.schemas import (
     SearchText,
     Verdict,
 )
-from kaghaz.rag.verify import numbers_in, verify_claims
+from kaghaz.rag.verify import ClaimVerdict, numbers_in, quote_check, verify_claims
 
 pytestmark = pytest.mark.unit
 TODAY = date(2026, 12, 22)
@@ -382,3 +382,76 @@ async def test_checker_sees_the_english_version_of_the_question() -> None:
     )
 
     assert "What is the levy?" in provider.requests[0].user
+
+
+@pytest.mark.parametrize(
+    ("evidence", "stands"),
+    [
+        ("Tax Year 2024: 3%", True),
+        ("3% for tax years 2022 up to tax year 2026", True),
+        ("3% for tax year 2022 and onwards", True),
+        ("for a tax year commencing on or after 1 July, 2020: 3%", True),
+        ("Tax Years 2021 and 2022: 3%", False),
+        ("3% for tax year 2025 and onwards", False),
+        ("the levy under section 236C or rule 44 shall be", True),  # no rate to compare
+        ("4% under section 3", False),
+        ("Rs. 3 per kilogram", True),  # an amount says nothing about a rate
+        ("a flat rate of 3Yo of the value", True),  # a scanned percent sign
+        ("a flat rate of 4Yo of the value", False),
+    ],
+)
+def test_quote_must_fit_the_year_and_the_rate(evidence: str, stands: bool) -> None:
+    opinion = ClaimVerdict(
+        claim=1, evidence=evidence, subject="same", fact="stated", condition=None
+    )
+    claim = DraftClaim(text="The levy under section 5 is 3%.", citations=[1])
+
+    problem = quote_check(claim, opinion, [_source(evidence)], question="levy?", tax_year=YEAR)
+
+    assert (problem is None) is stands
+
+
+async def test_rejected_draft_gets_one_second_chance_with_the_evidence(monkeypatch) -> None:
+    drafts = iter(["The levy is 18%.", "The levy is 3%."])
+
+    def respond(request: LLMRequest) -> str:
+        if "verdicts" not in request.schema["properties"]:
+            claim = {"text": next(drafts), "citations": [1]}
+            return json.dumps(
+                {"claims": [claim], "insufficient_evidence": False, "clarifying_question": None}
+            )
+        opinion = {"claim": 1, "evidence": "The levy is 3% of the value", "subject": "same"}
+        return json.dumps({"verdicts": [opinion | {"fact": "stated", "condition": None}]})
+
+    provider = FakeProvider(respond)
+
+    answer = await _answer(monkeypatch, provider)
+
+    assert [c.text for c in answer.claims] == ["The levy is 3%."]
+    assert "<rejected>The levy is 18%.</rejected>" in provider.requests[2].user
+    assert "The levy is 3% of the value" in provider.requests[2].user
+
+
+async def test_second_draft_that_fails_too_is_refused(monkeypatch) -> None:
+    provider = _script([("The levy is monthly.", [1])], [(1, "unsupported")])
+
+    answer = await _answer(monkeypatch, provider)
+
+    assert answer.refusal is RefusalReason.NOT_SUPPORTED
+    assert len(provider.requests) == 4
+
+
+@pytest.mark.parametrize(
+    ("claim", "evidence"),
+    [
+        ("The levy is 2.75%.", "a flat rate of 2.7 5%o of the value"),
+        ("The year ends on 30 June.", "Tax Year 2021 runs to 30 June 2021"),
+    ],
+)
+def test_scanning_errors_and_examples_do_not_sink_a_right_claim(claim: str, evidence: str) -> None:
+    opinion = ClaimVerdict(
+        claim=1, evidence=evidence, subject="same", fact="stated", condition=None
+    )
+    draft = DraftClaim(text=claim, citations=[1])
+
+    assert quote_check(draft, opinion, [_source(evidence)], question="levy?", tax_year=YEAR) is None
