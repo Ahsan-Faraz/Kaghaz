@@ -60,6 +60,7 @@ class Page(UUIDPrimaryKey, Base):
     height: Mapped[float] = mapped_column(Float)
     ocr_used: Mapped[bool] = mapped_column(Boolean)
     layout: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
+    tables: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
 
 
 class PageLine(UUIDPrimaryKey, Base):
