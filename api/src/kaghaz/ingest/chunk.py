@@ -92,7 +92,9 @@ def breadcrumb(document: DocumentInfo, unit: Unit) -> str:
     parts = [re.sub(r"\s*\([^)]*\b\d{4}\b[^)]*\)\s*$", "", document.title)]
     for level, label in _LEVEL_LABELS:
         if value := levels.get(level):  # type: ignore[call-overload]  # reason: literal tuple
-            parts.append(_level_text(level, label, value))
+            named = level == "division" and unit.position.division_title
+            title = f": {unit.position.division_title}" if named else ""
+            parts.append(_level_text(level, label, value) + title)
     if section := levels.get("section"):
         name = _section_name(document, unit.position)
         sub = f"({unit.subsection})" if unit.subsection else ""
@@ -182,6 +184,8 @@ def _to_chunk(
     hierarchy: dict[str, str] = dict(unit.position.levels.items())
     if unit.position.section_title:
         hierarchy["section_title"] = unit.position.section_title
+    if unit.position.division_title:
+        hierarchy["division_title"] = unit.position.division_title
     if unit.subsection:
         hierarchy["subsection"] = unit.subsection
     if unit.clause:

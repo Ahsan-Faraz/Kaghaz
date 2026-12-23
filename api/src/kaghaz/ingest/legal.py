@@ -6,7 +6,7 @@ numbered table rows, HS codes and quoted text of other laws are not mistaken for
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Literal
 
 from kaghaz.ingest.clean import Row, strip_markers
@@ -54,11 +54,17 @@ class Position:
 
     levels: dict[Level, str] = field(default_factory=dict)
     section_title: str | None = None
+    division_title: str | None = None  # of schedule divisions: names the tax a rate is for
 
     def enter(self, level: Level, number: str, title: str | None = None) -> Position:
         """Move to a new division/section, leaving everything nested below it."""
         kept = {k: v for k, v in self.levels.items() if k != level and k not in _BELOW[level]}
-        return replace(self, levels={**kept, level: number}, section_title=title)
+        division = self.division_title if level == "section" else None
+        return Position(
+            levels={**kept, level: number},
+            section_title=title if level == "section" else None,
+            division_title=title if level == "division" else division,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,7 +133,8 @@ class _Parser:
         quoted = bool(_QUOTED.match(row.text))
         if not (self._quoted_text and quoted) and (divider := _divider(row)):
             self._close()
-            self._position = self._position.enter(*divider)
+            title = _division_title(following) if divider[0] == "division" else None
+            self._position = self._position.enter(*divider, title)
             self._subsection = self._clause = None
         elif not quoted and (section := self._section(row, text, following)):
             self._close()
@@ -189,6 +196,18 @@ def _title(first: str, following: Sequence[Row]) -> str | None:
     if match is None or not 0 < match.start() <= _MAX_TITLE_CHARS:
         return None
     return text[: match.start()].strip()
+
+
+def _division_title(following: Sequence[Row]) -> str | None:
+    """The bold rows right under "Division IIB", for example "Super Tax on high earning persons"."""
+    parts: list[str] = []
+    for row in following:
+        text = _normalise(row.text)
+        if not row.is_bold or not text[:1].isalpha() or (text.isupper() and text == "TABLE"):
+            break
+        parts.append(text)
+    title = " ".join(parts).rstrip(" .:")
+    return title if 0 < len(title) <= _MAX_TITLE_CHARS else None
 
 
 def _leading_int(number: str) -> int:
