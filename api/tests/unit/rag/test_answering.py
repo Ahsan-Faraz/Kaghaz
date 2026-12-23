@@ -350,6 +350,7 @@ async def test_a_limit_the_claim_leaves_out_is_shown_with_it(monkeypatch) -> Non
         ("The levy is 3% for every tractor sold", None, Verdict.UNSUPPORTED, None),  # invented
         ("", None, Verdict.UNSUPPORTED, None),
         ("The levy is 3%", "only up to Rs. 70", Verdict.PARTIAL, "The levy is 3%"),
+        ("The levy is 3%", "null", Verdict.SUPPORTED, None),  # the word instead of nothing
         ("The levy is 3%", "only for a levy", Verdict.SUPPORTED, None),  # says nothing new
     ],
 )

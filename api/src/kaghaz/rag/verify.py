@@ -349,7 +349,7 @@ def _condition(
     The model writes a limit for almost every claim. One that only repeats the question ("only for
     banking companies") tells the reader nothing, so it is dropped.
     """
-    if not opinion.condition:
+    if not opinion.condition or opinion.condition.strip(" .").casefold() in ("null", "none"):
         return None
     said = f"{search.original} {search.english or ''} {claim.text}"
     words = _content_words(opinion.condition)
