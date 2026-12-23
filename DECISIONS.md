@@ -301,6 +301,8 @@ Newest last. Never delete an entry; supersede it.
 - **60 golden cases** (`answers-20261223T183207Z.md`, before `answers-20261223T125018Z.md`; used for tuning): passage found 44 of 47 (41), answered 41 of 47 (37), key figures right 34 of 38 (31 of 34), refused 11 of 13 (11).
 - **Search** (`retrieval-20261223T193250Z.md`): recall@5 of the best strategy 0.830 (0.723), Roman Urdu 0.833 (0.500), Urdu 0.889 (0.778), English unchanged at 0.808; right edition 17 of 20 (16).
 - **What is still wrong:** the checker removes right answers as "partial" ("5 years" for amending an assessment). An answer can hold the right figure and also a misleading one: 3 years for an income tax refund plus the 1-year sales tax rule. The figure score does not notice this, so 12 of 13 is generous. The normal rate (1.25%) was given for an auction, where the law says 5%.
+- **Found by a live question after scoring:** the model translated "do saal" (2 years) as "1 year", and the number rule dropped the whole rewrite. Urdu number words before a unit are now written as digits first. This changes the wording sent for one golden question (`ur-sales-tax-bank-payment`), which was asked again and answered from the same section; the reports were not run again.
+- **Same live question, still wrong:** for a seller's advance tax on a Rs. 4 crore plot it answered 5% from the rule for builders and developers, not from the rate table for section 236C. The checker accepted it.
 - **Rule:** these failures were read, so before fixing them on these questions, write new held-out ones.
 - **Not measured:** the 14 rate-table questions of D-049 were not run again.
 - **Next:** how the checker treats "partial", and answers with more than one figure.
