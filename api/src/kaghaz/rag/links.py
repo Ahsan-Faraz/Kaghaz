@@ -59,7 +59,6 @@ async def add_rate_tables(
     ranked: Sequence[RetrievedChunk],
     *,
     scope: SearchScope,
-    sections: int = 4,
     limit: int = 3,
 ) -> list[RetrievedChunk]:
     """Put the rate tables named by the best sources right after the section that names them.
@@ -69,28 +68,36 @@ async def add_rate_tables(
         sources: The passages chosen for the answer, best first.
         ranked: Every reranked candidate, best first: decides which part of a long table to take.
         scope: The same scope as the search, so a table is never from another year.
-        sections: How many of the best sources are followed.
-        limit: Most passages to add.
+        limit: Most passages to add. Every named table gets one before any table gets a second.
 
     Returns:
         The sources in the same order, with at most ``limit`` table passages added.
     """
-    named = {s.chunk_id: tables_named_in(s) for s in sources[:sections]}
+    named = {s.chunk_id: tables_named_in(s) for s in sources}
     wanted = list(dict.fromkeys(table for tables in named.values() for table in tables))
     if not wanted:
         return list(sources)
     parts = await _fetch(session, wanted, scope)
     rank = {c.chunk_id: n for n, c in enumerate(ranked)}
     used = {s.chunk_id for s in sources}
+    waiting = [
+        # Stable sort: parts the reranker never saw stay in page order.
+        (turn, order, table, part)
+        for order, table in enumerate(wanted)
+        for turn, part in enumerate(
+            sorted(parts.get(table, []), key=lambda c: rank.get(c.chunk_id, len(rank)))
+        )
+        if part.chunk_id not in used
+    ]
+    waiting.sort(key=lambda w: w[:2])
+    added: dict[TableAddress, list[RetrievedChunk]] = {}
+    for _, _, table, part in waiting[:limit]:
+        added.setdefault(table, []).append(part)
     result: list[RetrievedChunk] = []
     for source in sources:
         result.append(source)
-        for table in named.get(source.chunk_id, []):
-            options = [c for c in parts.get(table, []) if c.chunk_id not in used]
-            options.sort(key=lambda c: rank.get(c.chunk_id, len(rank)))  # stable: page order
-            for part in options[: limit - (len(used) - len(sources))]:
-                used.add(part.chunk_id)
-                result.append(part)
+        for table in named[source.chunk_id]:
+            result.extend(added.pop(table, []))
     return result
 
 
