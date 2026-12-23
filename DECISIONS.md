@@ -251,3 +251,10 @@ Newest last. Never delete an entry; supersede it.
 ### D-046 · 2026-12-23 · accepted — Chat endpoint: one question at a time, JSON reply, nothing stored
 - **Decision:** `POST /api/v1/chat/answers`, all roles, 20 questions per 10 minutes per user. Models load once at startup (`KAGHAZ_CHAT_ENABLED=false` skips them). A semaphore lets one question run at a time. The database transaction ends before reranking, because the server closes transactions idle for 60 s.
 - **Not done yet:** STANDARDS §4 asks for streaming. An answer cannot be shown before it is checked, so only progress steps could be streamed; that and stored conversations come with the website (build step 6).
+
+### D-047 · 2026-12-23 · accepted — Answers work, but flattened rate tables still cause wrong rates
+- **Measured** (60 unreviewed cases, `eval/reports/answers-20261223T103012Z.md`): refused 11 of 13 that must be refused, answered 37 of 47 others, key figures right in 28 of 35, expected passage cited in 32 of 37. The model takes a median of 7.2 s and reranking about 40 s.
+- **Compared with the first prompts** (`answers-20261223T101014Z.md`): 10 of 13, 31 of 47, 20 of 28, 25 of 31. Part of the gain in key figures (26 to 28) is a fix to the scorer, which could not read amounts written in words.
+- **Limit:** the prompts were changed after reading failures on these same cases, so the scores are optimistic. New questions are needed to confirm them.
+- **Main remaining cause of wrong rates:** the text of a table loses its columns. The bank-rate row becomes "Tax Year Tax Year 2026 Tax Year 2027 and Banking 2025 onwards Company 44% 43% 42%", and both writer and checker read 44% for 2026 (it is 43%).
+- **Next:** store tables row by row with their column headings when chunking, then index and measure again. Must be done before the public demo (build step 7).

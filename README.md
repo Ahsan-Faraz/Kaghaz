@@ -5,7 +5,19 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–5 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search). Next: cited, verified answers and refusal.
+**Status:** milestones 1–6 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers). Next: Roman Urdu and Urdu.
+
+Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T103012Z.md)). The prompts were adjusted on these same questions, so expect lower scores on new ones:
+
+| Check | Result |
+|---|---|
+| Refused when it should | 11 of 13 |
+| Answered when it should | 37 of 47 |
+| Key figures right (answers with figures) | 28 of 35 |
+| Cites the expected passage | 32 of 37 |
+| Answer in the question's language | 39 of 39 |
+
+**Known problem:** some shown answers contain a wrong rate, mostly where a rate table lost its columns in the PDF text ([D-047](DECISIONS.md)). Do not rely on the answers.
 
 Retrieval on 47 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261222T134856Z.md)). For questions about a tax year, only a passage from that year's edition counts:
 
@@ -21,6 +33,14 @@ Retrieval on 47 answerable questions, **not yet reviewed by a tax professional**
 "Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the last row by language: English 0.846 (26 questions), Urdu 0.667 (9), Roman Urdu 0.500 (12). Reranking takes a median of about 16 s for 20 passages and 39 s for 50 on a laptop CPU, which is too slow for live chat.
 
 Tax years covered: Income Tax Ordinance 2023 onwards, Sales Tax Act 2024 onwards, Customs Act, Federal Excise Act and Income Tax Rules 2027 only.
+
+Ask a question (needs [Ollama](https://ollama.com) with `ollama pull qwen3:8b`; about 40–50 s on the test laptop, most of it reranking on the CPU):
+
+```bash
+docker compose exec worker kaghaz-corpus ask "advance tax on buying property in tax year 2024"
+```
+
+or `POST /api/v1/chat/answers` with `{"question": "..."}` and an access token.
 
 Index and search the public corpus (after ingestion):
 

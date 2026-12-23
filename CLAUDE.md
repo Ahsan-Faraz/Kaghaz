@@ -311,7 +311,7 @@ class NoticeExtraction(BaseModel):
 | 1 | Foundation, ingestion, chunking, vector search | 1, 2, 3 | done 2026-12-22 |
 | 2 | Hybrid search + reranker | 4 | metrics table for 4 strategies |
 | 3 | Right law for the right tax year | 5 | done 2026-12-22 (right edition for 16 of 20 questions; the other 4 were not found, D-040) |
-| 4 | Cited, verified answers and refusal | 6 | answers cite; unsupported claims removed |
+| 4 | Cited, verified answers and refusal | 6 | done 2026-12-23 (28 of 35 answers have the right figures, 11 of 13 refusals right; wrong rates from flattened tables remain, D-047) |
 | 5 | Roman Urdu and Urdu | 7 | Roman Urdu golden cases pass |
 | 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | a reported mistake becomes a CI test |
 | 7 | Public live demo: law questions only, no uploads, rate limited, spending cap | new | public link works |
