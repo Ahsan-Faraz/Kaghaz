@@ -7,6 +7,7 @@ Runs in the worker. The session passed in must already be scoped to the document
 (tenant session, or the kaghaz_ingest role for the public corpus).
 """
 
+import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -23,7 +24,8 @@ from kaghaz.db.models import Document, Page, PageLine
 from kaghaz.ingest.layout import LayoutAnalyzer
 from kaghaz.ingest.ocr import OcrUnavailableError, ocr_page
 from kaghaz.ingest.parse import extract_lines, merge_ocr_lines, scanned_regions
-from kaghaz.ingest.types import LayoutBlock, ParsedPage
+from kaghaz.ingest.tables import extract_tables
+from kaghaz.ingest.types import LayoutBlock, PageTable, ParsedPage
 from kaghaz.storage.files import FileStore
 
 log = structlog.get_logger(__name__)
@@ -166,6 +168,7 @@ def _parse_page(
         ocr_used=ocr_used,
         lines=lines,
         layout=layout,
+        tables=[] if ocr_used else extract_tables(page),
     )
 
 
@@ -194,6 +197,7 @@ async def _persist(session: AsyncSession, document: Document, pages: Sequence[Pa
                 "height": p.height,
                 "ocr_used": p.ocr_used,
                 "layout": p.layout,
+                "tables": p.tables,
             }
             for p in pages
         ],
@@ -223,6 +227,34 @@ async def _set_status(
     await session.execute(
         update(Document).where(Document.id == document_id).values(status=status.value, **fields)
     )
+
+
+async def refresh_tables(session: AsyncSession, store: FileStore, document_id: UUID) -> int:
+    """Read the tables of an already ingested document again; returns how many were found.
+
+    For documents ingested before tables were stored, or after a change to the table reader.
+    Rebuild the document's chunks afterwards.
+    """
+    document = await session.get(Document, document_id)
+    if document is None or document.status != DocumentStatus.READY:
+        return 0
+    stmt = select(Page.id, Page.page_no).where(
+        Page.document_id == document_id, Page.ocr_used.is_(False)
+    )
+    pages = (await session.execute(stmt)).all()
+    path = store.path(document.storage_key)
+    await session.commit()  # reading takes minutes: do not hold a transaction
+    found = await asyncio.to_thread(_read_tables, path, [row.page_no for row in pages])
+    for row in pages:
+        tables = found.get(row.page_no, [])
+        await session.execute(update(Page).where(Page.id == row.id).values(tables=tables))
+    await session.commit()
+    return sum(map(len, found.values()))
+
+
+def _read_tables(path: Path, page_numbers: Sequence[int]) -> dict[int, list[PageTable]]:
+    with pymupdf.open(path, filetype="pdf") as pdf:
+        return {n: extract_tables(pdf.load_page(n - 1)) for n in page_numbers}
 
 
 async def documents_needing_work(session: AsyncSession) -> list[UUID]:

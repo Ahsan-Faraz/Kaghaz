@@ -5,10 +5,11 @@ run continues where it stopped instead of embedding everything again.
 """
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
+from typing import cast
 from uuid import UUID
 
 import structlog
@@ -21,6 +22,8 @@ from kaghaz.db.models import Chunk, Document, Page, PageLine
 from kaghaz.ingest.chunk import Chunk as ChunkData
 from kaghaz.ingest.chunk import ChunkOptions, DocumentInfo, chunk_document
 from kaghaz.ingest.clean import SourceLine, body_rows
+from kaghaz.ingest.tables import write_tables
+from kaghaz.ingest.types import PageTable
 from kaghaz.ml.embedder import Embedder
 
 log = structlog.get_logger(__name__)
@@ -105,8 +108,9 @@ async def _replace_chunks(
     session: AsyncSession, embedder: Embedder, document: Document, options: IndexOptions
 ) -> None:
     lines = await _load_lines(session, document.id)
+    tables = await _load_tables(session, document.id)
     info = DocumentInfo(title=document.title, kind=document.kind)
-    chunks = await asyncio.to_thread(_build_chunks, lines, info, embedder, options)
+    chunks = await asyncio.to_thread(_build_chunks, lines, tables, info, embedder, options)
     known = await _known_vectors(session, [c.text for c in chunks], embedder.model_id)
     await session.execute(delete(Chunk).where(Chunk.document_id == document.id))
     await _set_indexed(session, document.id, done=False)
@@ -138,10 +142,24 @@ async def _known_vectors(
 
 
 def _build_chunks(
-    lines: Sequence[SourceLine], info: DocumentInfo, embedder: Embedder, options: IndexOptions
+    lines: Sequence[SourceLine],
+    tables: Mapping[int, Sequence[PageTable]],
+    info: DocumentInfo,
+    embedder: Embedder,
+    options: IndexOptions,
 ) -> list[ChunkData]:
-    rows = body_rows(lines, min_confidence=options.min_ocr_confidence)
+    rows = write_tables(body_rows(lines, min_confidence=options.min_ocr_confidence), tables)
     return chunk_document(rows, info, count_tokens=embedder.count_tokens, options=options.chunking)
+
+
+async def _load_tables(session: AsyncSession, document_id: UUID) -> dict[int, list[PageTable]]:
+    stmt = select(Page.page_no, Page.tables).where(
+        Page.document_id == document_id, Page.tables != []
+    )
+    return {
+        row.page_no: [cast("PageTable", table) for table in row.tables]
+        for row in await session.execute(stmt)
+    }
 
 
 async def _load_lines(session: AsyncSession, document_id: UUID) -> list[SourceLine]:
