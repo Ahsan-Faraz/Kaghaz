@@ -29,6 +29,22 @@ class LayoutBlock(TypedDict):
     text: str
 
 
+class TableRow(TypedDict):
+    """One row: its vertical extent and, per column, the index of the cell covering it."""
+
+    top: float
+    bottom: float
+    cells: list[int]  # index into PageTable["texts"]; -1 where no cell was found
+
+
+class PageTable(TypedDict):
+    """A table on one page. A merged cell appears under every row and column it spans."""
+
+    bbox: list[float]
+    texts: list[str]
+    rows: list[TableRow]
+
+
 @dataclass(frozen=True, slots=True)
 class ParsedPage:
     """Everything extracted from one page."""
@@ -39,3 +55,4 @@ class ParsedPage:
     ocr_used: bool
     lines: list[TextLine]
     layout: list[LayoutBlock] = field(default_factory=list)
+    tables: list[PageTable] = field(default_factory=list)
