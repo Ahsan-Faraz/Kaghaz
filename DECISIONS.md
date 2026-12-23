@@ -306,3 +306,24 @@ Newest last. Never delete an entry; supersede it.
 - **Rule:** these failures were read, so before fixing them on these questions, write new held-out ones.
 - **Not measured:** the 14 rate-table questions of D-049 were not run again.
 - **Next:** how the checker treats "partial", and answers with more than one figure.
+
+### D-053 · 2026-12-24 · accepted — A section brings the rate table it names
+- **Context:** sections say "at the rate specified in Division X of Part IV of the First Schedule". Search often found the section and not the table.
+- **Decision:** `rag/links.py` reads such references in the 4 best sources and adds up to 3 passages of the named tables, by exact address, from the same edition and tax year. They follow the section that names them. No model is asked.
+- **Measured:** on 28 new questions the expected passage was among the sources for 24 of 24 (22 before). On the 78 older questions it recovered nothing, because search already had the table or had missed the section too.
+- **Trade-off:** up to 3 more passages for the writer to read. Only the First Schedule of the Income Tax Ordinance is followed.
+
+### D-054 · 2026-12-24 · accepted — The checker quotes the law, code checks the quote, and a rejected answer gets one retry
+- **Context:** the old checker gave one verdict per claim. It accepted 15% for IT freelancers and rejected right answers as "partial".
+- **Decision:** for each claim the model now copies the deciding words, says whether they are about the same tax, person and transaction, and names a limit the claim leaves out. Code then rejects a quote that is not in the source, shows another rate, or belongs to another tax year (`prompts/verify.v3.md`, `rag/verify.py`).
+- **Changed rule:** a claim that is right but leaves out a limit is now shown, with that limit next to it, and counts as standing. Off-topic claims are dropped without counting towards the 60% rule.
+- **Retry:** if the answer is refused by the check, the writer tries once more with the quotes in front of it (`prompts/answer.v3.md`). This corrected the 2026 bank rate (43%) and house purchase rate (1.5%). The second draft is checked like the first.
+- **Trade-off:** more output from the checker and up to two more model calls. Limits are written in English by the model, and some are obvious or clumsy.
+
+### D-055 · 2026-12-24 · accepted — Results: sources are now good, the small model is probably the limit
+- **28 held-out questions**, written before the change (`eval/holdout-rates.jsonl`), `answers-20261223T210454Z.md`, before `answers-20261223T203629Z.md`: passage found 24 of 24 (22), answered 20 of 24 (19), key figures right 17 of 20 (16 of 19), refused 3 of 4 (3). One more right answer is too few to call the answers better.
+- **60 golden cases** (used for tuning), `answers-20261223T211952Z.md`, before `answers-20261223T183207Z.md`: answered 43 of 48 (42), key figures right 35 of 40 (34 of 39), refused 10 of 12 (11).
+- **Corrected label:** `ru-refuse-token-tax` expected a refusal, but Finance Act 2026 does give Islamabad's yearly car tax (0.25% of the invoice value for a private 1300cc car). It is now `ru-token-tax-islamabad`, and the earlier results above are recounted with it. The retrieval report of D-052 was not run again.
+- **Still wrong on the new questions:** 10% instead of 15% for a sportsperson's contract, 2.5% instead of 12% for a property dealer, and a right 5% for company supplies removed. The right passage was there each time.
+- **Fixed after scoring:** the model sometimes wrote the word "null" as a limit; it is no longer shown. The scores do not depend on it.
+- **Next:** try a stronger model on the same questions before adding more rules. It needs an API key and a spending decision by the owner. These 28 questions have now been read, so later tuning needs new ones.
