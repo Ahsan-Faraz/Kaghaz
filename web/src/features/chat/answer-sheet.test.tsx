@@ -1,0 +1,48 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+
+import type { Answer } from "@/lib/api/client";
+
+import { AnswerSheet } from "./answer-sheet";
+
+const answer: Answer = {
+  language: "en",
+  tax_year: 2027,
+  tax_year_assumed: true,
+  claims: [
+    {
+      text: "The levy is <b>9%</b>.",
+      citations: [2],
+      support: "partial",
+      condition: "only for shops",
+    },
+  ],
+  sources: [],
+  later_amendments: [],
+  refusal: null,
+  clarifying_question: null,
+  disclaimer: "",
+};
+
+test("shows the claim as plain text with its limit, and opens the source", () => {
+  const onOpen = vi.fn();
+  render(<AnswerSheet question="levy?" answer={answer} open={null} onOpen={onOpen} />);
+  expect(screen.getByText(/The levy is <b>9%<\/b>\./)).toBeInTheDocument(); // never rendered as HTML
+  expect(screen.getByText(/only for shops/)).toBeInTheDocument();
+  expect(screen.getByText(/didn't name a tax year/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Show source 2" }));
+  expect(onOpen).toHaveBeenCalledWith(2);
+});
+
+test("a refusal says why and asks back", () => {
+  const refused: Answer = {
+    ...answer,
+    claims: [],
+    refusal: "no_law_for_year",
+    clarifying_question: "Which year?",
+  };
+  render(<AnswerSheet question="levy in 1950?" answer={refused} open={null} onOpen={vi.fn()} />);
+  expect(screen.getByText("No answer")).toBeInTheDocument();
+  expect(screen.getByText(/no edition for that tax year/)).toBeInTheDocument();
+  expect(screen.getByText("Which year?")).toBeInTheDocument();
+});
