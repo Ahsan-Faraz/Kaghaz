@@ -7,17 +7,17 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 **Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). Next: a small website.
 
-Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T211952Z.md)). The prompts were adjusted on these same questions, so 28 new questions that nothing was adjusted on are scored apart ([report](eval/reports/answers-20261223T210454Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
+Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T220102Z.md)). The prompts were adjusted on these same questions, so 28 newer questions are scored apart; one lookup rule was changed after their results had been read ([report](eval/reports/answers-20261223T214912Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
 
-| Check | 60 questions | 28 new, mostly tax rates |
+| Check | 60 questions | 28 newer, mostly tax rates |
 |---|---|---|
 | Refused when it should | 10 of 12 | 3 of 4 |
 | Answered when it should | 43 of 48 | 20 of 24 |
-| Key figures right (answers with figures) | 35 of 40 | 17 of 20 |
-| Cites the expected passage | 39 of 43 | 17 of 20 |
+| Key figures right (answers with figures) | 34 of 40 | 17 of 20 |
+| Cites the expected passage | 36 of 43 | 17 of 20 |
 | Answer in the question's language | 44 of 45 | 21 of 21 |
 
-**Known problem:** some shown answers still contain a wrong rate. The right passage is usually found, but the small model can still pick the wrong line in it, and the checker removes some right answers ([D-055](DECISIONS.md)). Do not rely on the answers.
+**Known problem:** some shown answers still contain a wrong rate. The right passage is usually found, but the small model can still pick the wrong line in it, and the checker removes some right answers ([D-055, D-056](DECISIONS.md)). Do not rely on the answers.
 
 Retrieval on 47 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261223T193250Z.md)). For questions about a tax year, only a passage from that year's edition counts:
 
