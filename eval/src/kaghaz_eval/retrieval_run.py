@@ -14,11 +14,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.db.models import Chunk, Document
-from kaghaz.ml.embedder import Embedder
-from kaghaz.ml.reranker import Reranker
-from kaghaz.rag.hybrid import hybrid_search
+from kaghaz.rag.hybrid import hybrid_search, search_candidates
+from kaghaz.rag.pipeline import Models
 from kaghaz.rag.rerank import rerank
 from kaghaz.rag.retrieve import keyword_search, vector_search
+from kaghaz.rag.rewrite import rewrite_question
 from kaghaz.rag.schemas import RetrievedChunk, SearchScope
 from kaghaz.rag.timefilter import choose_tax_year, find_tax_years
 from kaghaz_eval.metrics.retrieval import RetrievalScores, summarise
@@ -33,8 +33,9 @@ STRATEGIES = (
     "bm25",
     "hybrid",
     "hybrid+year",
-    f"hybrid+year+rerank{SHORTLIST}",
-    f"hybrid+year+rerank{DEPTH}",
+    "hybrid+year+rewrite",
+    f"hybrid+year+rewrite+rerank{SHORTLIST}",
+    f"hybrid+year+rewrite+rerank{DEPTH}",
 )
 
 
@@ -119,17 +120,19 @@ async def missing_passages(session: AsyncSession, cases: Sequence[GoldenCase]) -
 
 
 async def run_strategies(
-    session: AsyncSession, embedder: Embedder, reranker: Reranker, cases: Sequence[GoldenCase]
+    session: AsyncSession, models: Models, cases: Sequence[GoldenCase]
 ) -> tuple[dict[str, list[CaseResult]], dict[str, float]]:
     """Compare every strategy on every answerable case.
 
-    ``year`` strategies search only the law of the tax year read from the question.
+    ``year`` strategies search only the law of the tax year read from the question. ``rewrite``
+    strategies add an English version of Urdu and Roman Urdu questions.
 
     Returns:
         Results per strategy, and the median seconds spent in each stage.
     """
     results: dict[str, list[CaseResult]] = {name: [] for name in STRATEGIES}
     timings: dict[str, list[float]] = {}
+    embedder, reranker = models.embedder, models.reranker
     model_id = embedder.model_id
     for case in (c for c in cases if not c.should_refuse):
         question = case.question
@@ -143,13 +146,16 @@ async def run_strategies(
             dated = await hybrid_search(
                 session, question, vector, model_id=model_id, limit=DEPTH, scope=scope
             )
+        with _timed(timings, "rewrite"):
+            search, _ = await rewrite_question(models.llm, question)
+        found = await search_candidates(session, search, embedder, limit=DEPTH, scope=scope)
         # Scores are per passage, so the short list is scored once and shared by both variants.
         with _timed(timings, f"rerank{SHORTLIST}"):
-            short = await rerank(question, dated[:SHORTLIST], reranker, limit=DEPTH)
+            short = await rerank(search.best, found[:SHORTLIST], reranker, limit=DEPTH)
         with _timed(timings, f"rerank_next{DEPTH - SHORTLIST}"):
-            rest = await rerank(question, dated[SHORTLIST:], reranker, limit=DEPTH)
+            rest = await rerank(search.best, found[SHORTLIST:], reranker, limit=DEPTH)
         full = sorted([*short, *rest], key=lambda h: h.score, reverse=True)
-        rankings = (by_vector, by_keyword, fused, dated, short, full)
+        rankings = (by_vector, by_keyword, fused, dated, found, short, full)
         for name, hits in zip(STRATEGIES, rankings, strict=True):
             ranks = [rank_of(p, hits, case.tax_year) for p in case.expected_passages]
             top = [f"{h.text.partition(chr(10))[0]} [{h.source_version}]" for h in hits[:3]]

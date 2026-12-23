@@ -12,16 +12,17 @@ import typer
 
 from kaghaz.core.config import get_settings
 from kaghaz.db.session import create_engine, create_sessionmaker
+from kaghaz.llm.adapter import LLM
 from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import BGE_M3_REVISION, SentenceTransformerEmbedder
 from kaghaz.ml.reranker import BGE_RERANKER_REVISION, CrossEncoderReranker
 from kaghaz.privacy.pii import mask_identifiers
-from kaghaz.rag import generate, verify
-from kaghaz.rag.pipeline import AnswerOptions
-from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz.rag import generate, rewrite, verify
+from kaghaz.rag.pipeline import AnswerOptions, Models
 from kaghaz_eval.answer_run import (
     AnswerResult,
     RankCache,
+    Ranked,
     answer_case,
     rank_sources,
     write_answer_report,
@@ -42,8 +43,11 @@ app = typer.Typer(help="Kaghaz evaluation suite.", no_args_is_help=True)
 
 async def _retrieval(cases: list[GoldenCase], out_dir: Path, git_sha: str) -> Path:
     settings = get_settings()
-    embedder = SentenceTransformerEmbedder(settings.embedding_model)
-    reranker = CrossEncoderReranker(settings.reranker_model)
+    models = Models(
+        SentenceTransformerEmbedder(settings.embedding_model),
+        CrossEncoderReranker(settings.reranker_model),
+        create_llm(settings),
+    )
     engine = create_engine(str(settings.database_url), pool_size=1)
     try:
         # No tenant bound: row-level security leaves only the public corpus visible.
@@ -51,14 +55,15 @@ async def _retrieval(cases: list[GoldenCase], out_dir: Path, git_sha: str) -> Pa
             missing = await missing_passages(session, cases)
             if missing:
                 raise typer.BadParameter("no chunk matches:\n" + "\n".join(missing))
-            results, seconds = await run_strategies(session, embedder, reranker, cases)
+            results, seconds = await run_strategies(session, models, cases)
             config: dict[str, object] = {
                 "git_sha": git_sha,
                 "as_of": AS_OF.isoformat(),
-                "embedding_model": embedder.model_id,
-                "reranker_model": reranker.model_id,
+                "embedding_model": models.embedder.model_id,
+                "reranker_model": models.reranker.model_id,
+                "rewriter": f"{models.llm.model_id} v{rewrite.PROMPT_VERSION}",
                 "median_seconds": {k: round(v, 3) for k, v in seconds.items()},
-                "indexed_chunks": await indexed_chunks(session, embedder.model_id),
+                "indexed_chunks": await indexed_chunks(session, models.embedder.model_id),
                 "golden_cases": len(cases),
                 "refusal_cases_not_scored_here": sum(c.should_refuse for c in cases),
             }
@@ -83,11 +88,11 @@ def retrieval(
 class RankedCases:
     """Reranked candidates per case, and what produced them."""
 
-    passages: list[list[RetrievedChunk]]
+    ranked: list[Ranked]
     cache: RankCache
 
 
-async def _rank(cases: list[GoldenCase], cache_dir: Path) -> RankedCases:
+async def _rank(cases: list[GoldenCase], cache_dir: Path, llm: LLM) -> RankedCases:
     settings = get_settings()
     questions = [mask_identifiers(case.question) for case in cases]
     engine = create_engine(str(settings.database_url), pool_size=1)
@@ -100,29 +105,34 @@ async def _rank(cases: list[GoldenCase], cache_dir: Path) -> RankedCases:
                 f"{settings.reranker_model}@{BGE_RERANKER_REVISION[:8]}",
                 settings.rerank_candidates,
                 await index_version(session, embedding_model),
+                f"{llm.model_id} v{rewrite.PROMPT_VERSION}",
             )
             missing = [q for q in questions if cache.read(q) is None]
             if missing:  # the search models need gigabytes: load them only for new questions
-                embedder = SentenceTransformerEmbedder(settings.embedding_model)
-                reranker = CrossEncoderReranker(settings.reranker_model)
+                models = Models(
+                    SentenceTransformerEmbedder(settings.embedding_model),
+                    CrossEncoderReranker(settings.reranker_model),
+                    llm,
+                )
                 for question in missing:
                     ranked = await rank_sources(
-                        session, question, embedder, reranker, candidates=cache.candidates
+                        session, question, models, candidates=cache.candidates
                     )
                     cache.write(question, ranked)
     finally:
         await engine.dispose()
-    return RankedCases([cache.read(q) or [] for q in questions], cache)
+    saved = (cache.read(q) for q in questions)
+    return RankedCases([r for r in saved if r is not None], cache)
 
 
 async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_dir: Path) -> Path:
     settings = get_settings()
     options = AnswerOptions.from_settings(settings)
     llm = create_llm(settings)
-    ranked = await _rank(cases, cache_dir)
+    ranked = await _rank(cases, cache_dir, llm)
     results: list[AnswerResult] = []
-    for case, passages in zip(cases, ranked.passages, strict=True):
-        results.append(await answer_case(case, passages, llm, options))
+    for case, found in zip(cases, ranked.ranked, strict=True):
+        results.append(await answer_case(case, found, llm, options))
         typer.echo(f"{len(results)}/{len(cases)} {case.id}")
     config: dict[str, object] = {
         "git_sha": git_sha,
@@ -130,6 +140,7 @@ async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_d
         "llm": llm.model_id,
         "answer_prompt": generate.PROMPT_VERSION,
         "verify_prompt": verify.PROMPT_VERSION,
+        "rewrite_prompt": rewrite.PROMPT_VERSION,
         "sources": options.sources,
         "rerank_candidates": options.candidates,
         "min_score": options.min_score,
@@ -146,8 +157,8 @@ def rank(
     cache_dir: Annotated[Path, typer.Option(help="Reranked passages.")] = Path("eval/.cache"),
 ) -> None:
     """Search and rerank every golden question ahead of time, for ``answers``."""
-    ranked = asyncio.run(_rank(load_golden(golden), cache_dir))
-    typer.echo(f"{len(ranked.passages)} questions ranked")
+    ranked = asyncio.run(_rank(load_golden(golden), cache_dir, create_llm(get_settings())))
+    typer.echo(f"{len(ranked.ranked)} questions ranked")
 
 
 @app.command()

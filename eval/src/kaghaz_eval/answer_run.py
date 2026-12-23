@@ -4,7 +4,6 @@ Searching and reranking are slow and do not depend on the prompts, so their resu
 ``eval/.cache`` (never committed) and reused while only prompts or the language model change.
 """
 
-import asyncio
 import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
@@ -17,19 +16,27 @@ from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.llm.adapter import LLM
-from kaghaz.ml.embedder import Embedder
-from kaghaz.ml.reranker import Reranker
 from kaghaz.privacy.pii import mask_identifiers
-from kaghaz.rag.hybrid import hybrid_search
-from kaghaz.rag.pipeline import AnswerOptions, answer_from_sources, refuse
+from kaghaz.rag.hybrid import search_candidates
+from kaghaz.rag.pipeline import AnswerOptions, Models, answer_from_sources, refuse
 from kaghaz.rag.rerank import rerank
+from kaghaz.rag.rewrite import SearchText, rewrite_question
 from kaghaz.rag.schemas import GroundedAnswer, RefusalReason, RetrievedChunk, SearchScope
 from kaghaz.rag.timefilter import choose_tax_year
 from kaghaz_eval.metrics.generation import AnswerScore, score_answer, share
 from kaghaz_eval.retrieval_run import AS_OF
 from kaghaz_eval.schemas import GoldenCase
 
-_RANKED = TypeAdapter(list[RetrievedChunk])
+
+@dataclass(frozen=True, slots=True)
+class Ranked:
+    """What was searched for a question, and every candidate, best first."""
+
+    search: SearchText
+    passages: list[RetrievedChunk]
+
+
+_RANKED = TypeAdapter(Ranked)
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +44,7 @@ class AnswerResult:
     """One case with its answer and score."""
 
     case: GoldenCase
+    search: SearchText
     answer: GroundedAnswer
     score: AnswerScore
 
@@ -50,6 +58,7 @@ class RankCache:
     reranker_model: str
     candidates: int
     index_version: str
+    rewriter: str  # model and prompt version that write the English question
 
     def path(self, question: str) -> Path:
         """File for a question."""
@@ -59,16 +68,17 @@ class RankCache:
             self.reranker_model,
             str(self.candidates),
             self.index_version,
+            self.rewriter,
         )
         return self.folder / f"{sha256(chr(0).join(parts).encode()).hexdigest()[:24]}.json"
 
-    def read(self, question: str) -> list[RetrievedChunk] | None:
-        """The saved passages, or ``None``."""
+    def read(self, question: str) -> Ranked | None:
+        """The saved search, or ``None``."""
         path = self.path(question)
         return _RANKED.validate_json(path.read_bytes()) if path.exists() else None
 
-    def write(self, question: str, ranked: list[RetrievedChunk]) -> None:
-        """Save the passages of a question."""
+    def write(self, question: str, ranked: Ranked) -> None:
+        """Save the search of a question."""
         self.folder.mkdir(parents=True, exist_ok=True)
         self.path(question).write_bytes(_RANKED.dump_json(ranked))
 
@@ -76,37 +86,40 @@ class RankCache:
 async def rank_sources(
     session: AsyncSession,
     question: str,
-    embedder: Embedder,
-    reranker: Reranker,
+    models: Models,
     *,
     candidates: int,
-) -> list[RetrievedChunk]:
+) -> Ranked:
     """Every candidate for a question with its reranker score, best first."""
-    vector = (await asyncio.to_thread(embedder.embed, [question]))[0]
-    found = await hybrid_search(
+    search, _ = await rewrite_question(models.llm, question)
+    found = await search_candidates(
         session,
-        question,
-        vector,
-        model_id=embedder.model_id,
+        search,
+        models.embedder,
         limit=candidates,
         scope=SearchScope(tax_year=choose_tax_year(question, today=AS_OF).year),
     )
-    return await rerank(question, found, reranker, limit=candidates) if found else []
+    await session.rollback()  # reranking takes longer than a transaction may sit idle
+    if not found:
+        return Ranked(search, [])
+    return Ranked(search, await rerank(search.best, found, models.reranker, limit=candidates))
 
 
 async def answer_case(
-    case: GoldenCase, ranked: Sequence[RetrievedChunk], llm: LLM, options: AnswerOptions
+    case: GoldenCase, ranked: Ranked, llm: LLM, options: AnswerOptions
 ) -> AnswerResult:
     """Answer one golden question from ranked passages, as the product would."""
     question = mask_identifiers(case.question)
     year = choose_tax_year(question, today=AS_OF)
-    kept = [c for c in ranked if c.score >= options.min_score][: options.sources]
+    kept = [c for c in ranked.passages if c.score >= options.min_score][: options.sources]
     if kept:
         answer = await answer_from_sources(llm, question, kept, year=year)
     else:
-        reason = RefusalReason.NOTHING_RELEVANT if ranked else RefusalReason.NO_LAW_FOR_YEAR
+        reason = (
+            RefusalReason.NOTHING_RELEVANT if ranked.passages else RefusalReason.NO_LAW_FOR_YEAR
+        )
         answer = refuse(question, year, reason)
-    return AnswerResult(case, answer, score_answer(case, answer))
+    return AnswerResult(case, ranked.search, answer, score_answer(case, answer))
 
 
 def write_answer_report(
@@ -132,6 +145,7 @@ def _as_json(result: AnswerResult) -> dict[str, object]:
     return {
         "id": result.case.id,
         "question": result.case.question,
+        "searched": result.search.best,
         "expected": result.case.expected_answer,
         "refusal": answer.refusal,
         "asked_back": answer.clarifying_question,
