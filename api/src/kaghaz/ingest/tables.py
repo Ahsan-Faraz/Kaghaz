@@ -32,7 +32,9 @@ _ENDED = re.compile(r"[.;:]$")
 def extract_tables(page: pymupdf.Page) -> list[PageTable]:
     """Tables drawn with ruling lines, in reading order. Scanned pages have none."""
     # use_layout runs a neural model per page (seconds); the ruling lines alone are enough.
-    found = page.find_tables(use_layout=False).tables  # type: ignore[no-untyped-call]  # reason: pymupdf
+    # lines_strict: the coloured boxes behind highlighted words are not cells.
+    finder = page.find_tables(use_layout=False, strategy="lines_strict")  # type: ignore[no-untyped-call]  # reason: pymupdf
+    found = finder.tables
     tables = [_to_table(table) for table in found]
     return sorted((t for t in tables if t is not None), key=lambda t: t["bbox"][1])
 
@@ -261,7 +263,8 @@ def _sentence(
     for cell in distinct:
         head = next((h for h, c in zip(heads, cells, strict=True) if c == cell and h), "")
         numbering = _SERIAL.match(head) or (not head and _NUMBERED.match(texts[cell]))
-        if numbering and cell == cells[0] and len(distinct) > _MIN_COLUMNS:
+        if numbering and cell == cells[0]:  # the law cites rows: "mentioned in S. No. 1 and 2"
+            parts.append(f"S. No. {texts[cell].strip(' .')}")
             continue
         parts.append(f"{head}: {texts[cell]}" if head else texts[cell])
     text = "; ".join(parts)

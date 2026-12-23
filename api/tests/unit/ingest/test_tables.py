@@ -84,6 +84,18 @@ def test_value_keeps_the_year_named_above_it_under_a_merged_cell() -> None:
     ]
 
 
+def test_highlighted_words_are_not_a_table() -> None:
+    page = pymupdf.open().new_page()
+    for n, text in enumerate(("7. Determination of", "tax", "liability", "for a person")):
+        box = pymupdf.Rect(
+            60 + n % 2 * 110, 100 + n // 2 * 14, 170 + n % 2 * 110, 114 + n // 2 * 14
+        )
+        page.draw_rect(box, color=None, fill=(1, 1, 0))
+        page.insert_text((box.x0 + 2, box.y1 - 3), text, fontsize=8)
+
+    assert extract_tables(page) == []
+
+
 def test_page_without_ruled_tables_has_none(digital_pdf: bytes) -> None:
     with pymupdf.open(stream=digital_pdf, filetype="pdf") as pdf:
         assert extract_tables(pdf[0]) == []
@@ -97,7 +109,7 @@ def test_text_around_a_table_stays_in_place() -> None:
 
     assert [r.text for r in written] == [
         "The rate is:",
-        "Income: Up to Rs. 100; Rate of Tax: 2%.",
+        "S. No. 1; Income: Up to Rs. 100; Rate of Tax: 2%.",
         "Provided that it is paid.",
     ]
 
@@ -109,7 +121,7 @@ def test_table_continued_on_the_next_page_keeps_its_headings() -> None:
         [*_lines(first), *_lines(second, page=2)], {1: [_table(first)], 2: [_table(second)]}
     )
 
-    assert written[-1].text == "Income: Above Rs. 100; Rate of Tax: 3%."
+    assert written[-1].text == "S. No. 2; Income: Above Rs. 100; Rate of Tax: 3%."
     assert written[-1].page_no == 2
 
 
