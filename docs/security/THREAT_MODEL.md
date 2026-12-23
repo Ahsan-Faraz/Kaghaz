@@ -20,7 +20,7 @@ Tenant notices and their PII · `pii_maps` (encrypted originals) · credentials 
 | T6 | Stolen refresh token reuse | S | Rotation + family reuse detection, HttpOnly SameSite=Strict cookie | auth tests |
 | T7 | Malicious PDF (bomb, parser exploit) | D/E | Magic-byte check, size/page caps, worker isolation with mem/time limits, non-root read-only container | upload validation tests |
 | T8 | Agent runaway cost / loops | D | Max 8 steps, per-request cost cap in code | agent tests |
-| T9 | Hallucinated legal answer | — (harm) | Numbers compared by code, claim-level citation verification, refusal threshold, disclaimer. Known gap: writer and checker are the same model (D-043) | eval: faithfulness, refusal accuracy |
+| T9 | Hallucinated legal answer | — (harm) | Numbers compared by code, English rewrite used for search only and dropped if it adds a number, claim-level citation verification, refusal threshold, disclaimer. Known gap: writer and checker are the same model (D-043) | eval: faithfulness, refusal accuracy |
 | T10 | Secret leakage via repo | I | `.env` gitignored, gitleaks pre-commit + CI | CI |
 | T11 | Vulnerable dependency | E | Lockfiles, pip-audit, pnpm audit, Dependabot | CI |
 | T12 | Audit log tampering | R | Append-only grants for `audit_log`, `tool_calls` | RLS/grant tests |
