@@ -41,6 +41,38 @@ class AnswerResult:
     score: AnswerScore
 
 
+@dataclass(frozen=True, slots=True)
+class RankCache:
+    """Reranked passages on disk, keyed by everything that could change them."""
+
+    folder: Path
+    embedding_model: str
+    reranker_model: str
+    candidates: int
+    index_version: str
+
+    def path(self, question: str) -> Path:
+        """File for a question."""
+        parts = (
+            question,
+            self.embedding_model,
+            self.reranker_model,
+            str(self.candidates),
+            self.index_version,
+        )
+        return self.folder / f"{sha256(chr(0).join(parts).encode()).hexdigest()[:24]}.json"
+
+    def read(self, question: str) -> list[RetrievedChunk] | None:
+        """The saved passages, or ``None``."""
+        path = self.path(question)
+        return _RANKED.validate_json(path.read_bytes()) if path.exists() else None
+
+    def write(self, question: str, ranked: list[RetrievedChunk]) -> None:
+        """Save the passages of a question."""
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.path(question).write_bytes(_RANKED.dump_json(ranked))
+
+
 async def rank_sources(
     session: AsyncSession,
     question: str,
@@ -48,14 +80,8 @@ async def rank_sources(
     reranker: Reranker,
     *,
     candidates: int,
-    cache_dir: Path,
-    index_version: str,
 ) -> list[RetrievedChunk]:
-    """Every candidate for a question with its reranker score, best first, from cache if known."""
-    parts = (question, embedder.model_id, reranker.model_id, str(candidates), index_version)
-    path = cache_dir / f"{sha256(chr(0).join(parts).encode()).hexdigest()[:24]}.json"
-    if (known := _read_cache(path)) is not None:
-        return known
+    """Every candidate for a question with its reranker score, best first."""
     vector = (await asyncio.to_thread(embedder.embed, [question]))[0]
     found = await hybrid_search(
         session,
@@ -65,18 +91,7 @@ async def rank_sources(
         limit=candidates,
         scope=SearchScope(tax_year=choose_tax_year(question, today=AS_OF).year),
     )
-    ranked = await rerank(question, found, reranker, limit=candidates) if found else []
-    _write_cache(path, ranked)
-    return ranked
-
-
-def _read_cache(path: Path) -> list[RetrievedChunk] | None:
-    return _RANKED.validate_json(path.read_bytes()) if path.exists() else None
-
-
-def _write_cache(path: Path, ranked: list[RetrievedChunk]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(_RANKED.dump_json(ranked))
+    return await rerank(question, found, reranker, limit=candidates) if found else []
 
 
 async def answer_case(

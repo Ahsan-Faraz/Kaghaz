@@ -13,13 +13,19 @@ import typer
 from kaghaz.core.config import get_settings
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.llm.factory import create_llm
-from kaghaz.ml.embedder import SentenceTransformerEmbedder
-from kaghaz.ml.reranker import CrossEncoderReranker
+from kaghaz.ml.embedder import BGE_M3_REVISION, SentenceTransformerEmbedder
+from kaghaz.ml.reranker import BGE_RERANKER_REVISION, CrossEncoderReranker
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag import generate, verify
 from kaghaz.rag.pipeline import AnswerOptions
 from kaghaz.rag.schemas import RetrievedChunk
-from kaghaz_eval.answer_run import AnswerResult, answer_case, rank_sources, write_answer_report
+from kaghaz_eval.answer_run import (
+    AnswerResult,
+    RankCache,
+    answer_case,
+    rank_sources,
+    write_answer_report,
+)
 from kaghaz_eval.retrieval_run import (
     AS_OF,
     check_years,
@@ -77,33 +83,35 @@ class RankedCases:
     """Reranked candidates per case, and what produced them."""
 
     passages: list[list[RetrievedChunk]]
-    reranker_model: str
-    indexed_chunks: int
+    cache: RankCache
 
 
 async def _rank(cases: list[GoldenCase], cache_dir: Path) -> RankedCases:
     settings = get_settings()
-    embedder = SentenceTransformerEmbedder(settings.embedding_model)
-    reranker = CrossEncoderReranker(settings.reranker_model)
+    questions = [mask_identifiers(case.question) for case in cases]
     engine = create_engine(str(settings.database_url), pool_size=1)
     try:
         async with create_sessionmaker(engine)() as session:
-            chunks = await indexed_chunks(session, embedder.model_id)
-            passages = [
-                await rank_sources(
-                    session,
-                    mask_identifiers(case.question),
-                    embedder,
-                    reranker,
-                    candidates=settings.rerank_candidates,
-                    cache_dir=cache_dir,
-                    index_version=str(chunks),
-                )
-                for case in cases
-            ]
+            embedding_model = f"{settings.embedding_model}@{BGE_M3_REVISION[:8]}"
+            cache = RankCache(
+                cache_dir,
+                embedding_model,
+                f"{settings.reranker_model}@{BGE_RERANKER_REVISION[:8]}",
+                settings.rerank_candidates,
+                str(await indexed_chunks(session, embedding_model)),
+            )
+            missing = [q for q in questions if cache.read(q) is None]
+            if missing:  # the search models need gigabytes: load them only for new questions
+                embedder = SentenceTransformerEmbedder(settings.embedding_model)
+                reranker = CrossEncoderReranker(settings.reranker_model)
+                for question in missing:
+                    ranked = await rank_sources(
+                        session, question, embedder, reranker, candidates=cache.candidates
+                    )
+                    cache.write(question, ranked)
     finally:
         await engine.dispose()
-    return RankedCases(passages, reranker.model_id, chunks)
+    return RankedCases([cache.read(q) or [] for q in questions], cache)
 
 
 async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_dir: Path) -> Path:
@@ -124,8 +132,8 @@ async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_d
         "sources": options.sources,
         "rerank_candidates": options.candidates,
         "min_score": options.min_score,
-        "reranker_model": ranked.reranker_model,
-        "indexed_chunks": ranked.indexed_chunks,
+        "reranker_model": ranked.cache.reranker_model,
+        "indexed_chunks": ranked.cache.index_version,
         "golden_cases": len(cases),
     }
     return write_answer_report(out_dir, results, config=config)
