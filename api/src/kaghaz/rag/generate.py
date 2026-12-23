@@ -8,7 +8,7 @@ from kaghaz.prompts import load_prompt
 from kaghaz.rag.language import Language
 from kaghaz.rag.schemas import DraftAnswer, RetrievedChunk
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 _MAX_TOKENS = 800
 
 

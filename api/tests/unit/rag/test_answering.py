@@ -235,3 +235,34 @@ def test_unsafe_suggestions_are_replaced_by_the_fixed_question(suggested: str) -
 )
 def test_language_is_detected(question: str, language: str) -> None:
     assert detect_language(question) == language
+
+
+async def test_repeated_claim_counts_once_and_keeps_only_the_proven_citation(monkeypatch) -> None:
+    provider = _script(
+        [("The levy is 3%.", [1]), ("The levy is 3%", [2]), ("the levy is  3%.", [2])],
+        [(1, "supported")],
+    )
+
+    answer = await _answer(monkeypatch, provider)
+
+    assert answer.refusal is None
+    assert [(c.text, c.citations) for c in answer.claims] == [("The levy is 3%.", (1,))]
+
+
+async def test_repeating_an_unproven_claim_does_not_make_it_proven(monkeypatch) -> None:
+    provider = _script(
+        [("The levy is monthly.", [1]), ("The levy is monthly.", [2])],
+        [(1, "partial"), (2, "unsupported")],
+    )
+
+    answer = await _answer(monkeypatch, provider)
+
+    assert answer.refusal is RefusalReason.NOT_SUPPORTED
+
+
+async def test_checker_is_told_the_tax_year_of_the_documents(monkeypatch) -> None:
+    provider = _script([("The levy is 3%.", [1])], [(1, "supported")])
+
+    await _answer(monkeypatch, provider)
+
+    assert "Tax year: 2024" in provider.requests[-1].user

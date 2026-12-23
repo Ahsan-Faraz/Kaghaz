@@ -6,6 +6,7 @@ meaning. A claim must pass both. Anything missing or unclear counts as unsupport
 
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 
 from pydantic import BaseModel, ConfigDict
 
@@ -15,9 +16,10 @@ from kaghaz.prompts import load_prompt
 from kaghaz.rag.generate import as_data, render_sources
 from kaghaz.rag.schemas import CheckedClaim, DraftClaim, RetrievedChunk, Verdict
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 MIN_SUPPORTED_SHARE = 0.6
 _MAX_TOKENS = 600
+_FULL_STOPS = ".\u06d4"  # Latin and Urdu
 
 _NUMBER = re.compile(
     r"(?P<number>\d+(?:,\d+)*(?:\.\d+)?)"
@@ -149,14 +151,16 @@ async def verify_claims(
         tax_year: The year the passages apply to.
 
     Returns:
-        The claims in order with their verdicts, and the cost of the model call.
+        The claims with their verdicts, repeated sentences merged, and the cost of the model call.
     """
     problems = [code_check(c, sources, question=question, tax_year=tax_year) for c in claims]
     open_claims = [n for n, problem in enumerate(problems) if problem is None]
     opinions: dict[int, ClaimVerdict] = {}
     usage = Usage()
     if open_claims:
-        opinions, usage = await _ask(llm, [claims[n] for n in open_claims], sources)
+        context = f"Tax year: {tax_year}\n<question>{as_data(question)}</question>"
+        asked = [claims[n] for n in open_claims]
+        opinions, usage = await _ask(llm, asked, sources, context)
     checked = []
     for n, (claim, problem) in enumerate(zip(claims, problems, strict=True)):
         opinion = opinions.get(open_claims.index(n) + 1) if problem is None else None
@@ -168,11 +172,29 @@ async def verify_claims(
                 reason=opinion.reason if opinion else problem or "not checked by the verifier",
             )
         )
-    return checked, usage
+    return _merge_repeated(checked), usage
+
+
+def _merge_repeated(claims: Sequence[CheckedClaim]) -> list[CheckedClaim]:
+    """One entry per sentence, keeping only the citations that earned its best verdict.
+
+    Models repeat a fact once per document. Each copy is checked alone, so a wrong citation is
+    dropped, but it must not outvote the copy that is proven.
+    """
+    merged: dict[str, CheckedClaim] = {}
+    for claim in claims:
+        key = " ".join(claim.text.casefold().split()).rstrip(_FULL_STOPS)
+        known = merged.get(key)
+        if known is None or _STRICTNESS[claim.verdict] < _STRICTNESS[known.verdict]:
+            merged[key] = claim
+        elif claim.verdict is known.verdict:
+            both = tuple(dict.fromkeys(known.citations + claim.citations))
+            merged[key] = replace(known, citations=both)
+    return list(merged.values())
 
 
 async def _ask(
-    llm: LLM, claims: Sequence[DraftClaim], sources: Sequence[RetrievedChunk]
+    llm: LLM, claims: Sequence[DraftClaim], sources: Sequence[RetrievedChunk], context: str
 ) -> tuple[dict[int, ClaimVerdict], Usage]:
     prompt = load_prompt("verify", PROMPT_VERSION)
     cited = sorted({n for claim in claims for n in claim.citations})
@@ -185,7 +207,7 @@ async def _ask(
         Verdicts,
         prompt_id=prompt.prompt_id,
         system=prompt.text,
-        user=f"{render_sources(sources, cited)}\n\n{listed}",
+        user=f"{render_sources(sources, cited)}\n\n{context}\n\n{listed}",
         max_tokens=_MAX_TOKENS,
     )
     opinions: dict[int, ClaimVerdict] = {}
