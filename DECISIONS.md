@@ -327,3 +327,11 @@ Newest last. Never delete an entry; supersede it.
 - **Still wrong on the new questions:** 10% instead of 15% for a sportsperson's contract, 2.5% instead of 12% for a property dealer, and a right 5% for company supplies removed. The right passage was there each time.
 - **Fixed after scoring:** the model sometimes wrote the word "null" as a limit; it is no longer shown. The scores do not depend on it.
 - **Next:** try a stronger model on the same questions before adding more rules. It needs an API key and a spending decision by the owner. These 28 questions have now been read, so later tuning needs new ones.
+
+### D-056 · 2026-12-24 · accepted — Follow every chosen section to its table; no hidden model download
+- **Context:** a live question about selling a Rs. 4 crore plot was answered with the builders' 5% instead of 2.75%. The seller's section was 7th and 8th among the sources, and D-053 followed only the best 4.
+- **Decision:** every chosen source is followed. Still at most 3 added passages, and each named table gets one before any gets a second (changes D-053).
+- **Measured:** the live question is now right (2.75%), though answered in English instead of Roman Urdu. The scores did not improve. 28 questions (`answers-20261223T214912Z.md`): all main checks the same as in D-055. 60 golden cases (`answers-20261223T220102Z.md`): answered 43 of 48 (43), refused 10 of 12 (10), key figures right 34 of 40 (35), cites the expected passage 36 of 43 (39).
+- **Why keep it:** a section used as a source should not appear without its rate. The cost is one figure and three citations on the golden set; at least one of the citations moved to another passage while the figure stayed right. The 28 questions had been read by then, so they are no longer a held-out test.
+- **Hidden download:** `transformers` fetched a second 2 GB copy of BGE-M3 in a background thread at each start. It never finished and kept the command line from exiting. `DISABLE_SAFETENSORS_CONVERSION=1` in the image turns it off.
+- **Revisit when:** a stronger writer model is tried; compare with and without the added tables again.
