@@ -6,9 +6,9 @@ from kaghaz.core.types import TaxYear
 from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.prompts import load_prompt
 from kaghaz.rag.language import Language
-from kaghaz.rag.schemas import DraftAnswer, RetrievedChunk
+from kaghaz.rag.schemas import CheckedClaim, DraftAnswer, RetrievedChunk
 
-PROMPT_VERSION = 2
+PROMPT_VERSION = 3
 _MAX_TOKENS = 800
 
 
@@ -31,6 +31,7 @@ async def generate_answer(
     *,
     language: Language,
     tax_year: TaxYear,
+    rejected: Sequence[CheckedClaim] = (),
 ) -> tuple[DraftAnswer, Usage]:
     """Write claims with citations from the sources only.
 
@@ -40,6 +41,7 @@ async def generate_answer(
         sources: Passages in force for the tax year, best first.
         language: Language to answer in.
         tax_year: The year the passages apply to.
+        rejected: Claims of an earlier draft that failed the check, to do better this time.
 
     Returns:
         The draft and its cost. Nothing in it is trustworthy before ``verify_claims``.
@@ -51,6 +53,11 @@ async def generate_answer(
         f"Answer language: {language}\n"
         f"<question>{as_data(question)}</question>"
     )
+    if rejected:
+        user += "\n\nRejected claims:\n" + "\n".join(
+            f"<rejected>{as_data(c.text)}</rejected>\n<checked>{as_data(c.reason)}</checked>"
+            for c in rejected
+        )
     return await llm.structured(
         DraftAnswer,
         prompt_id=prompt.prompt_id,

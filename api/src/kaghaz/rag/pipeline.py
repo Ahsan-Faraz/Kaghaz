@@ -1,5 +1,6 @@
 """Question in, checked answer or refusal out."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
@@ -133,7 +134,7 @@ async def answer_from_sources(
     year: TaxYearChoice,
     search: SearchText,
 ) -> GroundedAnswer:
-    """Write and check an answer from passages already found.
+    """Write and check an answer from passages already found, with one second chance.
 
     Args:
         llm: The language model.
@@ -146,9 +147,33 @@ async def answer_from_sources(
     Returns:
         Supported claims with citations, or a refusal.
     """
-    language = detect_language(question)
+    first = await _attempt(llm, question, sources, year=year, search=search)
+    if first.refusal is not RefusalReason.NOT_SUPPORTED:
+        return first
+    # The checker quotes the law when it rejects a claim, often with the right figure in it.
+    second = await _attempt(
+        llm, question, sources, year=year, search=search, rejected=first.removed
+    )
+    return replace(second, usage=first.usage + second.usage)
+
+
+async def _attempt(
+    llm: LLM,
+    question: str,
+    sources: list[RetrievedChunk],
+    *,
+    year: TaxYearChoice,
+    search: SearchText,
+    rejected: Sequence[CheckedClaim] = (),
+) -> GroundedAnswer:
+    """One draft and its check."""
     draft, usage = await generate_answer(
-        llm, question, sources, language=language, tax_year=year.year
+        llm,
+        question,
+        sources,
+        language=detect_language(question),
+        tax_year=year.year,
+        rejected=rejected,
     )
     if draft.insufficient_evidence or not draft.claims:
         return _finish(
