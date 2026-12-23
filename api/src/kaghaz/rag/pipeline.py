@@ -1,7 +1,6 @@
 """Question in, checked answer or refusal out."""
 
-import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 import structlog
@@ -13,10 +12,11 @@ from kaghaz.ml.embedder import Embedder
 from kaghaz.ml.reranker import Reranker
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.generate import generate_answer
-from kaghaz.rag.hybrid import hybrid_search
+from kaghaz.rag.hybrid import search_candidates
 from kaghaz.rag.language import detect_language
 from kaghaz.rag.refuse import clarifying_question
 from kaghaz.rag.rerank import rerank
+from kaghaz.rag.rewrite import SearchText, rewrite_question
 from kaghaz.rag.schemas import (
     CheckedClaim,
     GroundedAnswer,
@@ -56,19 +56,17 @@ class AnswerOptions:
 
 async def find_sources(
     session: AsyncSession,
-    question: str,
+    search: SearchText,
     models: Models,
     *,
     year: TaxYearChoice,
     options: AnswerOptions,
 ) -> tuple[list[RetrievedChunk], RefusalReason | None]:
     """The best passages in force for the year, or why there are none."""
-    vector = (await asyncio.to_thread(models.embedder.embed, [question]))[0]
-    candidates = await hybrid_search(
+    candidates = await search_candidates(
         session,
-        question,
-        vector,
-        model_id=models.embedder.model_id,
+        search,
+        models.embedder,
         limit=options.candidates,
         # Uploads may hold personal data and hidden instructions. Until they are masked and
         # scanned (milestones 8 and 9), no answer may put their text in front of a model.
@@ -79,7 +77,7 @@ async def find_sources(
     if not candidates:
         return [], RefusalReason.NO_LAW_FOR_YEAR
     sources = await rerank(
-        question,
+        search.best,
         candidates,
         models.reranker,
         limit=options.sources,
@@ -113,10 +111,12 @@ async def answer_question(
     """
     question = mask_identifiers(question)
     year = choose_tax_year(question, today=today)
-    sources, refusal = await find_sources(session, question, models, year=year, options=options)
+    search, cost = await rewrite_question(models.llm, question)
+    sources, refusal = await find_sources(session, search, models, year=year, options=options)
     if refusal:
         return refuse(question, year, refusal)
-    return await answer_from_sources(models.llm, question, sources, year=year)
+    answer = await answer_from_sources(models.llm, question, sources, year=year)
+    return replace(answer, usage=answer.usage + cost)
 
 
 async def answer_from_sources(

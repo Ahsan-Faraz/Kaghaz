@@ -1,12 +1,15 @@
 """Reciprocal Rank Fusion of vector and keyword results."""
 
+import asyncio
 from collections.abc import Sequence
 from dataclasses import replace
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from kaghaz.ml.embedder import Embedder
 from kaghaz.rag.retrieve import EVERYTHING, keyword_search, section_search, vector_search
+from kaghaz.rag.rewrite import SearchText
 from kaghaz.rag.schemas import RetrievedChunk, SearchScope
 
 RRF_K = 60
@@ -48,6 +51,48 @@ async def hybrid_search(
     scope: SearchScope = EVERYTHING,
 ) -> list[RetrievedChunk]:
     """Vector, keyword and named-section search over the same visible chunks, fused by rank."""
+    rankings = await _rankings(
+        session,
+        question,
+        query_vector,
+        model_id=model_id,
+        candidates=candidates,
+        scope=scope,
+    )
+    return fuse(rankings, limit=limit)
+
+
+async def search_candidates(
+    session: AsyncSession,
+    search: SearchText,
+    embedder: Embedder,
+    *,
+    limit: int = 50,
+    scope: SearchScope = EVERYTHING,
+) -> list[RetrievedChunk]:
+    """Hybrid search with the question as asked and, if there is one, its English version.
+
+    The original stays in the search because a rewrite can lose a word that matters.
+    """
+    texts = [t for t in (search.original, search.english) if t]
+    vectors = await asyncio.to_thread(embedder.embed, texts)
+    rankings: list[Sequence[RetrievedChunk]] = []
+    for text, vector in zip(texts, vectors, strict=True):
+        rankings += await _rankings(
+            session, text, vector, model_id=embedder.model_id, candidates=limit, scope=scope
+        )
+    return fuse(rankings, limit=limit)
+
+
+async def _rankings(
+    session: AsyncSession,
+    question: str,
+    query_vector: Sequence[float],
+    *,
+    model_id: str,
+    candidates: int,
+    scope: SearchScope,
+) -> list[list[RetrievedChunk]]:
     vector = await vector_search(
         session, query_vector, model_id=model_id, limit=candidates, scope=scope
     )
@@ -60,4 +105,4 @@ async def hybrid_search(
         limit=candidates,
         scope=scope,
     )
-    return fuse([vector, keyword, named], limit=limit)
+    return [vector, keyword, named]
