@@ -4,6 +4,7 @@ Process-wide resources (DB engine, Redis, later the ML models) are created once 
 and released on shutdown. Never create them per request.
 """
 
+import asyncio
 import re
 import uuid
 from collections.abc import AsyncIterator
@@ -17,7 +18,7 @@ from redis.asyncio import Redis
 from starlette.middleware.base import RequestResponseEndpoint
 
 from kaghaz.api.v1 import api_router
-from kaghaz.core.config import get_settings
+from kaghaz.core.config import Settings, get_settings
 from kaghaz.core.context import request_id_var
 from kaghaz.core.errors import KaghazError
 from kaghaz.core.logging import configure_logging
@@ -25,6 +26,10 @@ from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.http.deps import Resources
 from kaghaz.http.limits import BodySizeLimitMiddleware
 from kaghaz.jobs.queue import CeleryJobQueue
+from kaghaz.llm.factory import create_llm
+from kaghaz.ml.embedder import SentenceTransformerEmbedder
+from kaghaz.ml.reranker import CrossEncoderReranker
+from kaghaz.rag.pipeline import Models
 from kaghaz.storage.files import FileStore
 
 log = structlog.get_logger(__name__)
@@ -53,12 +58,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         redis=redis,
         store=FileStore(settings.storage_dir),
         queue=CeleryJobQueue(str(settings.redis_url)),
+        models=_load_models(settings) if settings.chat_enabled else None,
+        answering=asyncio.Semaphore(1),
     )
     try:
         yield
     finally:
         await redis.aclose()
         await engine.dispose()
+
+
+def _load_models(settings: Settings) -> Models:
+    return Models(
+        SentenceTransformerEmbedder(settings.embedding_model),
+        CrossEncoderReranker(settings.reranker_model),
+        create_llm(settings),
+    )
 
 
 def _problem(status: int, code: str, title: str, detail: str) -> JSONResponse:

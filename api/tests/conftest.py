@@ -18,6 +18,7 @@ BASE_ENV = {
     # Generated per run: no key material in the repo (gitleaks).
     "KAGHAZ_PII_ENCRYPTION_KEYS": Fernet.generate_key().decode(),
     "KAGHAZ_LLM_PROVIDER": "fake",
+    "KAGHAZ_CHAT_ENABLED": "false",  # tests bring their own small models
     "KAGHAZ_REFRESH_COOKIE_SECURE": "false",
 }
 

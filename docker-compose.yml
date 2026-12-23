@@ -18,6 +18,7 @@ x-python-env: &python-env
   # Ollama installed on the host (uses its GPU). For the container instead: http://ollama:11434
   # with `docker compose --profile llm up`.
   KAGHAZ_OLLAMA_BASE_URL: ${KAGHAZ_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  KAGHAZ_CHAT_ENABLED: ${KAGHAZ_CHAT_ENABLED:-true}
   KAGHAZ_STORAGE_DIR: /data/uploads
 
 services:

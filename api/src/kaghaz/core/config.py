@@ -69,6 +69,8 @@ class Settings(BaseSettings):
     llm_context_tokens: int = Field(default=8192, ge=2048)  # must hold sources and reply
     anthropic_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+    # Load the search and language models into the API at startup (about 5 GB of memory).
+    chat_enabled: bool = True
     embedding_model: str = "BAAI/bge-m3"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
     # Answering: candidates the reranker reads, and passages the model is given.
