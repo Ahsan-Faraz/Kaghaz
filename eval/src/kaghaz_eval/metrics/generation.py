@@ -23,7 +23,7 @@ class AnswerScore:
     evidence_found: bool | None  # an expected passage was among the sources
     cites_expected: bool | None  # a shown claim cites an expected passage
     figures_right: bool | None  # every expected figure appears in the answer
-    supported_claims: int
+    supported_claims: int  # fully; the rest are shown with a condition
     shown_claims: int
     language_right: bool | None
 

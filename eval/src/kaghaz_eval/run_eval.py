@@ -131,9 +131,14 @@ async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_d
     llm = create_llm(settings)
     ranked = await _rank(cases, cache_dir, llm)
     results: list[AnswerResult] = []
-    for case, found in zip(cases, ranked.ranked, strict=True):
-        results.append(await answer_case(case, found, llm, options))
-        typer.echo(f"{len(results)}/{len(cases)} {case.id}")
+    engine = create_engine(str(settings.database_url), pool_size=1)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            for case, found in zip(cases, ranked.ranked, strict=True):
+                results.append(await answer_case(session, case, found, llm, options))
+                typer.echo(f"{len(results)}/{len(cases)} {case.id}")
+    finally:
+        await engine.dispose()
     config: dict[str, object] = {
         "git_sha": git_sha,
         "as_of": AS_OF.isoformat(),

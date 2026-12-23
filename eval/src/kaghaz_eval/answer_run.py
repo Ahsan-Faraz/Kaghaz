@@ -19,10 +19,22 @@ from kaghaz.llm.adapter import LLM
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.hybrid import search_candidates
 from kaghaz.rag.language import detect_language
-from kaghaz.rag.pipeline import AnswerOptions, Models, answer_from_sources, refuse
+from kaghaz.rag.pipeline import (
+    AnswerOptions,
+    Models,
+    answer_from_sources,
+    choose_sources,
+    refuse,
+)
 from kaghaz.rag.rerank import rerank
-from kaghaz.rag.rewrite import SearchText, rewrite_question
-from kaghaz.rag.schemas import GroundedAnswer, RefusalReason, RetrievedChunk, SearchScope
+from kaghaz.rag.rewrite import rewrite_question
+from kaghaz.rag.schemas import (
+    GroundedAnswer,
+    RefusalReason,
+    RetrievedChunk,
+    SearchScope,
+    SearchText,
+)
 from kaghaz.rag.timefilter import choose_tax_year
 from kaghaz_eval.metrics.generation import AnswerScore, score_answer, share
 from kaghaz_eval.retrieval_run import AS_OF
@@ -110,14 +122,16 @@ async def rank_sources(
 
 
 async def answer_case(
-    case: GoldenCase, ranked: Ranked, llm: LLM, options: AnswerOptions
+    session: AsyncSession, case: GoldenCase, ranked: Ranked, llm: LLM, options: AnswerOptions
 ) -> AnswerResult:
     """Answer one golden question from ranked passages, as the product would."""
     question = mask_identifiers(case.question)
     year = choose_tax_year(question, today=AS_OF)
-    kept = [c for c in ranked.passages if c.score >= options.min_score][: options.sources]
-    if kept:
-        answer = await answer_from_sources(llm, question, kept, year=year)
+    scope = SearchScope(tax_year=year.year, public_only=True)
+    sources = await choose_sources(session, ranked.passages, scope=scope, options=options)
+    await session.rollback()  # writing takes longer than a transaction may sit idle
+    if sources:
+        answer = await answer_from_sources(llm, question, sources, year=year, search=ranked.search)
     else:
         reason = (
             RefusalReason.NOTHING_RELEVANT if ranked.passages else RefusalReason.NO_LAW_FOR_YEAR
@@ -170,7 +184,7 @@ def _rows(scores: Sequence[AnswerScore]) -> list[tuple[str, tuple[int, int]]]:
         ("Key figures right (answered, has figures)", share(scores, lambda s: s.figures_right)),
         ("Cites the expected passage (answered)", share(scores, lambda s: s.cites_expected)),
         (
-            "Shown claims fully supported (own verifier)",
+            "Shown claims without a condition (own verifier)",
             (sum(s.supported_claims for s in scores), claims),
         ),
         ("Answer in the question's language", share(scores, lambda s: s.language_right)),
