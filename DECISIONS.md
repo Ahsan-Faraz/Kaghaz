@@ -335,3 +335,13 @@ Newest last. Never delete an entry; supersede it.
 - **Why keep it:** a section used as a source should not appear without its rate. The cost is one figure and three citations on the golden set; at least one of the citations moved to another passage while the figure stayed right. The 28 questions had been read by then, so they are no longer a held-out test.
 - **Hidden download:** `transformers` fetched a second 2 GB copy of BGE-M3 in a background thread at each start. It never finished and kept the command line from exiting. `DISABLE_SAFETENSORS_CONVERSION=1` in the image turns it off.
 - **Revisit when:** a stronger writer model is tried; compare with and without the added tables again.
+
+### D-057 · 2026-12-24 · accepted — The website looks like an Urdu and English typewriter
+- **Context:** build-order step 6. The owner asked for old typing machines with a modern look, and named notype.io as the inspiration.
+- **Decision:** an own design, not a copy: a red portable typewriter whose keys carry both alphabets, carbon-paper blue, white sheets and ribbon red for sources. Type is Cutive (headings, after old office typewriters), Sometype Mono (text) and Gulzar (Urdu). `next/font` downloads them at build time and serves them from our own site.
+- **Real content only:** sample answers and scores are copied from the evaluation reports by `web/scripts/sync-eval-data.mjs`. The five rates for the Rs. 4 crore plot were read from Division X in each stored edition.
+- **Highlights:** an answer's sources now carry `line_boxes` (page and coordinates of each line). The browser draws them as shares of the page, so they fit at any size. The PDF reader's worker is copied from the package at build time and served by us.
+- **Security:** the Content-Security-Policy uses a new nonce per request (`web/src/proxy.ts`), so pages are rendered per request. The access token stays in memory. Renewals run one at a time across tabs, because each refresh cookie works once. A typed question moves between pages in `sessionStorage`, never in the address.
+- **Not built yet:** the "Wrong answer" button, notices, admin, and streaming of answers.
+- **Trade-off:** no static caching of pages. The whole PDF (up to 839 pages) is downloaded before the first cited page shows.
+- **Revisit when:** the public demo is prepared: load PDFs in parts, and add browser tests of the main flow.
