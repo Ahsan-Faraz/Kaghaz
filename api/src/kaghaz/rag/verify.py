@@ -24,6 +24,15 @@ MIN_SUPPORTED_SHARE = 0.6
 _MAX_TOKENS = 1200
 _QUOTED_SHARE = 0.8  # of the quoted words must be in the source; models drop a word or two
 _WORD_OR_NUMBER = re.compile(r"\w+")
+_TAX_YEARS = re.compile(r"tax years?\b[^.;:%]{0,60}", re.IGNORECASE)
+_YEAR = re.compile(r"\b20\d\d\b")
+_OPEN_RANGE = re.compile(r"onwards?|subsequent|every|on or after", re.IGNORECASE)
+_CLOSED_RANGE = re.compile(r"up\s?to|\bto\b|till|between", re.IGNORECASE)
+_SECTION_NUMBER = re.compile(
+    r"\b(?:sections?|sub-?sections?|rules?|clauses?|s\.?\s?no\.?)\s*\(?\d+\w*|\b\d+[A-Z]+\b|\(\d+\w?\)",
+    re.IGNORECASE,
+)
+_SPLIT_DECIMAL = re.compile(r"(?<=\d\.\d) (?=\d%)")  # "2.7 5%": seen in a scanned circular
 _REPEATED_SHARE = 0.5  # of a condition's words: it then says nothing new
 _STEM = 4  # letters compared, so "company" matches "companies"
 _FULL_STOPS = ".\u06d4"  # Latin and Urdu
@@ -38,7 +47,7 @@ _SCALES = {
 _NUMBER = re.compile(
     r"(?P<number>\d+(?:,\d+)*(?:\.\d+)?)"
     rf"(?:\s*(?P<scale>{'|'.join(_SCALES)})s?\b"
-    r"|(?P<percent>\s*(?:%|per\s?cent\b|pct\b|فی\s?صد|fee?\s?sad\b)))?",
+    r"|(?P<percent>\s*(?:%|Yo\b|per\s?cent\b|pct\b|فی\s?صد|fee?\s?sad\b)))?",
     re.IGNORECASE,
 )
 _UNITS = {
@@ -231,7 +240,7 @@ async def verify_claims(
         opinions, usage = await _ask(llm, asked, sources, context)
     by_claim = {open_claims[number - 1]: opinion for number, opinion in opinions.items()}
     checked = [
-        _judge(claim, problem, by_claim.get(n), sources, search)
+        _judge(claim, problem, by_claim.get(n), sources, search=search, tax_year=tax_year)
         for n, (claim, problem) in enumerate(zip(claims, problems, strict=True))
     ]
     return _merge_repeated(checked), usage
@@ -242,13 +251,17 @@ def _judge(
     problem: str | None,
     opinion: ClaimVerdict | None,
     sources: Sequence[RetrievedChunk],
+    *,
     search: SearchText,
+    tax_year: TaxYear,
 ) -> CheckedClaim:
     """Combine the code checks and the model's opinion, so the model alone never decides."""
     condition = None
     if opinion is None:
         verdict, reason = Verdict.UNSUPPORTED, problem or "not checked by the verifier"
-    elif failed := quote_check(claim, opinion, sources, question=search.original):
+    elif failed := quote_check(
+        claim, opinion, sources, question=search.original, tax_year=tax_year
+    ):
         off_topic = opinion.subject == "different"
         verdict, reason = Verdict.OFF_TOPIC if off_topic else Verdict.UNSUPPORTED, failed
     else:
@@ -264,7 +277,12 @@ def _judge(
 
 
 def quote_check(
-    claim: DraftClaim, opinion: ClaimVerdict, sources: Sequence[RetrievedChunk], *, question: str
+    claim: DraftClaim,
+    opinion: ClaimVerdict,
+    sources: Sequence[RetrievedChunk],
+    *,
+    question: str,
+    tax_year: TaxYear,
 ) -> str | None:
     """Why a claim fails after the model's opinion, or ``None`` if it stands.
 
@@ -280,14 +298,47 @@ def quote_check(
     known = set(_WORD_OR_NUMBER.findall(cited))
     if not words or len(words & known) < _QUOTED_SHARE * len(words):
         return "the quoted evidence is not in the cited source"
-    # As written too: in a flattened table the scale word can be far from its number.
-    quoted = _figures(opinion.evidence) | {n for n, _, _ in _numbers(opinion.evidence)}
-    claimed = _figures(claim.text) - _figures(question)
-    asked = {n for n, _, _ in _numbers(question)}
-    written = {n for n, _, percent in _numbers(claim.text) if not percent} - asked
-    if claimed and quoted and not (claimed | written) & quoted:
+    gives_rate = any(percent for _, _, percent in _numbers(claim.text))
+    if gives_rate and _is_for_another_year(opinion.evidence, tax_year):
+        return f"for another tax year: {opinion.evidence}"
+    if _other_figure(claim.text, opinion.evidence, question):
         return f"another figure than the source: {opinion.evidence}"
     return None
+
+
+def _is_for_another_year(evidence: str, tax_year: TaxYear) -> bool:
+    """Whether a quote names tax years and the one asked about is not among them."""
+    named = _TAX_YEARS.findall(evidence)
+    years = [int(year) for text in named for year in _YEAR.findall(text)]
+    if not years or tax_year.value in years:
+        return False
+    is_range = _OPEN_RANGE.search(evidence) or (
+        _CLOSED_RANGE.search(evidence) and tax_year.value < max(years)
+    )
+    return not (is_range and tax_year.value > min(years))
+
+
+def _other_figure(claim: str, evidence: str, question: str) -> bool:
+    """Whether a claim and the quote both give a rate (or both an amount), but not the same.
+
+    A quote without a comparable figure proves nothing either way: ``code_check`` has already
+    found the claim's figures in the cited passage.
+    """
+    evidence += " " + _SPLIT_DECIMAL.sub("", evidence)
+    for percent in (True, False):
+        asked, claimed, quoted = (
+            {
+                value
+                for number, scaled, is_percent in _numbers(_SECTION_NUMBER.sub(" ", text))
+                if is_percent is percent
+                # As written too: in a flattened table the scale word can be far away.
+                for value in (number, scaled)
+            }
+            for text in (question, claim, evidence)
+        )
+        if claimed - asked and quoted:
+            return not claimed & quoted
+    return False
 
 
 def _condition(
