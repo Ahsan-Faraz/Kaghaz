@@ -127,11 +127,16 @@ def numbers_in(text: str) -> set[str]:
     return found
 
 
+def urdu_numbers_as_digits(text: str) -> str:
+    """Write Urdu number words before a unit as digits: "do saal" becomes "2 saal"."""
+    return _URDU_NUMBER.sub(lambda m: str(_URDU_UNITS[m["word"].lower()]), text)
+
+
 def _numbers(text: str) -> list[tuple[str, str, bool]]:
     """Each number as written, with its scale word applied, and whether it is a percentage."""
     plain = "".join(str(int(c)) if c.isdecimal() else c for c in text)
     plain = _NUMBER_WORDS.sub(_word_value, plain)
-    plain = _URDU_NUMBER.sub(lambda m: str(_URDU_UNITS[m["word"].lower()]), plain)
+    plain = urdu_numbers_as_digits(plain)
     result = []
     for match in _NUMBER.finditer(plain):
         number = _normal(match["number"])

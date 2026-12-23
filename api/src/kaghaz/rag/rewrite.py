@@ -15,7 +15,7 @@ from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.prompts import load_prompt
 from kaghaz.rag.generate import as_data
 from kaghaz.rag.language import detect_language, normalise_roman_urdu
-from kaghaz.rag.verify import numbers_in
+from kaghaz.rag.verify import numbers_in, urdu_numbers_as_digits
 
 log = structlog.get_logger(__name__)
 PROMPT_VERSION = 1
@@ -59,6 +59,8 @@ async def rewrite_question(llm: LLM, question: str) -> tuple[SearchText, Usage]:
     if language == "en":
         return SearchText(question), Usage()
     asked = normalise_roman_urdu(question) if language == "roman_ur" else question
+    # The model misreads number words ("do saal" came back as "1 year"), but not digits.
+    asked = urdu_numbers_as_digits(asked)
     prompt = load_prompt("rewrite", PROMPT_VERSION)
     try:
         reply, usage = await llm.structured(
