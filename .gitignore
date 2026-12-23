@@ -26,6 +26,7 @@ web/.next/
 web/out/
 web/playwright-report/
 web/test-results/
+web/public/pdfjs/
 *.tsbuildinfo
 next-env.d.ts
 

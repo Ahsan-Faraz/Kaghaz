@@ -8,8 +8,18 @@ export default defineConfig([
   {
     rules: {
       "react/no-danger": "error", // never render model/document text as HTML
-      "no-restricted-globals": ["error", { name: "localStorage", message: "Never store tokens in localStorage." }],
+      "no-restricted-globals": [
+        "error",
+        { name: "localStorage", message: "Never store tokens in localStorage." },
+      ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "src/lib/api/schema.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "public/pdfjs/**",
+    "next-env.d.ts",
+    "src/lib/api/schema.d.ts",
+  ]),
 ]);
