@@ -225,3 +225,29 @@ Newest last. Never delete an entry; supersede it.
 ### D-041 · 2026-12-22 · accepted — Test settings override every database address
 - **Context:** an integration test without the `stack` fixture read the ingest address from `.env` and ran against the live local database, depending on random test order. No data was lost: its synthetic rows were removed and re-dating the editions gives the same result.
 - **Decision:** the shared test settings now point the app, ingest and Redis addresses at a dead port, so such a test fails instead of connecting.
+
+### D-042 · 2026-12-23 · accepted — The language model runs in Ollama on the host, not in a container
+- **Context:** the laptop has a 6 GB NVIDIA card. The user already had the Ollama installer, so the 3.5 GB image was not needed.
+- **Decision:** `KAGHAZ_OLLAMA_BASE_URL` defaults to the host (`host.docker.internal`). The container stays available with `--profile llm`. Ollama listens on 127.0.0.1 only.
+- **Measured:** `qwen3:8b` (Q4_K_M) with 8,192 tokens of context takes 6.6 GB, of which 87% runs on the card and 13% on the CPU.
+- **Trade-off:** the host has version 0.13.2 while STANDARDS §13 pins 0.40.25 for the container, so results can differ between the two. On Linux the containers also need `extra_hosts: host.docker.internal:host-gateway`.
+- **Revisit:** when Ollama is updated: run the answer eval again, because a new version can change answers.
+
+### D-043 · 2026-12-23 · accepted — A claim is checked twice: numbers by code, meaning by a second model call
+- **Decision:** `rag/verify.py` first compares every number in a claim with the cited passages (any script, English words, million/lakh/crore, percentages separately). Only claims that pass go to the checking prompt, which sees the claim, the question, the tax year and the cited passages. Unsupported claims are removed; under 60% fully supported means refusal.
+- **Repeated claims count once**, with only the citations that passed. The model often repeats a fact once per document, and the bad copies outvoted the good one.
+- **Trade-off:** writer and checker are the same 8B model, so they can make the same mistake. "Fully supported (own verifier)" in the report is therefore not a correctness score.
+- **Revisit:** when a different or larger checking model is available.
+
+### D-044 · 2026-12-23 · accepted — Code fixes the tax year and the refusal wording; the model only writes claims
+- **Decision:** the model is told the tax year and never asked for it, unlike `tax_year_used` in the spec's draft schema: the search already fixed it. The question back to the user is a fixed text per reason and language; the model's own question is used only if it is short and has no numbers or links.
+- **No relevance cut-off:** the best passage for "capital gains tax in the United States" scores 0.79 and for a good Roman Urdu question 0.003, so no threshold separates them. The model decides whether the passages answer the question.
+
+### D-045 · 2026-12-23 · accepted — Chat answers from public law only until uploads are masked and scanned
+- **Context:** row-level security lets a tenant search its own uploads, and their text would go to the model unmasked (`text_masked` is empty until milestone 8) and unscanned (milestone 9).
+- **Decision:** the answering pipeline searches with `public_only=True`, applied inside all three searches. Identifiers in the question itself are masked by pattern (`privacy/pii.py`); names and addresses are not detected yet.
+- **Revisit:** milestones 8 and 9.
+
+### D-046 · 2026-12-23 · accepted — Chat endpoint: one question at a time, JSON reply, nothing stored
+- **Decision:** `POST /api/v1/chat/answers`, all roles, 20 questions per 10 minutes per user. Models load once at startup (`KAGHAZ_CHAT_ENABLED=false` skips them). A semaphore lets one question run at a time. The database transaction ends before reranking, because the server closes transactions idle for 60 s.
+- **Not done yet:** STANDARDS §4 asks for streaming. An answer cannot be shown before it is checked, so only progress steps could be streamed; that and stored conversations come with the website (build step 6).
