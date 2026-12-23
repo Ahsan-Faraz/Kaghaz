@@ -279,3 +279,28 @@ Newest last. Never delete an entry; supersede it.
 - **What is still wrong:** the model picks a wrong row (42% instead of 43%, now removed by the checker); the checker rejects right answers as "partial" (Rs. 25,000 for a car transfer, because a yearly reduction is not mentioned); search puts unrelated passages first for some questions, mostly Roman Urdu.
 - **Rule:** the 14 questions stay out of prompt tuning. Once they are used to fix something, new ones must be written.
 - **Next:** search wording in milestone 7, then the checker's treatment of "partial".
+
+### D-050 · 2026-12-23 · accepted — Questions in Urdu and Roman Urdu are searched in English too
+- **Context:** the stored law is English. The reranker and keyword search did poorly on Roman Urdu: recall@5 0.500 against 0.808 for English (`retrieval-20261223T132707Z.md`).
+- **Options:** (a) spelling rules only; (b) replace the question with an English one; (c) search with both wordings and rank by the English one.
+- **Decision:** (c). Common Roman Urdu words get one spelling (`rag/language.py`), then the local model writes one English question in the law's own words (`rag/rewrite.py`, `prompts/rewrite.v1.md`). Rankings of both wordings are fused; the reranker sees the English one. English questions are not touched and cost nothing extra.
+- **Different from the spec:** no Urdu search query is written, because no stored document is in Urdu.
+- **Safety:** the English wording is only for finding passages. The answer is written for, and checked against, the user's own question. A rewrite containing a number the user did not write is dropped, and so is a failed one; search then uses the original wording.
+- **Evals stop with an error** if the model cannot be reached, because a silent fallback would be scored as if rewriting did not help.
+- **Trade-off:** one more model call, about 3 to 6 s on the test laptop. A wrong translation can lead the search astray ("auction" became "purchase or transfer").
+- **Revisit:** when Urdu documents are uploaded, or when a stronger embedder or reranker is tried.
+
+### D-051 · 2026-12-23 · accepted — Numbers written as Urdu words count as numbers
+- **Context:** the number check could not read "teen saal" or "پچاس ہزار", so it could neither confirm nor reject such figures.
+- **Decision:** number words in both scripts are read, only directly before a unit (years, days, months, thousand, lakh and so on), because words like "ek" and "do" also mean "a" and "give".
+- **Trade-off:** a number word without a unit is still not checked.
+
+### D-052 · 2026-12-24 · accepted — Milestone 7 results: search is much better, the checker is now the main limit
+- **24 held-out questions** written before the change and not used for tuning (12 Roman Urdu, 8 Urdu, 4 to refuse; `eval/holdout-multilingual.jsonl`), `answers-20261223T185538Z.md`, before `answers-20261223T174037Z.md`: passage found 19 of 20 (15), answered 15 of 20 (12), refused 4 of 4 (4). Key figures right 12 of 13; the earlier report says 7 of 11, or 8 of 11 with the number reading of D-051.
+- **By language after:** Urdu answered 8 of 8 with figures right in 7 of 7; Roman Urdu found 11 of 12 but answered only 7 of 12.
+- **60 golden cases** (`answers-20261223T183207Z.md`, before `answers-20261223T125018Z.md`; used for tuning): passage found 44 of 47 (41), answered 41 of 47 (37), key figures right 34 of 38 (31 of 34), refused 11 of 13 (11).
+- **Search** (`retrieval-20261223T193250Z.md`): recall@5 of the best strategy 0.830 (0.723), Roman Urdu 0.833 (0.500), Urdu 0.889 (0.778), English unchanged at 0.808; right edition 17 of 20 (16).
+- **What is still wrong:** the checker removes right answers as "partial" ("5 years" for amending an assessment). An answer can hold the right figure and also a misleading one: 3 years for an income tax refund plus the 1-year sales tax rule. The figure score does not notice this, so 12 of 13 is generous. The normal rate (1.25%) was given for an auction, where the law says 5%.
+- **Rule:** these failures were read, so before fixing them on these questions, write new held-out ones.
+- **Not measured:** the 14 rate-table questions of D-049 were not run again.
+- **Next:** how the checker treats "partial", and answers with more than one figure.
