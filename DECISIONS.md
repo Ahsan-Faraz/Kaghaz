@@ -266,7 +266,7 @@ Newest last. Never delete an entry; supersede it.
 - **Safeguards:** a table that would lose more than 5% of its words stays as it was. Repealed tables in footnotes stay out. Headings are carried to the next page only if the first table ends its page, the next one starts its page, the column count matches and the row numbers go on; otherwise the row has no headings rather than wrong ones.
 - **Row numbers stay** ("S. No. 4"), because the law refers to them.
 - **Division titles** ("Division IIB: Super Tax on high earning persons") are now part of a passage's address line.
-- **Checked** on 14 of the 15 documents (Finance Act 2025 has no tables): every number in the text is still there after the change, except one footnote marker. The few numbered places that disappeared were table or form rows mistaken for sections.
+- **Checked** on the 13 documents that have tables (Finance Act 2025 and the circular have none): every number in the text is still there after the change, except one footnote marker. The few numbered places that disappeared were table or form rows mistaken for sections.
 - **Trade-off:** passages with tables are longer (9,615 passages instead of 9,107). Scanned pages and tables drawn without lines are not covered.
 - **Existing documents:** run `kaghaz-corpus tables`, then `kaghaz-corpus index --rebuild`.
 - **Revisit:** when a scanned notice or law with an important table is added.
