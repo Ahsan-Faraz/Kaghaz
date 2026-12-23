@@ -29,7 +29,7 @@ _YEAR = re.compile(r"\b20\d\d\b")
 _OPEN_RANGE = re.compile(r"onwards?|subsequent|every|on or after", re.IGNORECASE)
 _CLOSED_RANGE = re.compile(r"up\s?to|\bto\b|till|between", re.IGNORECASE)
 _SECTION_NUMBER = re.compile(
-    r"\b(?:sections?|sub-?sections?|rules?|clauses?|s\.?\s?no\.?)\s*\(?\d+\w*|\b\d+[A-Z]+\b|\(\d+\w?\)",
+    r"\b(?:sections?|sub-?sections?|rules?|clauses?|s\.?\s?no\.?)\s*\(?\d+\w*|\b\d+(?-i:[A-Z]{1,3})\b|\(\d+\w?\)",
     re.IGNORECASE,
 )
 _SPLIT_DECIMAL = re.compile(r"(?<=\d\.\d) (?=\d%)")  # "2.7 5%": seen in a scanned circular
