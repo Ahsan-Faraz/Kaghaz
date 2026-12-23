@@ -72,6 +72,8 @@ async def find_sources(
         limit=options.candidates,
         scope=SearchScope(tax_year=year.year),
     )
+    # Reranking and writing can take longer than the database lets a transaction sit idle.
+    await session.rollback()
     if not candidates:
         return [], RefusalReason.NO_LAW_FOR_YEAR
     sources = await rerank(

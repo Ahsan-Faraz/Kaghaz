@@ -4,6 +4,7 @@ import json
 import uuid
 from datetime import date
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -85,7 +86,7 @@ async def _answer(
 
     monkeypatch.setattr(pipeline, "hybrid_search", search)
     models = Models(StubEmbedder(), StubReranker(), LLM(provider, timeout_seconds=5))
-    session: Any = None  # reason: the only query is stubbed above
+    session = AsyncMock()  # the only query is stubbed above
     return await answer_question(
         session, question, models, today=TODAY, options=AnswerOptions(**options)
     )
