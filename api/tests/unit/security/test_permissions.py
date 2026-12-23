@@ -28,6 +28,8 @@ def test_every_role_has_an_explicit_entry() -> None:
         (Role.CONSULTANT, Permission.USERS_WRITE, False),
         (Role.CONSULTANT, Permission.AUDIT_READ, False),
         (Role.VIEWER, Permission.TENANT_READ, True),
+        (Role.VIEWER, Permission.CHAT_ASK, True),
+        (Role.CONSULTANT, Permission.CHAT_ASK, True),
         (Role.VIEWER, Permission.USERS_READ, False),
     ],
 )

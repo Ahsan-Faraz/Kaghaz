@@ -1,1 +1,74 @@
 """Pydantic request and response models for chat."""
+
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+from kaghaz.rag.language import Language
+from kaghaz.rag.schemas import RefusalReason
+
+DISCLAIMER = (
+    "General information only. Not legal or tax advice. Verify with a qualified tax advisor."
+)
+
+
+class QuestionCreate(BaseModel):
+    """A question about tax law, in English, Urdu or Roman Urdu."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    question: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)
+    ]
+
+
+class ClaimRead(BaseModel):
+    """One sentence of the answer and the numbers of the sources that support it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    text: str
+    citations: list[int]
+    support: Literal["supported", "partial"]
+
+
+class SourceRead(BaseModel):
+    """A cited passage. ``number`` is what citations refer to."""
+
+    model_config = ConfigDict(frozen=True)
+
+    number: int
+    chunk_id: UUID
+    document_id: UUID
+    document_title: str
+    source_version: str | None
+    hierarchy: dict[str, str]
+    text: str
+    page_start: int
+    page_end: int
+
+
+class AmendmentRead(BaseModel):
+    """A later Finance Act changed a cited provision."""
+
+    model_config = ConfigDict(frozen=True)
+
+    act_title: str
+    from_tax_year: int
+
+
+class AnswerRead(BaseModel):
+    """A checked answer, or a refusal with a question back to the user."""
+
+    model_config = ConfigDict(frozen=True)
+
+    language: Language
+    tax_year: int
+    tax_year_assumed: bool
+    claims: list[ClaimRead]
+    sources: list[SourceRead]
+    later_amendments: list[AmendmentRead]
+    refusal: RefusalReason | None
+    clarifying_question: str | None
+    disclaimer: str = DISCLAIMER

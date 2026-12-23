@@ -1,0 +1,174 @@
+"""Asking a question over HTTP, with a real database and a scripted language model."""
+
+import json
+import uuid
+from collections.abc import Callable
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from kaghaz.core.errors import UpstreamUnavailableError
+from kaghaz.http.deps import get_models
+from kaghaz.llm.adapter import LLM, LLMRequest
+from kaghaz.llm.providers.fake import FakeProvider
+from kaghaz.rag.pipeline import Models
+from kaghaz.security.ratelimit import CHAT_PER_USER
+from tests.integration.conftest import Account
+from tests.integration.ingest.test_index import HashingEmbedder, _session
+from tests.integration.ingest.test_versions import _add, editions
+
+pytestmark = [pytest.mark.integration, pytest.mark.security]
+__all__ = ["editions"]  # fixture reused from the ingest tests
+URL = "/api/v1/chat/answers"
+QUESTION = "What is the levy rate under section 5 in tax year 2026?"
+
+
+class WordOverlap:
+    """Reranker stand-in: the share of question words found in the passage."""
+
+    model_id = "overlap"
+
+    def score(self, question: str, passages: list[str]) -> list[float]:
+        words = set(question.lower().split())
+        return [len(words & set(p.lower().split())) / len(words) for p in passages]
+
+
+def _respond(request: LLMRequest) -> str:
+    if "verdicts" in request.schema["properties"]:
+        opinion = {"claim": 1, "verdict": "supported", "reason": "stated"}
+        return json.dumps({"verdicts": [opinion]})
+    if "nine percent" not in request.user:
+        return json.dumps(
+            {"claims": [], "insufficient_evidence": True, "clarifying_question": None}
+        )
+    claim = {"text": "The levy rate is nine percent.", "citations": [1]}
+    return json.dumps(
+        {"claims": [claim], "insufficient_evidence": False, "clarifying_question": None}
+    )
+
+
+@pytest.fixture
+def provider(client: TestClient) -> FakeProvider:
+    """The scripted model behind the endpoint."""
+    fake = FakeProvider(_respond)
+    models = Models(HashingEmbedder(), WordOverlap(), LLM(fake, timeout_seconds=5))
+    client.app.dependency_overrides[get_models] = lambda: models
+    return fake
+
+
+def test_answer_cites_the_edition_of_the_year_asked_about(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+) -> None:
+    response = client.post(URL, json={"question": QUESTION}, headers=make_account().headers)
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["refusal"] is None
+    assert body["tax_year"] == 2026
+    assert body["claims"] == [
+        {"text": "The levy rate is nine percent.", "citations": [1], "support": "supported"}
+    ]
+    assert [(s["number"], s["document_id"]) for s in body["sources"]] == [(1, str(editions["old"]))]
+    assert body["later_amendments"] == [{"act_title": "Finance Act, 2026", "from_tax_year": 2027}]
+    assert "Not legal or tax advice" in body["disclaimer"]
+
+
+def test_question_the_law_does_not_cover_is_refused(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+) -> None:
+    question = {"question": "levy records in tax year 2027?"}
+
+    body = client.post(URL, json=question, headers=make_account().headers).json()
+
+    assert body["refusal"] == "not_in_sources"
+    assert body["claims"] == body["sources"] == []
+    assert body["clarifying_question"]
+
+
+async def test_model_never_sees_another_tenants_document(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+) -> None:
+    owner, stranger = make_account(), make_account()
+    async with _session(owner.tenant_id) as session:
+        await _add(
+            session,
+            "Synthetic notice",
+            [({"section": "5"}, "levy rate secretword section 5")],
+            kind="notice",
+            starts=date(2025, 7, 1),
+            tenant=uuid.UUID(owner.tenant_id),
+        )
+
+    client.post(URL, json={"question": QUESTION}, headers=stranger.headers)
+    seen_by_stranger = "".join(r.user for r in provider.requests)
+    provider.requests.clear()
+    client.post(URL, json={"question": QUESTION}, headers=owner.headers)
+
+    assert "nine percent" in seen_by_stranger
+    assert "secretword" not in seen_by_stranger
+    assert "secretword" in "".join(r.user for r in provider.requests)
+
+
+def test_identifiers_are_masked_before_the_model_reads_the_question(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+) -> None:
+    question = {"question": f"My CNIC is 00000-0000000-0. {QUESTION}"}
+
+    client.post(URL, json=question, headers=make_account().headers)
+
+    assert provider.requests
+    assert all("00000-0000000-0" not in r.user for r in provider.requests)
+
+
+def test_asking_requires_a_login(client: TestClient, provider: FakeProvider) -> None:
+    assert client.post(URL, json={"question": QUESTION}).status_code == 401
+    assert provider.requests == []
+
+
+@pytest.mark.parametrize("body", [{}, {"question": "  "}, {"question": "x" * 1001}])
+def test_empty_or_oversized_questions_are_rejected(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], body
+) -> None:
+    assert client.post(URL, json=body, headers=make_account().headers).status_code == 422
+
+
+def test_questions_are_limited_per_user(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account]
+) -> None:
+    first, second = make_account(), make_account()
+    question = {"question": "levy in tax year 2019?"}  # no law for the year: no model call
+
+    codes = [
+        client.post(URL, json=question, headers=first.headers).status_code
+        for _ in range(CHAT_PER_USER.max_hits + 1)
+    ]
+
+    assert codes == [200] * CHAT_PER_USER.max_hits + [429]
+    assert client.post(URL, json=question, headers=second.headers).status_code == 200
+
+
+def test_broken_model_is_reported_and_never_answered_around(
+    client: TestClient, make_account: Callable[..., Account], editions
+) -> None:
+    class Down:
+        model_id = "down"
+
+        async def complete(self, request: LLMRequest) -> None:
+            raise UpstreamUnavailableError
+
+    models = Models(HashingEmbedder(), WordOverlap(), LLM(Down(), timeout_seconds=1))
+    client.app.dependency_overrides[get_models] = lambda: models
+
+    response = client.post(URL, json={"question": QUESTION}, headers=make_account().headers)
+
+    assert response.status_code == 503
+    assert response.headers["content-type"] == "application/problem+json"
+
+
+def test_chat_switched_off_is_unavailable(
+    client: TestClient, make_account: Callable[..., Account]
+) -> None:
+    response = client.post(URL, json={"question": QUESTION}, headers=make_account().headers)
+
+    assert response.status_code == 503
