@@ -93,12 +93,12 @@ async def vector_search(
     stmt = (
         select(Chunk, Document.title, distance.label("distance"))
         .join(Document, Document.id == Chunk.document_id)
-        .where(Chunk.embedding_model == model_id, *_within(scope))
+        .where(Chunk.embedding_model == model_id, *within(scope))
         .order_by(distance)
         .limit(limit)
     )
     return [
-        _to_result(chunk, title, 1.0 - float(dist))
+        to_result(chunk, title, 1.0 - float(dist))
         for chunk, title, dist in (await session.execute(stmt)).all()
     ]
 
@@ -146,7 +146,7 @@ async def keyword_search(
         .where(Chunk.id.in_(scores))
     )
     found = {chunk.id: (chunk, title) for chunk, title in (await session.execute(stmt)).all()}
-    return [_to_result(*found[chunk_id], score) for chunk_id, score in scores.items()]
+    return [to_result(*found[chunk_id], score) for chunk_id, score in scores.items()]
 
 
 def section_numbers(question: str) -> list[str]:
@@ -185,13 +185,13 @@ async def section_search(
             Chunk.hierarchy["section"].astext.in_(numbers),
             ~Chunk.hierarchy.has_key("schedule"),  # a schedule paragraph is not a section
             Chunk.embedding_model == model_id,
-            *_within(scope),
+            *within(scope),
         )
         .order_by(distance)
         .limit(limit)
     )
     return [
-        _to_result(chunk, title, 1.0 - float(dist))
+        to_result(chunk, title, 1.0 - float(dist))
         for chunk, title, dist in (await session.execute(stmt)).all()
     ]
 
@@ -201,7 +201,8 @@ def _check_limit(limit: int) -> None:
         raise ValueError(f"limit must be between 1 and {MAX_CANDIDATES}")
 
 
-def _within(scope: SearchScope) -> list[ColumnElement[bool]]:
+def within(scope: SearchScope) -> list[ColumnElement[bool]]:
+    """Conditions that keep a query inside the scope."""
     conditions: list[ColumnElement[bool]] = []
     if scope.document_ids is not None:
         conditions.append(Chunk.document_id.in_(scope.document_ids))
@@ -217,7 +218,8 @@ def _within(scope: SearchScope) -> list[ColumnElement[bool]]:
     return conditions
 
 
-def _to_result(chunk: Chunk, title: str, score: float) -> RetrievedChunk:
+def to_result(chunk: Chunk, title: str, score: float) -> RetrievedChunk:
+    """A database row as a search result."""
     return RetrievedChunk(
         chunk_id=chunk.id,
         document_id=chunk.document_id,
