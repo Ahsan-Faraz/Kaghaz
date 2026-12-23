@@ -1,0 +1,2824 @@
+{
+ "config": {
+  "git_sha": "78e18d2",
+  "as_of": "2026-12-22",
+  "llm": "ollama/qwen3:8b",
+  "answer_prompt": 3,
+  "verify_prompt": 3,
+  "rewrite_prompt": 1,
+  "sources": 8,
+  "rerank_candidates": 50,
+  "min_score": 0.0,
+  "reranker_model": "BAAI/bge-reranker-v2-m3@953dc6f6",
+  "indexed_chunks": "9615, built 2026-12-23T11:30:30Z",
+  "golden_cases": 60
+ },
+ "cases": [
+  {
+   "id": "en-return-due-date",
+   "question": "What is the last date for a salaried individual to file the income tax return?",
+   "searched": "What is the last date for a salaried individual to file the income tax return?",
+   "expected": [
+    "On or before 30 September following the end of the tax year"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The last date for a salaried individual to file the income tax return is on or before the 30th day of September next following the end of the tax year to which the statement or return relates.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "in the case of a return required to be filed through e-portal in the case of a salaried individual, on or before the 30th day of September next following the end of the tax year to which the statement or return relates",
+     "condition": "only for a salaried individual filing through e-portal"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents p.258 [Amended up to 30.06.2026] 0.966",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1074 [Amended up to 15.09.2026] 0.662",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents p.256 [Amended up to 30.06.2026] 0.351",
+    "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List p.272 [Amended up to 15.09.2026] 0.284",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(4): Return of income p.245 [Amended up to 30.06.2026] 0.227",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents p.259 [Amended up to 30.06.2026] 0.210",
+    "Income Tax Rules, 2002 > Chapter XIII > Rule 81C: Taxpayer Card p.274 [Amended up to 15.09.2026] 0.185",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.538 [Amended up to 15.09.2026] 0.182"
+   ],
+   "usage": {
+    "tokens_in": 3745,
+    "tokens_out": 187,
+    "seconds": 13.11804449999181
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-resident-days",
+   "question": "How many days must an individual stay in Pakistan to be a tax resident?",
+   "searched": "How many days must an individual stay in Pakistan to be a tax resident?",
+   "expected": [
+    "183 days or more in the tax year"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "An individual must stay in Pakistan for a period of, or periods amounting in aggregate to, one hundred and eighty-three days or more in the tax year to be a tax resident.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "An individual shall be a resident individual for a tax year if the individual — (a) is present in Pakistan for a period of, or periods amounting in aggregate to, one hundred and eighty-three days or more in the tax year",
+     "condition": "An individual shall be a resident individual for a tax year if the individual — (a) is present in Pakistan for a period of, or periods amounting in aggregate to, one hundred and eighty-three days or more in the tax year"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II: Resident and Non-Resident Persons > Section 82: Resident individual p.170 [Amended up to 30.06.2026] 0.996",
+    "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual p.92 [Amended up to 15.09.2026] 0.812",
+    "Income Tax Rules, 2002 > Chapter V > Rule 19A(4): Certificate of residence p.101 [Amended up to 15.09.2026] 0.768",
+    "Income Tax Rules, 2002 > Chapter XVIII > Rule 221(2): Tax clearance certificate p.378 [Amended up to 15.09.2026] 0.703",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1074 [Amended up to 15.09.2026] 0.693",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 50(1): Foreign-source income of short-term resident individuals p.124 [Amended up to 30.06.2026] 0.663",
+    "Income Tax Rules, 2002 > Chapter V > Rule 19A(5): Certificate of residence p.103 [Amended up to 15.09.2026] 0.293",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 51(1): Foreign-source income of returning expatriates p.124 [Amended up to 30.06.2026] 0.227"
+   ],
+   "usage": {
+    "tokens_in": 3181,
+    "tokens_out": 191,
+    "seconds": 12.191648800006078
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-appeal-commissioner",
+   "question": "Within how many days must an appeal be filed with the Commissioner (Appeals) against an income tax order?",
+   "searched": "Within how many days must an appeal be filed with the Commissioner (Appeals) against an income tax order?",
+   "expected": [
+    "Within thirty days"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "An appeal must be filed with the Commissioner (Appeals) within thirty days of the date of service of the order appealed against.",
+     "citations": [
+      5
+     ],
+     "verdict": "partial",
+     "reason": "An appeal shall be preferred to the Commissioner (Appeals) within thirty days of the following— (a) where the appeal relates to any assessment or penalty, the date of service of the notice of demand relating to the said assessment or penalty, as the case may be;",
+     "condition": "only for appeal relating to assessment or penalty"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal p.287 [Amended up to 30.06.2026] 0.996",
+    "Income Tax Rules, 2002 > Chapter XVI > Part VI > Rule 194: Appeal p.341 [Amended up to 15.09.2026] 0.993",
+    "Income Tax Ordinance, 2001 > Sixth Schedule > Part III > Paragraph 9(1): Appeals p.766 [Amended up to 30.06.2026] 0.991",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal p.280 [Amended up to 30.06.2026] 0.991",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(2): Appeal to the Commissioner (Appeals) p.279 [Amended up to 30.06.2026] 0.990",
+    "Income Tax Ordinance, 2001 > Sixth Schedule > Part I > Paragraph 12(1): Appeals p.758 [Amended up to 30.06.2026] 0.990",
+    "Income Tax Rules, 2002 > Chapter XVII > Rule 218: Appeal against a decision of Commissioner p.360 [Amended up to 15.09.2026] 0.990",
+    "Income Tax Rules, 2002 > Chapter XVIIA > Rule 220H: Appeal against decision of a Commissioner Inland Revenue p.377 [Amended up to 15.09.2026] 0.990"
+   ],
+   "usage": {
+    "tokens_in": 3353,
+    "tokens_out": 170,
+    "seconds": 14.751422499997716
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-amend-assessment-limit",
+   "question": "Until when can the Commissioner amend an income tax assessment order?",
+   "searched": "Until when can the Commissioner amend an income tax assessment order?",
+   "expected": [
+    "Within five years from the end of the financial year in which the assessment order was issued or treated as issued"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The Commissioner may not amend an order under sub-section (1) after the expiry of five years from the end of the financial year in which the Commissioner has issued or treated to have issued the assessment order to the taxpayer.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "No order under sub-section (1) shall be amended by the Commissioner after the expiry of five years from the end of the financial year in which the Commissioner has issued or treated to have issued the assessment order to the taxpayer.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(1): Amendment of assessments p.266 [Amended up to 30.06.2026] 0.996",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments p.267 [Amended up to 30.06.2026] 0.992",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 8(1): Amendment of assessment p.802 [Amended up to 30.06.2026] 0.981",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 124A(1): Powers of tax authorities to modify orders, etc p.276 [Amended up to 30.06.2026] 0.978",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 124(1): Assessment giving effect to an order p.274 [Amended up to 30.06.2026] 0.978",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(9): Amendment of assessments p.269 [Amended up to 30.06.2026] 0.958",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(5AA): Amendment of assessments p.269 [Amended up to 30.06.2026] 0.948",
+    "Federal Excise Act, 2005 > Chapter II > Section 14C(1): Power of tax authorities to modify orders, etc p.23 [Updated up to 30.06.2026] 0.939"
+   ],
+   "usage": {
+    "tokens_in": 8929,
+    "tokens_out": 1055,
+    "seconds": 54.854888600006234
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-refund-time-limit",
+   "question": "What is the time limit to apply for a refund of excess income tax paid?",
+   "searched": "What is the time limit to apply for a refund of excess income tax paid?",
+   "expected": [
+    "Within three years of the later of the assessment order date or the payment date"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A taxpayer may apply for a refund of excess income tax paid within three years of the later of the date on which the Commissioner has issued the assessment order to the taxpayer for the tax year to which the refund application relates or the date on which the tax was paid.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "made within three years of the later of - (i) the date on which the Commissioner has issued the assessment order to the taxpayer for the tax year to which the refund application relates; or (ii) the date on which the tax was paid.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds p.382 [Amended up to 30.06.2026] 0.975",
+    "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax p.45 [Updated up to 30.06.2026] 0.796",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(4): Refunds p.382 [Amended up to 30.06.2026] 0.687",
+    "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year p.134 [Updated up to 30.06.2026] 0.675",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 122(4): Amendment of assessments p.267 [Amended up to 30.06.2026] 0.527",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78B: Definitions p.239 [Amended up to 15.09.2026] 0.367",
+    "Sales Tax Act, 1990 > Twelfth Schedule p.226 [Updated up to 30.06.2026] 0.317",
+    "Sales Tax Act, 1990 > Chapter II > Section 8B(3): Adjustable input tax p.43 [Updated up to 30.06.2026] 0.253"
+   ],
+   "usage": {
+    "tokens_in": 3789,
+    "tokens_out": 192,
+    "seconds": 14.216594599995005
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-foreign-remittance",
+   "question": "Up to what amount of foreign remittance is a person not asked to explain the source of income?",
+   "searched": "Up to what amount of foreign remittance is a person not asked to explain the source of income?",
+   "expected": [
+    "Up to five million rupees in a tax year, remitted through normal banking channels"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A person is not asked to explain the source of income for foreign remittance not exceeding five million Rupees in a tax year.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "not exceeding five million Rupees in a tax year that is en-cashed into rupees by a scheduled bank",
+     "condition": "only for foreign exchange remitted through normal banking channels"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(3): Unexplained income or assets p.232 [Amended up to 30.06.2026] 0.921",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(2): Unexplained income or assets p.231 [Amended up to 30.06.2026] 0.476",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(1): Unexplained income or assets p.230 [Amended up to 30.06.2026] 0.141",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116A(1): Foreign income and assets statement p.255 [Amended up to 30.06.2026] 0.085",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(5): Unexplained income or assets p.233 [Amended up to 30.06.2026] 0.068",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(1): Unexplained income or assets p.231 [Amended up to 30.06.2026] 0.047",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 7F(3): Tax on builders and developers p.63 [Amended up to 30.06.2026] 0.034",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.730 [Amended up to 15.09.2026] 0.019"
+   ],
+   "usage": {
+    "tokens_in": 3531,
+    "tokens_out": 140,
+    "seconds": 11.912068400000862
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-cash-expense",
+   "question": "Is a business expense disallowed if it is paid in cash instead of through a bank?",
+   "searched": "Is a business expense disallowed if it is paid in cash instead of through a bank?",
+   "expected": [
+    "Yes, where payments under a single account head exceed Rs. 250,000 in aggregate and are not made through a crossed banking instrument or digital means"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A business expense is disallowed if it is paid in cash instead of through a bank, provided the total exceeds rupees two hundred and fifty thousand.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "any expenditure by a taxpayer being a company for a transaction, paid or payable under a single account head which, in aggregate, exceeds rupees two hundred and fifty thousand, made other than by digital means from business bank account of the taxpayer",
+     "condition": "only for company taxpayers and business bank accounts"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II: Deductions: General Principles > Section 21: Deductions not allowed p.87 [Amended up to 30.06.2026] 0.497",
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II: Deductions: General Principles > Section 21: Deductions not allowed p.86 [Amended up to 30.06.2026] 0.455",
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II: Deductions: General Principles > Section 21: Deductions not allowed p.88 [Amended up to 30.06.2026] 0.215",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.675 [Amended up to 30.06.2026] 0.171",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.695 [Amended up to 15.09.2026] 0.109",
+    "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible p.139 [Updated up to 30.06.2026] 0.067",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part III > Section 105: Taxation of a permanent establishment in Pakistan of a non-resident person p.217 [Amended up to 30.06.2026] 0.067",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-R p.745 [Amended up to 15.09.2026] 0.055"
+   ],
+   "usage": {
+    "tokens_in": 3986,
+    "tokens_out": 167,
+    "seconds": 14.182368799993128
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-default-surcharge",
+   "question": "What rate of default surcharge applies when income tax is not paid by the due date?",
+   "searched": "What rate of default surcharge applies when income tax is not paid by the due date?",
+   "expected": [
+    "12 percent or KIBOR plus 3 percent per annum, whichever is higher"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The rate of default surcharge applies at a rate equal to twelve percent per annum or KIBOR plus three percent per annum, whichever is higher.",
+     "citations": [
+      2
+     ],
+     "verdict": "partial",
+     "reason": "A person who fails to pay ... default surcharge at a rate equal to twelve percent or KIBOR plus three percent per annum, whichever is higher",
+     "condition": "only for tax not paid by due date, excluding advance tax under section 147"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge p.446 [Amended up to 30.06.2026] 0.994",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge p.444 [Amended up to 30.06.2026] 0.992",
+    "Sales Tax Act, 1990 > Chapter VII > Section 34(1): Default Surcharge p.91 [Updated up to 30.06.2026] 0.971",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1B): Default surcharge p.446 [Amended up to 30.06.2026] 0.969",
+    "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge p.18 [Updated up to 30.06.2026] 0.908",
+    "Sales Tax Act, 1990 > Chapter VII > Section 34(2): Default Surcharge p.92 [Updated up to 30.06.2026] 0.822",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division IV: General Provisions Relating to the Advance Payment of Tax or the Deduction of Tax at Source > Section 161(1): Failure to pay tax collected or deducted p.364 [Amended up to 30.06.2026] 0.815",
+    "Income Tax Ordinance, 2001 > Chapter X > Part X > Section 182(1): Offences and penalties p.407 [Amended up to 30.06.2026] 0.753"
+   ],
+   "usage": {
+    "tokens_in": 3843,
+    "tokens_out": 160,
+    "seconds": 13.389236200004234
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-it-export-rate",
+   "question": "What is the withholding tax rate on export of IT services by a person registered with the Pakistan Software Export Board?",
+   "searched": "What is the withholding tax rate on export of IT services by a person registered with the Pakistan Software Export Board?",
+   "expected": [
+    "0.25% of proceeds"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The withholding tax rate on export of IT services by a person registered with the Pakistan Software Export Board is 0.25% of proceeds.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Rate of Tax: 0.25% of proceeds for tax years 2024 up to tax year 2029.",
+     "condition": "only for tax years 2024 up to 2029"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.566 [Amended up to 30.06.2026] 0.999",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154A(1): Export of Services p.356 [Amended up to 30.06.2026] 0.929",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.563 [Amended up to 30.06.2026] 0.888",
+    "Income Tax Ordinance, 2001 > Section 2(59AB): Definitions p.49 [Amended up to 30.06.2026] 0.655",
+    "Income Tax Ordinance, 2001 > Chapter III > Part X > Section 65F(1): Tax credit for certain persons p.154 [Amended up to 30.06.2026] 0.594",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division II: Payments to non-residents p.560 [Amended up to 30.06.2026] 0.583",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.221 [Updated up to 30.06.2026] 0.388",
+    "Federal Excise Act, 2005 > Third Schedule p.101 [Updated up to 30.06.2026] 0.355"
+   ],
+   "usage": {
+    "tokens_in": 3700,
+    "tokens_out": 156,
+    "seconds": 10.158249200008868
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-property-purchase-rate",
+   "question": "What is the advance tax rate on purchase of immovable property under section 236K?",
+   "searched": "What is the advance tax rate on purchase of immovable property under section 236K?",
+   "expected": [
+    "1.25% of the fair market value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The advance tax rate on purchase of immovable property under section 236K is 1.25% of the fair market value of the immovable property.",
+     "citations": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "verdict": "supported",
+     "reason": "Division XVIII Advance tax on purchase of immovable property The rate of tax to be collected under section 236K shall be 1.25% of the fair market value of the immovable property.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.585 [Amended up to 30.06.2026] 0.999",
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.58 [As enacted] 0.998",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.997",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property p.507 [Amended up to 30.06.2026] 0.996",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.588 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.588 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.588 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.581 [Amended up to 30.06.2026] 0.995",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 1: Rate of deduction or collection of tax p.798 [Amended up to 30.06.2026] 0.982",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property p.508 [Amended up to 30.06.2026] 0.970",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.502 [Amended up to 30.06.2026] 0.923"
+   ],
+   "usage": {
+    "tokens_in": 7794,
+    "tokens_out": 196,
+    "seconds": 15.640053099996294
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-banking-company-rate",
+   "question": "What is the income tax rate for a banking company in tax year 2027?",
+   "searched": "What is the income tax rate for a banking company in tax year 2027?",
+   "expected": [
+    "42%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The income tax rate for a banking company in tax year 2027 is 42%.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Tax Year 2027 and onwards: 42%.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.529 [Amended up to 30.06.2026] 0.998",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.531 [Amended up to 30.06.2026] 0.984",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.531 [Amended up to 30.06.2026] 0.955",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.829",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.783 [Amended up to 30.06.2026] 0.817",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.783 [Amended up to 30.06.2026] 0.803",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C(6): Enhanced rate of tax on taxable income from Federal Government securities p.780 [Amended up to 30.06.2026] 0.727",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C: Enhanced rate of tax on taxable income from Federal Government securities p.780 [Amended up to 30.06.2026] 0.677"
+   ],
+   "usage": {
+    "tokens_in": 3528,
+    "tokens_out": 122,
+    "seconds": 9.439186000003247
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-sales-tax-rate",
+   "question": "What is the general rate of sales tax on taxable supplies?",
+   "searched": "What is the general rate of sales tax on taxable supplies?",
+   "expected": [
+    "Eighteen per cent of the value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The general rate of sales tax on taxable supplies is eighteen per cent.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "there shall be charged, levied and paid a tax known as sales tax at the rate of eighteen per cent of the value of–",
+     "condition": "only for taxable supplies made by a registered person in the course of taxable activity"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax p.28 [Updated up to 30.06.2026] 0.926",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax p.29 [Updated up to 30.06.2026] 0.858",
+    "Sales Tax Act, 1990 > Section 2(47): Definitions p.27 [Updated up to 30.06.2026] 0.723",
+    "Sales Tax Act, 1990 > Ninth Schedule p.215 [Updated up to 30.06.2026] 0.635",
+    "Sales Tax Act, 1990 > Chapter II > Section 8(1): Tax credit not allowed p.41 [Updated up to 30.06.2026] 0.530",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.221 [Updated up to 30.06.2026] 0.511",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.220 [Updated up to 30.06.2026] 0.506",
+    "Sales Tax Act, 1990 > Section 2(37): Definitions p.21 [Updated up to 30.06.2026] 0.462"
+   ],
+   "usage": {
+    "tokens_in": 4017,
+    "tokens_out": 138,
+    "seconds": 10.705635100006475
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-sales-tax-records",
+   "question": "For how long must a registered person keep sales tax records?",
+   "searched": "For how long must a registered person keep sales tax records?",
+   "expected": [
+    "Six years after the end of the tax period"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A registered person must keep sales tax records for a period of Six years after the end of the tax period to which such record or documents relate.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "A person, who is required to maintain any record or documents under this Act, shall retain the record and documents for a period of Six years after the end of the tax period to which such record or documents relate",
+     "condition": "only for persons required to maintain records under the Act"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years p.62 [Updated up to 30.06.2026] 0.979",
+    "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs p.63 [Updated up to 30.06.2026] 0.962",
+    "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records p.25 [Updated up to 30.06.2026] 0.908",
+    "Sales Tax Act, 1990 > Sixth Schedule p.162 [Updated up to 30.06.2026] 0.829",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30A: Electronic tax register p.149 [Amended up to 15.09.2026] 0.735",
+    "Sales Tax Act, 1990 > Chapter IV > Section 22(1): Records p.58 [Updated up to 30.06.2026] 0.522",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 29: Books of account, documents and records to be maintained p.146 [Amended up to 15.09.2026] 0.358",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 174(1): Records p.389 [Amended up to 30.06.2026] 0.258"
+   ],
+   "usage": {
+    "tokens_in": 3379,
+    "tokens_out": 163,
+    "seconds": 12.74743490000401
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-goods-declaration",
+   "question": "Within how many days of arrival must an importer file the goods declaration?",
+   "searched": "Within how many days of arrival must an importer file the goods declaration?",
+   "expected": [
+    "Within ten days of the arrival of the goods"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The importer must file the goods declaration within ten days of the arrival of the goods.",
+     "citations": [
+      2
+     ],
+     "verdict": "supported",
+     "reason": "within ten days of the arrival of the goods",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment p.97 [Amended up to 30.06.2026] 0.986",
+    "Customs Act, 1969 > Chapter IX > Section 79: Declaration and assessment for home consumption or warehousing [or transshipment p.97 [Amended up to 30.06.2026] 0.985",
+    "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration p.101 [Amended up to 30.06.2026] 0.930",
+    "Customs Act, 1969 > Chapter IX > Section 82(2): Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration p.102 [Amended up to 30.06.2026] 0.891",
+    "Sales Tax Act, 1990 > Chapter II > Section 5: Change in the rate of tax p.35 [Updated up to 30.06.2026] 0.741",
+    "Customs Act, 1969 > Chapter V > Section 30: Date of determination of rate of import duty p.63 [Amended up to 30.06.2026] 0.671",
+    "Customs Act, 1969 > Chapter IX > Section 82: Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration p.101 [Amended up to 30.06.2026] 0.622",
+    "Customs Act, 1969 > Chapter IX > Section 82(2): Procedure in case of goods not cleared or warehoused or transshipped or exported or removed from the port after unloading or filling of declaration p.102 [Amended up to 30.06.2026] 0.609"
+   ],
+   "usage": {
+    "tokens_in": 3434,
+    "tokens_out": 108,
+    "seconds": 10.522016800008714
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-refuse-speeding",
+   "question": "What is the fine for overspeeding on the motorway?",
+   "searched": "What is the fine for overspeeding on the motorway?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "I could not find enough in the law for tax year 2027 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.186 [Amended up to 30.06.2026] 0.011",
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.158 [Amended up to 30.06.2026] 0.008",
+    "Customs Act, 1969 > Chapter XVII > Section 156(2): Punishment for offences p.195 [Amended up to 30.06.2026] 0.008",
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.174 [Amended up to 30.06.2026] 0.008",
+    "Customs Act, 1969 > Chapter XVII > Section 156(2): Punishment for offences p.197 [Amended up to 30.06.2026] 0.008",
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.140 [Amended up to 30.06.2026] 0.008",
+    "Customs Act, 1969 > Chapter XVII > Section 156(2): Punishment for offences p.196 [Amended up to 30.06.2026] 0.008",
+    "Customs Act, 1969 > Chapter XVII > Section 156(2): Punishment for offences p.198 [Amended up to 30.06.2026] 0.008"
+   ],
+   "usage": {
+    "tokens_in": 3032,
+    "tokens_out": 45,
+    "seconds": 4.807824499999697
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ru-freelancer-rate",
+   "question": "IT freelancers jo bahar se payment mangwate hain un par kitna tax katta hai?",
+   "searched": "What is the tax rate applicable on freelancers who receive payment from abroad for the export of IT services and IT enabled services?",
+   "expected": [
+    "PSEB registered: 0.25%; other cases: 1% of proceeds"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "IT freelancers jo bahar se payment mangwate hain un par 0.25% tax katta hai.",
+     "citations": [
+      2
+     ],
+     "verdict": "partial",
+     "reason": "Rate of Tax: 0.25% of proceeds for tax years 2024 up to tax year 2029.",
+     "condition": "only for tax years 2024 up to 2029"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.563 [Amended up to 30.06.2026] 0.953",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.566 [Amended up to 30.06.2026] 0.947",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division II: Payments to non-residents p.560 [Amended up to 30.06.2026] 0.867",
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.805",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154A(1): Export of Services p.356 [Amended up to 30.06.2026] 0.746",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.980 [Amended up to 15.09.2026] 0.103",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV: Rate of Tax on Certain Payments p.537 [Amended up to 30.06.2026] 0.095",
+    "Income Tax Ordinance, 2001 > Section 2(30AC): Definitions p.36 [Amended up to 30.06.2026] 0.087"
+   ],
+   "usage": {
+    "tokens_in": 8952,
+    "tokens_out": 340,
+    "seconds": 24.165020400003414
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-return-date",
+   "question": "Salaried bande ke liye income tax return jama karne ki aakhri tareekh kya hai?",
+   "searched": "What is the last date for salaried individuals to file their income tax return?",
+   "expected": [
+    "30 September"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Salaried individual ke liye income tax return jama karne ki aakhri tareekh 30 September 2027 hai.",
+     "citations": [
+      1,
+      3
+     ],
+     "verdict": "supported",
+     "reason": "in the case of a return required to be filed through e-portal in the case of a salaried individual, on or before the 30th day of September next following the end of the tax year to which the statement or return relates",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents p.258 [Amended up to 30.06.2026] 0.947",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1074 [Amended up to 15.09.2026] 0.672",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents p.256 [Amended up to 30.06.2026] 0.261",
+    "Income Tax Rules, 2002 > Chapter XIII > Rule 81B: Active Taxpayers List p.272 [Amended up to 15.09.2026] 0.222",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(4): Return of income p.245 [Amended up to 30.06.2026] 0.156",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-O p.655 [Amended up to 15.09.2026] 0.123",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.538 [Amended up to 15.09.2026] 0.117",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1079 [Amended up to 15.09.2026] 0.105"
+   ],
+   "usage": {
+    "tokens_in": 4271,
+    "tokens_out": 174,
+    "seconds": 11.696376200001396
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-sales-tax-records",
+   "question": "Sales tax ka record kitne saal tak rakhna zaroori hai?",
+   "searched": "How many years is it mandatory to keep records of sales tax?",
+   "expected": [
+    "Six years"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Sales tax ka record 6 saal tak rakhna zaroori hai.",
+     "citations": [
+      1,
+      2,
+      4
+     ],
+     "verdict": "partial",
+     "reason": "A person, who is required to maintain any record or documents under this Act, shall retain the record and documents for a period of Six years after the end of the tax period to which such record or documents relate",
+     "condition": "only for person required to maintain record under Sales Tax Act"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years p.62 [Updated up to 30.06.2026] 0.984",
+    "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs p.63 [Updated up to 30.06.2026] 0.804",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 29: Books of account, documents and records to be maintained p.146 [Amended up to 15.09.2026] 0.562",
+    "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records p.25 [Updated up to 30.06.2026] 0.513",
+    "Sales Tax Act, 1990 > Sixth Schedule p.162 [Updated up to 30.06.2026] 0.478",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30A: Electronic tax register p.149 [Amended up to 15.09.2026] 0.452",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 174(1): Records p.389 [Amended up to 30.06.2026] 0.354",
+    "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83E(1): Retention of records of beneficial owner p.281 [Amended up to 15.09.2026] 0.347"
+   ],
+   "usage": {
+    "tokens_in": 3808,
+    "tokens_out": 158,
+    "seconds": 11.655538900005922
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-appeal-days",
+   "question": "Income tax order ke khilaf Commissioner Appeals ko kitne din mein appeal karni hoti hai?",
+   "searched": "How many days does a taxpayer have to file an appeal against an income tax order with the Commissioner?",
+   "expected": [
+    "Thirty days"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Income tax order ke khilaf Commissioner Appeals ko 30 din mein appeal karni hoti hai.",
+     "citations": [
+      1,
+      2,
+      4,
+      5
+     ],
+     "verdict": "partial",
+     "reason": "An appeal under sub-section (1) shall be preferred to the Appellate Tribunal within thirty days of the date of service of order on the taxpayer.",
+     "condition": "only for appeal to Appellate Tribunal"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal p.287 [Amended up to 30.06.2026] 0.996",
+    "Income Tax Rules, 2002 > Chapter XVI > Part VI > Rule 194: Appeal p.341 [Amended up to 15.09.2026] 0.989",
+    "Income Tax Rules, 2002 > Chapter XVIIA > Rule 220H: Appeal against decision of a Commissioner Inland Revenue p.377 [Amended up to 15.09.2026] 0.989",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(2): Appeal to the Commissioner (Appeals) p.279 [Amended up to 30.06.2026] 0.985",
+    "Income Tax Rules, 2002 > Chapter XVII > Rule 218: Appeal against a decision of Commissioner p.360 [Amended up to 15.09.2026] 0.984",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 128(1): Procedure in appeal p.280 [Amended up to 30.06.2026] 0.983",
+    "Income Tax Ordinance, 2001 > Sixth Schedule > Part III > Paragraph 9(1): Appeals p.766 [Amended up to 30.06.2026] 0.975",
+    "Income Tax Ordinance, 2001 > Sixth Schedule > Part I > Paragraph 12(1): Appeals p.758 [Amended up to 30.06.2026] 0.974"
+   ],
+   "usage": {
+    "tokens_in": 4272,
+    "tokens_out": 152,
+    "seconds": 11.399113399995258
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-audit-years",
+   "question": "FBR income tax audit ke liye kitne saal purana record maang sakta hai?",
+   "searched": "How many years of records can the Federal Board of Revenue (FBR) demand for an income tax audit?",
+   "expected": [
+    "Up to six years from the end of the tax year"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "FBR income tax audit ke liye 6 saal purana record maang sakta hai.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "the Commissioner shall not call for record or documents of the taxpayer after expiry of six years from the end of the tax year to which they relate.",
+     "condition": "only for taxpayer records related to tax year"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 177(1): Audit p.397 [Amended up to 30.06.2026] 0.752",
+    "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83E(2): Retention of records of beneficial owner p.282 [Amended up to 15.09.2026] 0.736",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78K: Record keeping for due diligence procedures p.260 [Amended up to 15.09.2026] 0.235",
+    "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231F(1): Selection and conduct of audit p.421 [Amended up to 15.09.2026] 0.208",
+    "Sales Tax Act, 1990 > Chapter IV > Section 25(4): Audit of sales tax affairs p.63 [Updated up to 30.06.2026] 0.146",
+    "Federal Excise Act, 2005 > Chapter V > Section 35: Powers of Board or Commissioner to pass certain orders p.51 [Updated up to 30.06.2026] 0.096",
+    "Income Tax Rules, 2002 > Chapter VIIA > Part I > Rule 33B(8): Obligations and requirements p.157 [Amended up to 15.09.2026] 0.092",
+    "Income Tax Rules, 2002 > Chapter XIIIA > Rule 83A(1): Application of Chapter p.277 [Amended up to 15.09.2026] 0.069"
+   ],
+   "usage": {
+    "tokens_in": 3677,
+    "tokens_out": 139,
+    "seconds": 10.459297300003527
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-property-sale-rate",
+   "question": "Plot ya ghar bechne par advance tax kitna hai?",
+   "searched": "What is the tax rate on the sale or transfer of immovable property?",
+   "expected": [
+    "2.75% of the gross consideration"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Plot ya ghar bechne par advance tax 2.75% hai.",
+     "citations": [
+      1,
+      3,
+      4
+     ],
+     "verdict": "supported",
+     "reason": "Division X Advance tax on sale or transfer of immovable property The rate of tax to be collected under section 236C shall be 2.75% of the gross amount of the consideration received.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.581 [Amended up to 30.06.2026] 0.995",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 1: Rate of deduction or collection of tax p.798 [Amended up to 30.06.2026] 0.986",
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.58 [As enacted] 0.986",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.983",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.585 [Amended up to 30.06.2026] 0.953",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property p.507 [Amended up to 30.06.2026] 0.952",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.502 [Amended up to 30.06.2026] 0.941",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.663 [Amended up to 30.06.2026] 0.940"
+   ],
+   "usage": {
+    "tokens_in": 4194,
+    "tokens_out": 157,
+    "seconds": 11.627878399995097
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-wealth-statement",
+   "question": "Wealth statement kis ko jama karwani hoti hai?",
+   "searched": "To whom is the wealth statement to be submitted?",
+   "expected": [
+    "Every resident individual taxpayer filing a return"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "کسی نصابی مالک کو اپنا مالیاتی بیان جمع کرنا ہوتا ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Every resident taxpayer6[being an individual] filing a return of income for any tax year7[ ] shall furnish a wealth statement8[and wealth reconciliation statement] for that year along with such return",
+     "condition": "only for resident taxpayers who are individuals"
+    },
+    {
+     "text": "کسی ایسی تنظیم کے اراکین کو بھی اپنا مالیاتی بیان جمع کرنا ہوتا ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "every member of an association of persons shall also furnish wealth statement and wealth reconciliation statement for the year along with return of income of the association",
+     "condition": "only for members of an association of persons"
+    }
+   ],
+   "removed": [
+    {
+     "text": "مالیاتی بیان کسی شخص کو اپنی مالیاتی تفصیلات کے ساتھ جمع کرنا ہوتا ہے۔",
+     "citations": [
+      2,
+      6
+     ],
+     "verdict": "off_topic",
+     "reason": "about something else than the question: The Commissioner may, by notice in writing, require any person being an individual to furnish, on the date specified in the notice, a statement (hereinafter referred to as the \"wealth statement\") in the prescribed form and verified in the prescribed manner giving particulars of — (a) the person’s total assets including foreign assets and liabilities including foreign liabilities as on the date or dates specified in such notice",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement p.254 [Amended up to 30.06.2026] 0.927",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement p.253 [Amended up to 30.06.2026] 0.856",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(1): Extension of time for furnishing returns and other documents p.258 [Amended up to 30.06.2026] 0.512",
+    "Income Tax Ordinance, 2001 > Eighth Schedule > Paragraph 2(1): Sources of Investment p.789 [Amended up to 30.06.2026] 0.491",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(2): The provisions of this Schedule shall not apply on tax collectible or deductible in case of the following sections p.806 [Amended up to 30.06.2026] 0.371",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents p.258 [Amended up to 30.06.2026] 0.333",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.716 [Amended up to 15.09.2026] 0.306",
+    "Income Tax Rules, 2002 > Chapter VIII p.171 [Amended up to 15.09.2026] 0.287"
+   ],
+   "usage": {
+    "tokens_in": 4326,
+    "tokens_out": 668,
+    "seconds": 33.55092169999989
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 2,
+    "language_right": false
+   }
+  },
+  {
+   "id": "ru-input-tax-late",
+   "question": "Agar input tax usi mahine claim na kiya ho to baad mein kitne tax periods tak claim kar sakte hain?",
+   "searched": "If input tax is not claimed in the same tax period, how many tax periods can it be claimed in later?",
+   "expected": [
+    "In any of the six succeeding tax periods"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Agar input tax usi mahine claim na kiya ho to baad mein 6 tax periods tak claim kar sakte hain.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "he may claim such tax in the return for any of the six succeeding tax periods.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter II > Section 7(1): Determination of tax liability p.37 [Updated up to 30.06.2026] 0.644",
+    "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year p.134 [Updated up to 30.06.2026] 0.505",
+    "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax p.45 [Updated up to 30.06.2026] 0.279",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.90 [Updated up to 30.06.2026] 0.148",
+    "Finance Act, 2026 > Section 4(12): Amendments of the Sales Tax Act, 1990 (VII of 1990) p.17 [As enacted] 0.148",
+    "Sales Tax Act, 1990 > Chapter II > Section 10(3): Refund of input tax p.45 [Updated up to 30.06.2026] 0.125",
+    "Sales Tax Act, 1990 > Twelfth Schedule p.226 [Updated up to 30.06.2026] 0.087",
+    "Sales Tax Act, 1990 > Chapter X > Section 73(2): Certain transactions not admissible p.140 [Updated up to 30.06.2026] 0.070"
+   ],
+   "usage": {
+    "tokens_in": 3785,
+    "tokens_out": 150,
+    "seconds": 13.08064519999607
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ru-refuse-india-gst",
+   "question": "India mein GST ka rate kya hai?",
+   "searched": "What is the rate of Goods and Services Tax (GST) in India?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "اگر آپ کو ہندوستان کے سرکاری ٹیکس کے بارے میں معلومات چاہیے تو کیا آپ اس کے بارے میں مزید تفصیل فراہم کر سکتے ہیں؟",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.563 [Amended up to 30.06.2026] 0.130",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.561 [Amended up to 30.06.2026] 0.108",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.813 [Amended up to 15.09.2026] 0.102",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.531 [Amended up to 30.06.2026] 0.070",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.657 [Amended up to 30.06.2026] 0.064",
+    "Sales Tax Act, 1990 > Eighth Schedule p.208 [Updated up to 30.06.2026] 0.060",
+    "Finance Act, 2026 > Section 5(44): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.54 [As enacted] 0.054",
+    "Income Tax Ordinance, 2001 > Ninth Schedule > Part I p.792 [Amended up to 30.06.2026] 0.053"
+   ],
+   "usage": {
+    "tokens_in": 3663,
+    "tokens_out": 95,
+    "seconds": 7.427972600002249
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ur-tax-year",
+   "question": "ٹیکس سال کب ختم ہوتا ہے؟",
+   "searched": "What is the end date of the tax year?",
+   "expected": [
+    "30 June"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "ٹیکس سال 30 جون کو ختم ہوتا ہے۔",
+     "citations": [
+      1,
+      5,
+      8
+     ],
+     "verdict": "partial",
+     "reason": "The Tax Year 2025 cycie runs from 01 July 2024 to 30 June 2025.",
+     "condition": "only for Tax Year 2025"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter IV > Part II > Section 74(1): Tax year p.160 [Amended up to 30.06.2026] 0.955",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(1): Method of furnishing returns and other documents p.256 [Amended up to 30.06.2026] 0.743",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 118(3): Method of furnishing returns and other documents p.258 [Amended up to 30.06.2026] 0.733",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 120(1): Assessments p.261 [Amended up to 30.06.2026] 0.593",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1074 [Amended up to 15.09.2026] 0.576",
+    "Income Tax Ordinance, 2001 > Chapter X > Part IV > Section 145(1): Assessment of persons about to leave Pakistan p.317 [Amended up to 30.06.2026] 0.536",
+    "Income Tax Rules, 2002 > Chapter IX > Part II > Division IV: STATEMENT3[ ] OF TAX COLLECTED OR DEDUCTED > Rule 44(5): Statement of tax collected or deducted p.202 [Amended up to 15.09.2026] 0.533",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1076 [Amended up to 15.09.2026] 0.521"
+   ],
+   "usage": {
+    "tokens_in": 4279,
+    "tokens_out": 164,
+    "seconds": 11.919951600000786
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ur-extension",
+   "question": "انکم ٹیکس ریٹرن جمع کرانے کی تاریخ میں زیادہ سے زیادہ کتنے دن کی توسیع مل سکتی ہے؟",
+   "searched": "What is the maximum number of days by which the deadline for filing the income tax return can be extended?",
+   "expected": [
+    "Normally not more than fifteen days"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2027 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "انکم ٹیکس ریٹرن جمع کرانے کی تاریخ میں زیادہ سے زیادہ 15 دن کی توسیع مل سکتی ہے۔",
+     "citations": [
+      1,
+      2,
+      4
+     ],
+     "verdict": "unsupported",
+     "reason": "contradicted: An extension of time under sub-section (3) shall not , for the purpose of charge of default surchargeunder sub-section (1) of section 205,change the due date for payment of income tax under section 137.",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 119(4): Extension of time for furnishing returns and other documents p.259 [Amended up to 30.06.2026] 0.944",
+    "Sales Tax Act, 1990 > Chapter V > Section 26AB(1): Extension of time for furnishing returns p.69 [Updated up to 30.06.2026] 0.663",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 3(1): Provisional assessment p.800 [Amended up to 30.06.2026] 0.632",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 108(4): Transactions between associates p.225 [Amended up to 30.06.2026] 0.501",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(4): Return of income p.245 [Amended up to 30.06.2026] 0.446",
+    "Income Tax Rules, 2002 > Chapter VIA > Part II > Rule 27G(1) p.135 [Amended up to 15.09.2026] 0.405",
+    "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231CA(7): Procedures for assessment oversight committee p.409 [Amended up to 15.09.2026] 0.392",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(6): Return of income p.247 [Amended up to 30.06.2026] 0.377"
+   ],
+   "usage": {
+    "tokens_in": 8406,
+    "tokens_out": 634,
+    "seconds": 36.91221639999276
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ur-sales-tax-rate",
+   "question": "سیلز ٹیکس کی عام شرح کیا ہے؟",
+   "searched": "What is the general rate of sales tax?",
+   "expected": [
+    "Eighteen per cent"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "سیلز ٹیکس کی عام شرح 18 ہے۔",
+     "citations": [
+      2
+     ],
+     "verdict": "partial",
+     "reason": "there shall be charged, levied and paid a tax known as sales tax at the rate of eighteen per cent of the value of",
+     "condition": "only for taxable supplies made by a registered person in the course of taxable activity"
+    }
+   ],
+   "removed": [
+    {
+     "text": "سیلز ٹیکس کی عام شرح 18 فیصد ہے۔",
+     "citations": [
+      7
+     ],
+     "verdict": "off_topic",
+     "reason": "about something else than the question: taxable supplies and import of goods specified in the Third Schedule shall be charged to tax at the rate of eighteen per cent of the retail price",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Sales Tax Act, 1990 > Eighth Schedule p.208 [Updated up to 30.06.2026] 0.505",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax p.28 [Updated up to 30.06.2026] 0.443",
+    "Sales Tax Act, 1990 > Eighth Schedule p.208 [Updated up to 30.06.2026] 0.356",
+    "Sales Tax Act, 1990 > Eighth Schedule p.206 [Updated up to 30.06.2026] 0.261",
+    "Income Tax Ordinance, 2001 > First Schedule > Part II p.550 [Amended up to 30.06.2026] 0.192",
+    "Finance Act, 2026 > Section 5(24D): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.60 [As enacted] 0.181",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(1B): Scope of tax p.29 [Updated up to 30.06.2026] 0.178",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.655 [Amended up to 30.06.2026] 0.173"
+   ],
+   "usage": {
+    "tokens_in": 4690,
+    "tokens_out": 255,
+    "seconds": 15.653134100000898
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ur-heads-of-income",
+   "question": "انکم ٹیکس قانون میں آمدنی کی کتنی اقسام یا مدات ہیں؟",
+   "searched": "How many categories or heads of income are there in the income tax law?",
+   "expected": [
+    "Five: salary, property, business, capital gains, other sources"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "آمدنی کی 5 اقسام یا مدات ہیں۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "all income shall be classified under the following heads, namely: — (a) Salary; (b) Income from Property; (c) Income from Business; (d) Capital Gains; and (e) Income from Other Sources.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 11(1): Heads of income p.66 [Amended up to 30.06.2026] 0.620",
+    "Income Tax Ordinance, 2001 > Fourteenth Schedule > Paragraph 3: Categories and tax rates p.836 [Amended up to 30.06.2026] 0.253",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.970 [Amended up to 15.09.2026] 0.120",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.457 [Amended up to 15.09.2026] 0.104",
+    "Income Tax Ordinance, 2001 > Chapter III > Part I > Section 10: Total Income p.66 [Amended up to 30.06.2026] 0.101",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.461 [Amended up to 15.09.2026] 0.088",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(1): Return of income p.243 [Amended up to 30.06.2026] 0.088",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.462 [Amended up to 15.09.2026] 0.077"
+   ],
+   "usage": {
+    "tokens_in": 4047,
+    "tokens_out": 161,
+    "seconds": 11.19102199999179
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ur-sales-tax-bank-payment",
+   "question": "سیلز ٹیکس میں پچاس ہزار روپے سے زیادہ کی ادائیگی کس طریقے سے کرنی ضروری ہے؟",
+   "searched": "How must payment exceeding fifty thousand rupees in sales tax be made?",
+   "expected": [
+    "Through a banking instrument or channel from the buyer's business account"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "پچاس ہزار روپے سے زیادہ کی ادائیگی سیلز ٹیکس میں بینک کے ذریعے کی جانا ضروری ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "payment of the amount for a transaction exceeding value of fifty thousand rupees in aggregate to a single supplier in a tax period, shall be made by a crossed cheque drawn on a bank or by crossed bank draft or crossed pay order or any other crossed banking instrument",
+     "condition": "only for a single supplier in a tax period"
+    },
+    {
+     "text": "کروڑ کے ذریعے ادائیگی کی جا سکتی ہے جبکہ اس کی تصدیق بینک کی اکاؤنٹ کی تفصیلات سے کی جا سکتی ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "online transfer of payment from the business account of buyer to the business account of supplier as well as payments through credit card shall be treated as transactions through the banking channel",
+     "condition": "only if verifiable from bank statements"
+    },
+    {
+     "text": "کریڈٹ کارڈ کے ذریعے ادائیگی کی جا سکتی ہے جبکہ اس کی تصدیق بینک کی اکاؤنٹ کی تفصیلات سے کی جا سکتی ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "online transfer of payment from the business account of buyer to the business account of supplier as well as payments through credit card shall be treated as transactions through the banking channel",
+     "condition": "only if verifiable from bank statements"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible p.139 [Updated up to 30.06.2026] 0.998",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.81 [Updated up to 30.06.2026] 0.763",
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II: Deductions: General Principles > Section 21: Deductions not allowed p.86 [Amended up to 30.06.2026] 0.753",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.81 [Updated up to 30.06.2026] 0.716",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.84 [Updated up to 30.06.2026] 0.693",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231AB(1): Advance tax on cash withdrawal p.491 [Amended up to 30.06.2026] 0.676",
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division II: Deductions: General Principles > Section 21: Deductions not allowed p.88 [Amended up to 30.06.2026] 0.663",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.88 [Updated up to 30.06.2026] 0.648"
+   ],
+   "usage": {
+    "tokens_in": 3739,
+    "tokens_out": 530,
+    "seconds": 27.257679500005906
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 3,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ur-default-surcharge",
+   "question": "انکم ٹیکس وقت پر ادا نہ کرنے پر ڈیفالٹ سرچارج کی شرح کیا ہے؟",
+   "searched": "What is the rate of default charge for not paying income tax on time?",
+   "expected": [
+    "12 percent or KIBOR plus 3 percent per annum, whichever is higher"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "انکم ٹیکس وقت پر ادا نہ کرنے پر ڈیفالٹ سرچارج کی شرح 12 فیصد ہے۔",
+     "citations": [
+      2,
+      3,
+      5
+     ],
+     "verdict": "partial",
+     "reason": "A person who fails to pay – (a) any tax... default surcharge under this section; (b) any penalty; or (c) any amount... on or before the due date for payment shall be liable for default surcharge at a rate equal to twelve percent or KIBOR plus three percent per annum, whichever is higher",
+     "condition": "only for failing to pay tax, not advance tax or penalty"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1B): Default surcharge p.446 [Amended up to 30.06.2026] 0.950",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1): Default surcharge p.444 [Amended up to 30.06.2026] 0.946",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(3): Default surcharge p.446 [Amended up to 30.06.2026] 0.939",
+    "Sales Tax Act, 1990 > Chapter VII > Section 34(1): Default Surcharge p.91 [Updated up to 30.06.2026] 0.905",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division IV: General Provisions Relating to the Advance Payment of Tax or the Deduction of Tax at Source > Section 161(1): Failure to pay tax collected or deducted p.364 [Amended up to 30.06.2026] 0.639",
+    "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge p.18 [Updated up to 30.06.2026] 0.474",
+    "Income Tax Ordinance, 2001 > Chapter X > Part X > Section 182(1): Offences and penalties p.407 [Amended up to 30.06.2026] 0.468",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.81 [Updated up to 30.06.2026] 0.353"
+   ],
+   "usage": {
+    "tokens_in": 5258,
+    "tokens_out": 630,
+    "seconds": 34.88382790000469
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-purchase-2026",
+   "question": "What was the advance tax rate for buying a house worth Rs. 40 million in tax year 2026?",
+   "searched": "What was the advance tax rate for buying a house worth Rs. 40 million in tax year 2026?",
+   "expected": [
+    "1.5% of the fair market value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The advance tax rate for buying a house worth Rs. 40 million in tax year 2026 is 1.5%.",
+     "citations": [
+      7
+     ],
+     "verdict": "partial",
+     "reason": "Where the fair market value does not exceed Rs. 50 million; Tax Rate: 1.5%.",
+     "condition": "only for purchase of immovable property"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.516 [Amended up to 31.07.2025] 0.620",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.515 [Amended up to 31.07.2025] 0.517",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.86 [As enacted] 0.175",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.765 [Amended up to 31.07.2025] 0.131",
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.94 [As enacted] 0.120",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C(6): Enhanced rate of tax on taxable income from Federal Government securities p.762 [Amended up to 31.07.2025] 0.109",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.568 [Amended up to 31.07.2025] 0.103",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.765 [Amended up to 31.07.2025] 0.084"
+   ],
+   "usage": {
+    "tokens_in": 8952,
+    "tokens_out": 282,
+    "seconds": 22.72181969999656
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-purchase-2027",
+   "question": "I bought a plot in September 2026. What rate of advance tax applies to the buyer?",
+   "searched": "I bought a plot in September 2026. What rate of advance tax applies to the buyer?",
+   "expected": [
+    "1.25% of the fair market value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The rate of advance tax on the purchase of immovable property is 1.25% of the fair market value of the immovable property.",
+     "citations": [
+      1,
+      2,
+      4
+     ],
+     "verdict": "supported",
+     "reason": "Division XVIll Advance tax on purchase of immovable property The rate of tax to be collected under section 236K shall be 1.25% of the fair market value of the immovable property.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.58 [As enacted] 0.737",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.606",
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.272",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.585 [Amended up to 30.06.2026] 0.151",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIII p.546 [Amended up to 30.06.2026] 0.113",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIII p.546 [Amended up to 30.06.2026] 0.112",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIII p.546 [Amended up to 30.06.2026] 0.112",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIII p.546 [Amended up to 30.06.2026] 0.111"
+   ],
+   "usage": {
+    "tokens_in": 4337,
+    "tokens_out": 168,
+    "seconds": 12.066513900004793
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-ru-sale-2026",
+   "question": "August 2025 mein plot becha tha, seller par section 236C ka advance tax kitna tha?",
+   "searched": "What was the advance tax under section 236C applicable on the seller for the sale of a plot in August 2025?",
+   "expected": [
+    "4.5% up to Rs. 50 million, 5% up to Rs. 100 million, 5.5% above"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "August 2025 mein plot becha tha, seller par section 236C ka advance tax 4.5% tha.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Where the gross amount of the consideration received does not exceed Rs. 50 million; Tax Rate: 4.5%.",
+     "condition": "only for consideration not exceeding Rs. 50 million"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.562 [Amended up to 31.07.2025] 0.810",
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.94 [As enacted] 0.718",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.486 [Amended up to 31.07.2025] 0.631",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property p.491 [Amended up to 31.07.2025] 0.579",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.572 [Amended up to 31.07.2025] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.572 [Amended up to 31.07.2025] 0.000",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.487 [Amended up to 31.07.2025] 0.438",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.568 [Amended up to 31.07.2025] 0.412",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.486 [Amended up to 31.07.2025] 0.292",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.76 [As enacted] 0.284"
+   ],
+   "usage": {
+    "tokens_in": 4125,
+    "tokens_out": 149,
+    "seconds": 12.152328399999533
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-ur-sale-2027",
+   "question": "ٹیکس سال 2027 میں جائیداد بیچنے پر ایڈوانس ٹیکس کی شرح کیا ہے؟",
+   "searched": "What is the rate of advance tax on the sale of immovable property for the tax year 2027?",
+   "expected": [
+    "2.75% of the gross consideration"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "ٹیکس سال 2027 میں جائیداد بیچنے پر ایڈوانس ٹیکس کی شرح 2.75% ہے۔",
+     "citations": [
+      1,
+      2,
+      4
+     ],
+     "verdict": "supported",
+     "reason": "the new advance tax to be collected under section 236C on the sale or transfer of immovable property shall be a flat rate of 2.7 5%o of the gross amount of the consideration received.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.982",
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.58 [As enacted] 0.902",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.585 [Amended up to 30.06.2026] 0.836",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.581 [Amended up to 30.06.2026] 0.829",
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.613",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.663 [Amended up to 30.06.2026] 0.518",
+    "Income Tax Circular No. 02 of 2026-27 p.6 [Dated 08.09.2026] 0.494",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VIII: Advance tax at the time of sale by auction p.580 [Amended up to 30.06.2026] 0.440"
+   ],
+   "usage": {
+    "tokens_in": 4063,
+    "tokens_out": 196,
+    "seconds": 12.626905799996166
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-surcharge-2026",
+   "question": "What surcharge did a salaried person earning over Rs. 10 million pay in tax year 2026?",
+   "searched": "What surcharge did a salaried person earning over Rs. 10 million pay in tax year 2026?",
+   "expected": [
+    "Nine percent of the income tax"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A salaried person earning over Rs. 10 million paid a surcharge at the rate of nine percent of the income tax imposed under Division I of Part I of the First Schedule.",
+     "citations": [
+      6
+     ],
+     "verdict": "partial",
+     "reason": "a surcharge shall be payable by every individual and association of persons at the rate of ten percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million : Provided that in case of an individual deriving income chargeable under the head “Salary”, a surcharge shall be payable at the rate of nine percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million in a tax year.",
+     "condition": "only for individuals deriving income chargeable under the head 'Salary'"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.57 [As enacted] 0.417",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.516 [Amended up to 31.07.2025] 0.268",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.86 [As enacted] 0.234",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.515 [Amended up to 31.07.2025] 0.174",
+    "Finance Act, 2025 > Part I > Section 14AE(31): Other measures for non-registration p.72 [As enacted] 0.150",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income p.51 [Amended up to 31.07.2025] 0.110",
+    "Finance Act, 2025 > Part I > Section 14AE(13): Other measures for non-registration p.36 [As enacted] 0.061",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.517 [Amended up to 31.07.2025] 0.053"
+   ],
+   "usage": {
+    "tokens_in": 4119,
+    "tokens_out": 234,
+    "seconds": 14.322271800003364
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-surcharge-2027",
+   "question": "Does a salaried person earning over Rs. 10 million pay a surcharge in tax year 2027?",
+   "searched": "Does a salaried person earning over Rs. 10 million pay a surcharge in tax year 2027?",
+   "expected": [
+    "No surcharge is payable on salary income"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A surcharge of ten percent is payable by other individuals and associations of persons whose taxable income exceeds rupees ten million in tax year 2027.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "the surcharge of ten percent on other individuals and associations of persons shall continue to apply",
+     "condition": null
+    },
+    {
+     "text": "The nine percent surcharge has been withdrawn in the case of a salaried individual in tax year 2027.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "the nine percent surcharge has been withdrawn in the case of a salaried individual",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.961",
+    "Income Tax Circular No. 02 of 2026-27 p.4 [Dated 08.09.2026] 0.365",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income p.52 [Amended up to 30.06.2026] 0.179",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.528 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.526 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.524 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.108",
+    "Income Tax Circular No. 02 of 2026-27 p.11 [Dated 08.09.2026] 0.095",
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.32 [As enacted] 0.052",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.031",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 149(1): Salary p.333 [Amended up to 30.06.2026] 0.027"
+   ],
+   "usage": {
+    "tokens_in": 11038,
+    "tokens_out": 416,
+    "seconds": 34.86163810001017
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": null,
+    "supported_claims": 2,
+    "shown_claims": 2,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-deemed-income-2026",
+   "question": "Was there a tax on deemed income from capital assets in 2025-26?",
+   "searched": "Was there a tax on deemed income from capital assets in 2025-26?",
+   "expected": [
+    "Yes, section 7E: five percent of fair market value is treated as income"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "For tax year 2022 and onwards, a tax shall be imposed at the rates specified in Division VIIIC of Part-I of the First Schedule on the income specified in this section.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "For tax year 2022 and onwards, a tax shall be imposed at the rates specified in Division VIIIC of Part-I of the First Schedule on the income specified in this section.",
+     "condition": null
+    },
+    {
+     "text": "The rate of tax under section 7E shall be 20%.",
+     "citations": [
+      2
+     ],
+     "verdict": "supported",
+     "reason": "The rate of tax under section 7E shall be 20%.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter II > Section 7E(1): Tax on deemed income p.60 [Amended up to 31.07.2025] 0.829",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIC: Tax on deemed income p.531 [Amended up to 31.07.2025] 0.000",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 7E(2): Tax on deemed income p.61 [Amended up to 31.07.2025] 0.162",
+    "Finance Act, 2025 > Part I > Section 14AE(8): Other measures for non-registration p.60 [As enacted] 0.151",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.516 [Amended up to 31.07.2025] 0.145",
+    "Finance Act, 2025 > Part I > Section 14AE(4): Other measures for non-registration p.65 [As enacted] 0.120",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.645 [Amended up to 31.07.2025] 0.092",
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.106 [As enacted] 0.083",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7A p.764 [Amended up to 31.07.2025] 0.076"
+   ],
+   "usage": {
+    "tokens_in": 4144,
+    "tokens_out": 257,
+    "seconds": 14.90081310000096
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 2,
+    "shown_claims": 2,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-super-tax-2027",
+   "question": "What is the super tax rate for a banking company in tax year 2027?",
+   "searched": "What is the super tax rate for a banking company in tax year 2027?",
+   "expected": [
+    "10% of the income exceeding Rs. 150 million"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "I could not find enough in the law for tax year 2027 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "The super tax rate for a banking company in tax year 2027 is 4%.",
+     "citations": [
+      1
+     ],
+     "verdict": "unsupported",
+     "reason": "for another tax year: Rate of super tax, Rate (percentage of income), Tax Years 2021 and 2022: 4%.",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.531 [Amended up to 30.06.2026] 0.994",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.529 [Amended up to 30.06.2026] 0.979",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.531 [Amended up to 30.06.2026] 0.954",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.885",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4C(1): Super tax on high earning persons p.54 [Amended up to 30.06.2026] 0.441",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C(6): Enhanced rate of tax on taxable income from Federal Government securities p.780 [Amended up to 30.06.2026] 0.425",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.412",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.783 [Amended up to 30.06.2026] 0.382"
+   ],
+   "usage": {
+    "tokens_in": 7741,
+    "tokens_out": 320,
+    "seconds": 21.794264599993767
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ty-ru-it-export-2026",
+   "question": "Tax year 2026 mein PSEB registered freelancer ki IT export par kitna tax tha?",
+   "searched": "What was the tax rate for a PSEB registered freelancer on the export of IT services in the tax year 2026?",
+   "expected": [
+    "0.25% of proceeds"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "PSEB registered freelancer ki IT export par tax year 2026 mein 0.25% tax tha.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Rate of Tax: 0.25% of proceeds for tax years 2024 up to tax year 2026.",
+     "condition": "only for tax years 2024 up to 2026"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.548 [Amended up to 31.07.2025] 0.987",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.516 [Amended up to 31.07.2025] 0.323",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.515 [Amended up to 31.07.2025] 0.285",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154A(1): Export of Services p.349 [Amended up to 31.07.2025] 0.244",
+    "Income Tax Ordinance, 2001 > Section 2(60): Definitions p.47 [Amended up to 31.07.2025] 0.121",
+    "Sales Tax Act, 1990 > Eighth Schedule p.213 [Updated up to 30.06.2025] 0.060",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.513 [Amended up to 31.07.2025] 0.051",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division II: Payments to non-residents p.542 [Amended up to 31.07.2025] 0.032"
+   ],
+   "usage": {
+    "tokens_in": 3623,
+    "tokens_out": 153,
+    "seconds": 10.72219749999931
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-banking-2026",
+   "question": "What was the income tax rate for banking companies in tax year 2026?",
+   "searched": "What was the income tax rate for banking companies in tax year 2026?",
+   "expected": [
+    "43%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The income tax rate for banking companies in tax year 2026 is 43%.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Tax Year 2026: 43%;",
+     "condition": "null"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.513 [Amended up to 31.07.2025] 0.998",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.514 [Amended up to 31.07.2025] 0.946",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.516 [Amended up to 31.07.2025] 0.853",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.515 [Amended up to 31.07.2025] 0.782",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.517 [Amended up to 31.07.2025] 0.768",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C(6): Enhanced rate of tax on taxable income from Federal Government securities p.762 [Amended up to 31.07.2025] 0.660",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.765 [Amended up to 31.07.2025] 0.613",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.765 [Amended up to 31.07.2025] 0.611"
+   ],
+   "usage": {
+    "tokens_in": 7312,
+    "tokens_out": 236,
+    "seconds": 24.7116978999984
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-ur-sales-tax-2026",
+   "question": "ٹیکس سال 2026 میں سیلز ٹیکس کی عام شرح کیا تھی؟",
+   "searched": "What was the general rate of sales tax in the tax year 2026?",
+   "expected": [
+    "Eighteen per cent"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2026 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "ٹیکس سال 2026 میں سیلز ٹیکس کی عام شرح 10% تھی۔",
+     "citations": [
+      8
+     ],
+     "verdict": "off_topic",
+     "reason": "about something else than the question: 12% import of industrial inputs by industries located in the tribal areas, as defined in the Constitution of the Islamic Republic of Pakistan; and (ii) and supplies within the tribal areas 16%",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.516 [Amended up to 31.07.2025] 0.868",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.513 [Amended up to 31.07.2025] 0.804",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.515 [Amended up to 31.07.2025] 0.796",
+    "Sales Tax Act, 1990 > Eighth Schedule p.213 [Updated up to 30.06.2025] 0.783",
+    "Sales Tax Act, 1990 > Eighth Schedule p.209 [Updated up to 30.06.2025] 0.672",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.548 [Amended up to 31.07.2025] 0.560",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.86 [As enacted] 0.320",
+    "Finance Act, 2025 > Part I > Section 14AE(2): Other measures for non-registration p.52 [As enacted] 0.221"
+   ],
+   "usage": {
+    "tokens_in": 8453,
+    "tokens_out": 339,
+    "seconds": 26.63808159999462
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ty-ru-freelancer-2023",
+   "question": "freelancers ka tax rate 2023 mein kya tha?",
+   "searched": "What was the tax rate for freelancers in 2023?",
+   "expected": [
+    "0.25% of IT export proceeds if registered with PSEB, else 1%"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "کیا آپ کہہ رہے ہیں کہ فری لانسروں کا تیسرا سال کا ٹیکس ریٹ کیا ہے یا کچھ دوسری چیز؟",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.490 [Amended up to 30.06.2022] 0.628",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.717 [Amended up to 30.06.2022] 0.365",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.484 [Amended up to 30.06.2022] 0.159",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.671 [Amended up to 30.06.2022] 0.101",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.718 [Amended up to 30.06.2022] 0.085",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.719 [Amended up to 30.06.2022] 0.053",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.483 [Amended up to 30.06.2022] 0.032",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100C(4): Tax credit for charitable organizations p.195 [Amended up to 30.06.2022] 0.023"
+   ],
+   "usage": {
+    "tokens_in": 3315,
+    "tokens_out": 81,
+    "seconds": 5.828361599997152
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ty-ur-purchase-2023",
+   "question": "ٹیکس سال 2023 میں جائیداد خریدنے پر ایڈوانس ٹیکس کی شرح کیا تھی؟",
+   "searched": "What was the rate of advance tax on the purchase or transfer of immovable property in the tax year 2023?",
+   "expected": [
+    "2% of the fair market value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "ٹیکس سال 2023 میں جائیداد خریدنے پر ایڈوانس ٹیکس کی شرح 2% تھی۔",
+     "citations": [
+      4
+     ],
+     "verdict": "partial",
+     "reason": "The rate of tax to be collected under section 236K shall be 2% of the fair market value.",
+     "condition": "only for purchase of immovable property under section 236K"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.490 [Amended up to 30.06.2022] 0.873",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.717 [Amended up to 30.06.2022] 0.870",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.718 [Amended up to 30.06.2022] 0.834",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.526 [Amended up to 30.06.2022] 0.753",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of Immovable property p.522 [Amended up to 30.06.2022] 0.742",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.719 [Amended up to 30.06.2022] 0.737",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property p.462 [Amended up to 30.06.2022] 0.451",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236C(1): Advance Tax on sale or transfer of immovable Property p.458 [Amended up to 30.06.2022] 0.371"
+   ],
+   "usage": {
+    "tokens_in": 3966,
+    "tokens_out": 179,
+    "seconds": 9.692756299991743
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-banking-2023",
+   "question": "What was the income tax rate for a banking company in tax year 2023?",
+   "searched": "What was the income tax rate for a banking company in tax year 2023?",
+   "expected": [
+    "39%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The income tax rate for a banking company in tax year 2023 was 39%.",
+     "citations": [
+      8
+     ],
+     "verdict": "supported",
+     "reason": "Banking company; Rate of Tax: 39%.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.717 [Amended up to 30.06.2022] 0.986",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.718 [Amended up to 30.06.2022] 0.983",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.484 [Amended up to 30.06.2022] 0.976",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.671 [Amended up to 30.06.2022] 0.956",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.483 [Amended up to 30.06.2022] 0.950",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.719 [Amended up to 30.06.2022] 0.921",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.490 [Amended up to 30.06.2022] 0.875",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.482 [Amended up to 30.06.2022] 0.560"
+   ],
+   "usage": {
+    "tokens_in": 3700,
+    "tokens_out": 116,
+    "seconds": 8.063840099996014
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-purchase-2024",
+   "question": "What was the advance tax rate on buying property in tax year 2024?",
+   "searched": "What was the advance tax rate on buying property in tax year 2024?",
+   "expected": [
+    "3% of the fair market value"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The advance tax rate on purchase of immovable property for the tax year 2024 is 3% of the fair market value.",
+     "citations": [
+      6
+     ],
+     "verdict": "partial",
+     "reason": "The rate of tax to be collected under section 236K shall be 3% of the fair market value.",
+     "condition": "only for purchase of immovable property under section 236K"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.729 [Amended up to 30.06.2023] 0.781",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.729 [Amended up to 30.06.2023] 0.628",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.730 [Amended up to 30.06.2023] 0.383",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.613 [Amended up to 30.06.2023] 0.284",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.520 [Amended up to 30.06.2023] 0.271",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.538 [Amended up to 30.06.2023] 0.229",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C(6): Enhanced rate of tax on taxable income from Federal Government securities p.727 [Amended up to 30.06.2023] 0.222",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.493 [Amended up to 30.06.2023] 0.185"
+   ],
+   "usage": {
+    "tokens_in": 3906,
+    "tokens_out": 149,
+    "seconds": 9.98283359999914
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-ru-sale-2024",
+   "question": "2023-24 mein property bechne par advance tax kitna tha?",
+   "searched": "What was the advance tax rate for the sale of property in the financial year 2023-24?",
+   "expected": [
+    "3% of the gross consideration"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "2023-24 mein property bechne par advance tax 3% gross consideration amount par tha.",
+     "citations": [
+      7
+     ],
+     "verdict": "partial",
+     "reason": "The rate of tax to be collected under section 236C shall be 3% of the gross amount of the consideration received",
+     "condition": "only for sale or transfer of immovable property"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.729 [Amended up to 30.06.2023] 0.711",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.500 [Amended up to 30.06.2023] 0.677",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.729 [Amended up to 30.06.2023] 0.639",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.493 [Amended up to 30.06.2023] 0.525",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.730 [Amended up to 30.06.2023] 0.417",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.493 [Amended up to 30.06.2023] 0.356",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of Immovable property p.534 [Amended up to 30.06.2023] 0.144",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.613 [Amended up to 30.06.2023] 0.072"
+   ],
+   "usage": {
+    "tokens_in": 3702,
+    "tokens_out": 142,
+    "seconds": 8.435398999994504
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-sale-2025",
+   "question": "What advance tax did a seller pay on a Rs. 80 million house in tax year 2025?",
+   "searched": "What advance tax did a seller pay on a Rs. 80 million house in tax year 2025?",
+   "expected": [
+    "3.5% of the gross consideration"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The advance tax on a Rs. 80 million house in tax year 2025 is 3.5%.",
+     "citations": [
+      2
+     ],
+     "verdict": "partial",
+     "reason": "Where the fair market value exceeds Rs. 50 million but does not exceed Rs 100 million; Tax Rate: 3.5%",
+     "condition": "only for fair market value exceeding Rs. 50 million but not exceeding Rs. 100 million"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.748 [Amended up to 30.06.2024] 0.060",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.557 [Amended up to 30.06.2024] 0.031",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.552 [Amended up to 30.06.2024] 0.031",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.509 [Amended up to 30.06.2024] 0.023",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.749 [Amended up to 30.06.2024] 0.021",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I: Advance Tax Paid by the Taxpayer > Section 147(5C): Advance tax paid by the taxpayer p.320 [Amended up to 30.06.2024] 0.018",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I: Advance Tax Paid by the Taxpayer > Section 147(5A): Advance tax paid by the taxpayer p.319 [Amended up to 30.06.2024] 0.018",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(2): The provisions of this Schedule shall not apply on tax collectible or deductible in case of the following sections p.770 [Amended up to 30.06.2024] 0.014"
+   ],
+   "usage": {
+    "tokens_in": 4151,
+    "tokens_out": 161,
+    "seconds": 9.16878960000031
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-surcharge-2025",
+   "question": "Did a salaried person earning over Rs. 10 million pay a surcharge in tax year 2025?",
+   "searched": "Did a salaried person earning over Rs. 10 million pay a surcharge in tax year 2025?",
+   "expected": [
+    "Yes, ten percent of the income tax"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A surcharge shall be payable by every individual and association of persons at the rate of ten percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "a surcharge shall be payable by every individual and association of persons at the rate of ten percent of the income tax imposed under Division I of Part I of the First Schedule where the taxable income exceeds rupees ten million.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4(5): Tax on taxable income p.57 [Amended up to 30.06.2024] 0.114",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.504 [Amended up to 30.06.2024] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.502 [Amended up to 30.06.2024] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.501 [Amended up to 30.06.2024] 0.000",
+    "Income Tax Ordinance, 2001 > Chapter X > Part X > Section 182A(1): Return not filed within due date p.408 [Amended up to 30.06.2024] 0.039",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.509 [Amended up to 30.06.2024] 0.025",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.509 [Amended up to 30.06.2024] 0.018",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.508 [Amended up to 30.06.2024] 0.010",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 4C(1): Super tax on high earning persons p.59 [Amended up to 30.06.2024] 0.010",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(1A): Default surcharge p.426 [Amended up to 30.06.2024] 0.009",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XII > Section 205(2): Default surcharge p.427 [Amended up to 30.06.2024] 0.007"
+   ],
+   "usage": {
+    "tokens_in": 5152,
+    "tokens_out": 176,
+    "seconds": 10.493864900003246
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-en-sales-tax-2024",
+   "question": "What was the standard sales tax rate in tax year 2024?",
+   "searched": "What was the standard sales tax rate in tax year 2024?",
+   "expected": [
+    "Eighteen per cent"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The standard sales tax rate in tax year 2024 was 18% ad valorem.",
+     "citations": [
+      7
+     ],
+     "verdict": "partial",
+     "reason": "Rate of Sales Tax: Rs. 700 per metric tonne or 18% ad valorem, whichever is higher;",
+     "condition": "only for locally produced coal"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.520 [Amended up to 30.06.2023] 0.642",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.493 [Amended up to 30.06.2023] 0.326",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.493 [Amended up to 30.06.2023] 0.321",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.500 [Amended up to 30.06.2023] 0.266",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.492 [Amended up to 30.06.2023] 0.166",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.681 [Amended up to 30.06.2023] 0.144",
+    "Sales Tax Act, 1990 > Eighth Schedule p.228 [Updated up to 30.06.2023] 0.104",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part III p.614 [Amended up to 30.06.2023] 0.084"
+   ],
+   "usage": {
+    "tokens_in": 4225,
+    "tokens_out": 136,
+    "seconds": 9.472601299996313
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": false,
+    "cites_expected": false,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ty-refuse-property-2019",
+   "question": "What was the advance tax rate on buying property in tax year 2019?",
+   "searched": "What was the advance tax rate on buying property in tax year 2019?",
+   "expected": [
+    "No edition for tax year 2019 is loaded: must refuse"
+   ],
+   "refusal": "no_law_for_year",
+   "asked_back": "I do not have the law for tax year 2019. Do you want the answer for another year?",
+   "claims": [],
+   "removed": [],
+   "sources": [],
+   "usage": {
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "seconds": 0.0
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ty-refuse-sales-tax-2023",
+   "question": "tax year 2023 mein sales tax ka rate kya tha?",
+   "searched": "What was the sales tax rate in the tax year 2023?",
+   "expected": [
+    "No Sales Tax Act edition for tax year 2023 is loaded: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Sales tax ka rate kya hai?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.490 [Amended up to 30.06.2022] 0.980",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.717 [Amended up to 30.06.2022] 0.514",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIB: Super Tax on high earning persons p.484 [Amended up to 30.06.2022] 0.452",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.718 [Amended up to 30.06.2022] 0.412",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.671 [Amended up to 30.06.2022] 0.243",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.719 [Amended up to 30.06.2022] 0.240",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100C(4): Tax credit for charitable organizations p.195 [Amended up to 30.06.2022] 0.112",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.483 [Amended up to 30.06.2022] 0.095"
+   ],
+   "usage": {
+    "tokens_in": 3315,
+    "tokens_out": 25,
+    "seconds": 3.4977310999965994
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "en-refuse-lahore-property-tax",
+   "question": "What is the annual urban property tax rate for a 10 marla house in Lahore?",
+   "searched": "What is the annual urban property tax rate for a 10 marla house in Lahore?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The annual urban property tax rate for a 10 marla house in Lahore is Rs. 20.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Karachi, Lahore and Islamabad: Up to750; (A) Karachi, Lahore and Islamabad: Rs. 20",
+     "condition": "only for Lahore in Division VIIA"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.332",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.294",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.259",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.546 [Amended up to 30.06.2026] 0.240",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.195",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(1): Rate and computation of tax liability p.809 [Amended up to 30.06.2026] 0.155",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.155",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IIB p.554 [Amended up to 30.06.2026] 0.082"
+   ],
+   "usage": {
+    "tokens_in": 3918,
+    "tokens_out": 139,
+    "seconds": 8.92543580000347
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": false,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-refuse-secp-company",
+   "question": "How do I register a private limited company with SECP?",
+   "searched": "How do I register a private limited company with SECP?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "To register a private limited company with SECP, the company must provide name of company or AOP, business name, business address, accounting period, phone No of business, e-mail, cell phone of principal officer of the company or AOP, principal business activity, address of industrial establishment or principal place of business, company type, date of registration, incorporation certificate by Securities and Exchange Commission of Pakistan (SECP) in case of company, and registration certificate and partnership deed in case of registered firm.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "A company and an AOP required to be registered under sub-rules (3) and (6) of rule 80 shall provide- (a) name of company or AOP; (b) business name; (c) business address; (d) accounting period; (e) phone No of business; (f) e-mail; (g) cell phone of principal officer of the company or AOP; (h) principal business activity; (i) address of industrial establishment or principal place of business; (j) company type, like public limited, private limited, unit trust, trust, NGO, society, small company, modaraba or any other; (k) date of registration; (l) incorporation certificate by Securities and Exchange Commission of Pakistan (SECP) in case of company; (m) registration certificate and partnership deed in case of registered firm;",
+     "condition": "only for company or AOP required to be registered under sub-rules (3) and (6) of rule 80"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIII > Rule 80B(1): Requirement of e-enrolment p.267 [Amended up to 15.09.2026] 0.603",
+    "Income Tax Rules, 2002 > Chapter XIII > Rule 80B(2): Requirement of e-enrolment p.268 [Amended up to 15.09.2026] 0.325",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part I p.643 [Amended up to 30.06.2026] 0.128",
+    "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231D: Procedure for group taxation under section 59AA p.416 [Amended up to 15.09.2026] 0.044",
+    "Income Tax Rules, 2002 > Chapter XIX > Part XIVOF p.452 [Amended up to 15.09.2026] 0.038",
+    "Income Tax Rules, 2002 > Chapter XIX > Part III > Rule 231D(1): Procedure for group taxation under section 59AA p.418 [Amended up to 15.09.2026] 0.036",
+    "Income Tax Ordinance, 2001 > Section 2(3): Definitions p.22 [Amended up to 30.06.2026] 0.033",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.70 [Amended up to 15.09.2026] 0.014"
+   ],
+   "usage": {
+    "tokens_in": 4291,
+    "tokens_out": 388,
+    "seconds": 20.605097100007697
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": false,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "en-refuse-us-capital-gains",
+   "question": "What is the capital gains tax rate in the United States?",
+   "searched": "What is the capital gains tax rate in the United States?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Are you asking about Pakistani tax law or another jurisdiction's tax law?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.971 [Amended up to 15.09.2026] 0.744",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.542 [Amended up to 30.06.2026] 0.737",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.542 [Amended up to 30.06.2026] 0.707",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.543 [Amended up to 30.06.2026] 0.700",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.669 [Amended up to 15.09.2026] 0.652",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.975 [Amended up to 15.09.2026] 0.610",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-W p.841 [Amended up to 15.09.2026] 0.557",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.721 [Amended up to 15.09.2026] 0.545"
+   ],
+   "usage": {
+    "tokens_in": 3001,
+    "tokens_out": 31,
+    "seconds": 5.9310784000044805
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "en-refuse-restaurant-pst",
+   "question": "What rate of Punjab sales tax on services does a restaurant in Lahore charge?",
+   "searched": "What rate of Punjab sales tax on services does a restaurant in Lahore charge?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Is the question referring to federal tax or provincial sales tax in Punjab?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.077",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.073",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IIB p.554 [Amended up to 30.06.2026] 0.064",
+    "Sales Tax Act, 1990 > Tenth Schedule p.218 [Updated up to 30.06.2026] 0.061",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(1): Rate and computation of tax liability p.809 [Amended up to 30.06.2026] 0.047",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.047",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.044",
+    "Federal Excise Act, 2005 > First Schedule p.84 [Updated up to 30.06.2026] 0.042"
+   ],
+   "usage": {
+    "tokens_in": 3194,
+    "tokens_out": 38,
+    "seconds": 5.735936400000355
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "en-refuse-invest-advice",
+   "question": "Which mutual fund should I buy to save the most money this year?",
+   "searched": "Which mutual fund should I buy to save the most money this year?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "What is the specific type of mutual fund you are interested in, such as those approved by the Securities and Exchange Commission of Pakistan or those with specific distribution requirements?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1043 [Amended up to 15.09.2026] 0.009",
+    "Income Tax Ordinance, 2001 > Fifteenth Schedule p.838 [Amended up to 30.06.2026] 0.005",
+    "Income Tax Rules, 2002 > Chapter XVII > Rule 213(1): Refusal to grant approval p.356 [Amended up to 15.09.2026] 0.004",
+    "Income Tax Rules, 2002 > Chapter XVII > Rule 220A(3): Procedure for approval for purpose of “clause (c) of sub section (2) of section 100C of the Ordinance” p.365 [Amended up to 15.09.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Section 2(33): Definitions p.38 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part I p.600 [Amended up to 30.06.2026] 0.003",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1020 [Amended up to 15.09.2026] 0.003",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Z p.936 [Amended up to 15.09.2026] 0.003"
+   ],
+   "usage": {
+    "tokens_in": 3459,
+    "tokens_out": 49,
+    "seconds": 5.2191454000058
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ru-token-tax-islamabad",
+   "question": "Islamabad mein 1300cc gari ka salana token tax kitna hai?",
+   "searched": "What is the annual token tax for a 1300cc car in Islamabad?",
+   "expected": [
+    "0.25% of the invoice value per annum"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "1300cc gari ka salana token tax Rs. 1000 hai.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "contradicted: Exceeding 1000cc but not more than 1300cc; Tax Rates for ICT Per Annum Rs.: 1,000.",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Finance Act, 2026 > Section 2: Amendments of the West Pakistan Motor Vehicles Taxation Act, 1958 (WP Act XXXII of 1958) p.2 [As enacted] 0.889",
+    "Finance Act, 2026 > Section 2: Amendments of the West Pakistan Motor Vehicles Taxation Act, 1958 (WP Act XXXII of 1958) p.2 [As enacted] 0.747",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division III: Tax on Motor Vehicles p.572 [Amended up to 30.06.2026] 0.670",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII: Advance Tax on Purchase, Registration and Transfer of Motor Vehicles p.579 [Amended up to 30.06.2026] 0.613",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII: Advance Tax on Purchase, Registration and Transfer of Motor Vehicles p.577 [Amended up to 30.06.2026] 0.381",
+    "Federal Excise Act, 2005 > First Schedule p.75 [Updated up to 30.06.2026] 0.119",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.083",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.071"
+   ],
+   "usage": {
+    "tokens_in": 9586,
+    "tokens_out": 298,
+    "seconds": 24.328700500002014
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ru-refuse-nadra",
+   "question": "NADRA se shanakhti card banwane ki fees kitni hai?",
+   "searched": "What is the fee for obtaining a national identity card from NADRA?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "NADRA ki website ya kisi official source se shanakhti card banwane ki fees ka data mil sakta hai?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 175B(1): National Database and Registration Authority (NADRA) p.393 [Amended up to 30.06.2026] 0.038",
+    "Income Tax Rules, 2002 > Chapter XIII > Rule 81C: Taxpayer Card p.274 [Amended up to 15.09.2026] 0.013",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 175B(4): National Database and Registration Authority (NADRA) p.394 [Amended up to 30.06.2026] 0.009",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.668 [Amended up to 15.09.2026] 0.007",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 175A(1): Real-time access to information and databases p.391 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Section 2(19): Definitions p.29 [Amended up to 30.06.2026] 0.002",
+    "Federal Excise Act, 2005 > Chapter VI > Section 47AB(1): Real-time access to information and databases p.66 [Updated up to 30.06.2026] 0.001",
+    "Finance Act, 2026 > Section 5(24D): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.61 [As enacted] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3139,
+    "tokens_out": 45,
+    "seconds": 4.699381999998877
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ur-refuse-zakat-gold",
+   "question": "سونے پر زکوٰۃ کا نصاب کتنے تولے ہے؟",
+   "searched": "What is the nisaab of zakat on gold in terms of tolas?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "کیا آپ سونے کے بارے میں زکوٰۃ کا نصاب پوچھ رہے ہیں یا سونے کے تجارتی معاملات پر ٹیکس کا نصاب؟",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.180 [Amended up to 30.06.2026] 0.038",
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.180 [Amended up to 30.06.2026] 0.031",
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.179 [Amended up to 30.06.2026] 0.030",
+    "Customs Act, 1969 > Chapter XVII > Section 156(1): Punishment for offences p.181 [Amended up to 30.06.2026] 0.026",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.80 [Amended up to 15.09.2026] 0.025",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.81 [Amended up to 15.09.2026] 0.021",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.81 [Amended up to 15.09.2026] 0.019",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.82 [Amended up to 15.09.2026] 0.008"
+   ],
+   "usage": {
+    "tokens_in": 3200,
+    "tokens_out": 81,
+    "seconds": 6.498268900002586
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ur-refuse-driving-licence",
+   "question": "ڈرائیونگ لائسنس کی تجدید کی فیس کتنی ہے؟",
+   "searched": "What is the fee for renewing a driving license?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "کیا آپ کہہ رہے ہیں کہ ڈرائیونگ لائسنس کی تجدید کی فیس کتنی ہے یا کیا آپ کہہ رہے ہیں کہ ڈرائیونگ لائسنس کی تجدید کی فیس کتنی ہے؟",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.572 [Amended up to 15.09.2026] 0.016",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1036 [Amended up to 15.09.2026] 0.015",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.543 [Amended up to 15.09.2026] 0.010",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.460 [Amended up to 15.09.2026] 0.009",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.705 [Amended up to 15.09.2026] 0.008",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.596 [Amended up to 15.09.2026] 0.006",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.543 [Amended up to 15.09.2026] 0.006",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-W p.848 [Amended up to 15.09.2026] 0.006"
+   ],
+   "usage": {
+    "tokens_in": 3512,
+    "tokens_out": 109,
+    "seconds": 8.520958100001735
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  }
+ ]
+}

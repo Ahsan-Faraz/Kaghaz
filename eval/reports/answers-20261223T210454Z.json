@@ -1,0 +1,1329 @@
+{
+ "config": {
+  "git_sha": "78e18d2",
+  "as_of": "2026-12-22",
+  "llm": "ollama/qwen3:8b",
+  "answer_prompt": 3,
+  "verify_prompt": 3,
+  "rewrite_prompt": 1,
+  "sources": 8,
+  "rerank_candidates": 50,
+  "min_score": 0.0,
+  "reranker_model": "BAAI/bge-reranker-v2-m3@953dc6f6",
+  "indexed_chunks": "9615, built 2026-12-23T11:30:30Z",
+  "golden_cases": 28
+ },
+ "cases": [
+  {
+   "id": "rt-en-card-abroad",
+   "question": "What advance tax is collected when I pay a foreign website with my credit card?",
+   "searched": "What advance tax is collected when I pay a foreign website with my credit card?",
+   "expected": [
+    "0.5% of the amount remitted abroad"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Advance tax of 0.5% is collected on the gross amount remitted abroad through credit card transactions.",
+     "citations": [
+      2,
+      5
+     ],
+     "verdict": "supported",
+     "reason": "The rate of tax to be deducted under section 236Y shall be 0.5% of the gross amount remitted abroad.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236Y: Advance tax on persons remitting amounts abroad through credit or debit or prepaid cards p.512 [Amended up to 30.06.2026] 0.693",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XXVII: Advance tax on amount remitted abroad through credit, debit or prepaid cards p.590 [Amended up to 30.06.2026] 0.597",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236(1): Telephone and internet users p.500 [Amended up to 30.06.2026] 0.326",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division V: Telephone users p.575 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.096",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236O: Advance tax under this chapter p.509 [Amended up to 30.06.2026] 0.073",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 153(2): Payments for goods, services and contracts p.348 [Amended up to 30.06.2026] 0.054",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(1): Advance tax on purchase or transfer of immovable property p.507 [Amended up to 30.06.2026] 0.039",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231C(1): Advance tax on foreign domestic workers p.494 [Amended up to 30.06.2026] 0.031"
+   ],
+   "usage": {
+    "tokens_in": 3479,
+    "tokens_out": 144,
+    "seconds": 9.58188140000857
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-card-abroad-2026",
+   "question": "Tax year 2026 mein credit card se bahar ke mulk payment karne par kitna advance tax tha?",
+   "searched": "What was the advance tax rate for payments made to foreign countries via credit card in the tax year 2026?",
+   "expected": [
+    "5% of the amount remitted abroad"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Credit card se bahar ke mulk payment karne par advance tax 5% tha.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "The rate of tax to be deducted under section 236Y shall be 5% of the gross amount remitted abroad.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XXVII: Advance tax on amount remitted abroad through credit, debit or prepaid cards p.573 [Amended up to 31.07.2025] 0.414",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236Y: Advance tax on persons remitting amounts abroad through credit or debit or prepaid cards p.497 [Amended up to 31.07.2025] 0.098",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7D: Reduced rate of tax on additional advances for micro, small and medium enterprises p.765 [Amended up to 31.07.2025] 0.096",
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.94 [As enacted] 0.086",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.766 [Amended up to 31.07.2025] 0.083",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.765 [Amended up to 31.07.2025] 0.050",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I: Advance Tax Paid by the Taxpayer > Section 147(6C): Advance tax paid by the taxpayer p.321 [Amended up to 31.07.2025] 0.028",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.713 [Amended up to 31.07.2025] 0.022"
+   ],
+   "usage": {
+    "tokens_in": 3377,
+    "tokens_out": 138,
+    "seconds": 8.840764300002775
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ur-social-media",
+   "question": "سوشل میڈیا پلیٹ فارم سے ہونے والی آمدنی پر کتنا ود ہولڈنگ ٹیکس کٹتا ہے؟",
+   "searched": "What is the rate of withholding tax applicable on income earned from social media platforms?",
+   "expected": [
+    "5%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "سوشل میڈیا پلیٹ فارم سے ہونے والی آمدنی پر 5 فیصد ود ہولڈنگ ٹیکس کٹتا ہے۔",
+     "citations": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "verdict": "supported",
+     "reason": "Division IIIAB Withholding Tax on Revenues Received from Social Media Platforms The rate of tax to be deducted under section 154B shall be 5%.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IIIAB: Withholding Tax on Revenues Received from Social Media Platforms p.565 [Amended up to 30.06.2026] 0.997",
+    "Finance Act, 2026 > Section 5(2): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.56 [As enacted] 0.985",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154B: Withholding tax on revenues received from social media platforms p.357 [Amended up to 30.06.2026] 0.981",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.958",
+    "Finance Act, 2026 > Section 5(1DA): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.43 [As enacted] 0.905",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 152(1B): Payments to non-residents p.338 [Amended up to 30.06.2026] 0.114",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.564 [Amended up to 30.06.2026] 0.104",
+    "Finance Act, 2026 > Section 5(4): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.33 [As enacted] 0.100"
+   ],
+   "usage": {
+    "tokens_in": 4943,
+    "tokens_out": 194,
+    "seconds": 12.1667646999922
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-rent-500k",
+   "question": "A company pays me rent of Rs. 500,000 a year for my shop. How much tax does it deduct?",
+   "searched": "A company pays me rent of Rs. 500,000 a year for my shop. How much tax does it deduct?",
+   "expected": [
+    "5 per cent of the amount exceeding Rs. 300,000"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The rate of tax to be deducted under section 155, in the case of company, is 15% of the gross amount of rent.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "The rate of tax to be deducted under section 155, in the case of company shall be 15% of the gross amount of rent",
+     "condition": "only for company, not for individual or association of persons"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division V: Income from Property p.567 [Amended up to 30.06.2026] 0.630",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 155(1): Rent of immoveable property p.358 [Amended up to 30.06.2026] 0.247",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.972 [Amended up to 15.09.2026] 0.133",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division II: Payments to non-residents p.559 [Amended up to 30.06.2026] 0.075",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.972 [Amended up to 15.09.2026] 0.063",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30 p.147 [Amended up to 15.09.2026] 0.058",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.813 [Amended up to 15.09.2026] 0.045",
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division III: Deductions: Special Provisions > Section 28(1): Profit on debt, financial costs and lease payments p.99 [Amended up to 30.06.2026] 0.040"
+   ],
+   "usage": {
+    "tokens_in": 4414,
+    "tokens_out": 156,
+    "seconds": 10.713232900001458
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-goods-export",
+   "question": "Maal export karne par export ki raqam se kitna tax katta hai?",
+   "searched": "What is the tax rate applicable on the export of goods based on the value of the export?",
+   "expected": [
+    "1.25% of the proceeds"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Export par tax katta 1.25% hai.",
+     "citations": [
+      3
+     ],
+     "verdict": "partial",
+     "reason": "The rate of tax to be deducted under sub-sections (1), (3), (3A), (3B) or (3C) of section 154 shall be 1.25% of the proceeds of the export.",
+     "condition": "only for sub-sections (1), (3), (3A), (3B) or (3C) of section 154"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154(3C): Exports p.355 [Amended up to 30.06.2026] 0.838",
+    "Sales Tax Act, 1990 > Chapter II > Section 4: Zero rating p.34 [Updated up to 30.06.2026] 0.732",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IV: Exports p.566 [Amended up to 30.06.2026] 0.705",
+    "Federal Excise Act, 2005 > Chapter II > Section 10: Applicable value and rate of duty p.19 [Updated up to 30.06.2026] 0.685",
+    "Customs Act, 1969 > Chapter V > Section 31: Date for determination of rate of 66A[duty on goods exported] p.65 [Amended up to 30.06.2026] 0.629",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154(1): Exports p.354 [Amended up to 30.06.2026] 0.396",
+    "Customs Act, 1969 > Chapter XV > Section 145: Rate of duty in respect of goods imported or exported by post or by courier p.130 [Amended up to 30.06.2026] 0.266",
+    "Customs Act, 1969 > Chapter V > Section 18(1): Goods dutiable p.45 [Amended up to 30.06.2026] 0.245"
+   ],
+   "usage": {
+    "tokens_in": 2989,
+    "tokens_out": 175,
+    "seconds": 14.109340200004226
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-goods-export-2026",
+   "question": "What tax was deducted from the proceeds of exporting goods in tax year 2026?",
+   "searched": "What tax was deducted from the proceeds of exporting goods in tax year 2026?",
+   "expected": [
+    "1% of the proceeds"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The tax deducted from the proceeds of exporting goods in tax year 2026 was 1%.",
+     "citations": [
+      1,
+      2,
+      7,
+      8
+     ],
+     "verdict": "supported",
+     "reason": "The rate of tax to be deducted under sub-sections (1), (3), (3A), (3B) or (3C) of section 154 shall be 1% of the proceeds of the export.",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.548 [Amended up to 31.07.2025] 0.901",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154(1): Exports p.347 [Amended up to 31.07.2025] 0.401",
+    "Sales Tax Act, 1990 > Eighth Schedule p.213 [Updated up to 30.06.2025] 0.316",
+    "Finance Act, 2025 > Part I > Section 14AE(1): Other measures for non-registration p.57 [As enacted] 0.202",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I: Advance Tax Paid by the Taxpayer > Section 147(6C): Advance tax paid by the taxpayer p.321 [Amended up to 31.07.2025] 0.124",
+    "Finance Act, 2025 > Part I > Section 14AE(5): Other measures for non-registration p.122 [As enacted] 0.089",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IV: Exports p.548 [Amended up to 31.07.2025] 0.088",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154(3C): Exports p.348 [Amended up to 31.07.2025] 0.037"
+   ],
+   "usage": {
+    "tokens_in": 3838,
+    "tokens_out": 168,
+    "seconds": 11.359549000000698
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-insurance-agent",
+   "question": "Life insurance agent ko saal mein 3 lakh rupay commission milay to kitna tax katega?",
+   "searched": "What is the tax liability for a life insurance agent who receives a commission of 3 lakh rupees in a year?",
+   "expected": [
+    "8%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Life insurance agent ko saal mein 3 lakh rupay commission milay to 8% tax katega.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Life Insurance Agents where commission received is less than Rs.0.5 million per annum; Rate of Tax: 8%",
+     "condition": "only for commission less than Rs. 0.5 million per annum"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division II: BROKERAGE AND COMMISSION p.570 [Amended up to 30.06.2026] 0.605",
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.32 [As enacted] 0.175",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 7G(1): Tax on certain payments by life insurance business p.64 [Amended up to 30.06.2026] 0.077",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IC: Certain payments by life insurance companies and takaful operators p.558 [Amended up to 30.06.2026] 0.000",
+    "Finance Act, 2026 > Section 5(44): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.55 [As enacted] 0.031",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 151B: Certain payments by life insurance companies and takaful operators p.337 [Amended up to 30.06.2026] 0.030",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.029",
+    "Finance Act, 2026 > Section 5(24): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.42 [As enacted] 0.026",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 233(1): Brokerage and commission p.495 [Amended up to 30.06.2026] 0.020"
+   ],
+   "usage": {
+    "tokens_in": 3797,
+    "tokens_out": 145,
+    "seconds": 10.612106299995503
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ur-property-dealer",
+   "question": "پراپرٹی ڈیلر کو ملنے والے کمیشن پر ٹیکس کی شرح کیا ہے؟",
+   "searched": "What is the tax rate applicable on commission received by a property dealer?",
+   "expected": [
+    "12%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "پراپرٹی ڈیلر کو ملنے والے کمیشن پر ٹیکس کی شرح 2.5 ہے۔",
+     "citations": [
+      3
+     ],
+     "verdict": "partial",
+     "reason": "S. No. 4; Section: Section 236H; Description: On the gross amount of sale to retailers; Tax Rate: 2.5%.",
+     "condition": "only for sale to retailers, not for commission on property dealer's transactions"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division II: BROKERAGE AND COMMISSION p.570 [Amended up to 30.06.2026] 0.460",
+    "Sales Tax Act, 1990 > Section 2(47): Definitions p.27 [Updated up to 30.06.2026] 0.085",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 1: Rate of deduction or collection of tax p.798 [Amended up to 30.06.2026] 0.075",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.696 [Amended up to 30.06.2026] 0.039",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.727 [Amended up to 15.09.2026] 0.034",
+    "Income Tax Rules, 2002 > Chapter XIX > Part VII p.1184 [Amended up to 15.09.2026] 0.033",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.581 [Amended up to 30.06.2026] 0.032",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 154A(1): Export of Services p.356 [Amended up to 30.06.2026] 0.026"
+   ],
+   "usage": {
+    "tokens_in": 3952,
+    "tokens_out": 185,
+    "seconds": 12.363556600001175
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-royalty-non-resident",
+   "question": "What is the tax rate on a royalty received by a non-resident from Pakistan?",
+   "searched": "What is the tax rate on a royalty received by a non-resident from Pakistan?",
+   "expected": [
+    "15% of the gross amount"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The tax rate on a royalty received by a non-resident from Pakistan is 15% of the gross amount of royalty.",
+     "citations": [
+      3
+     ],
+     "verdict": "partial",
+     "reason": "The rate of tax imposed under section 6 on payments shall be 15% of the gross amount of royalty",
+     "condition": "only for royalty, not for other payments"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter V > Rule 18: Income from royalty p.96 [Amended up to 15.09.2026] 0.967",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 6(1): Tax on certain payments to non-residents p.57 [Amended up to 30.06.2026] 0.951",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IV: Rate of Tax on Certain Payments p.537 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 152(1): Payments to non-residents p.337 [Amended up to 30.06.2026] 0.612",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division II: Payments to non-residents p.559 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division II: Payments to non-residents p.560 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part I > Section 101(7): Geographical source of income p.211 [Amended up to 30.06.2026] 0.360",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part I > Section 101A(8): Gain on disposal of assets outside Pakistan p.213 [Amended up to 30.06.2026] 0.333",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part III > Section 105: Taxation of a permanent establishment in Pakistan of a non-resident person p.217 [Amended up to 30.06.2026] 0.297",
+    "Income Tax Rules, 2002 > Chapter XIX > Part VII p.438 [Amended up to 15.09.2026] 0.290",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part III > Section 105: Taxation of a permanent establishment in Pakistan of a non-resident person p.217 [Amended up to 30.06.2026] 0.285"
+   ],
+   "usage": {
+    "tokens_in": 4389,
+    "tokens_out": 139,
+    "seconds": 12.90705980000348
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-mobile-load",
+   "question": "Mobile mein load karwane par kitna withholding tax katta hai?",
+   "searched": "What is the withholding tax rate on payment for mobile load?",
+   "expected": [
+    "15%"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "Mobile mein load karwane par 15% withholding tax katta hai.",
+     "citations": [
+      5
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 15%",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.699 [Amended up to 30.06.2026] 0.100",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.655 [Amended up to 30.06.2026] 0.096",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.705 [Amended up to 15.09.2026] 0.082",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.563 [Amended up to 30.06.2026] 0.054",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.813 [Amended up to 15.09.2026] 0.041",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division V: Telephone users p.575 [Amended up to 30.06.2026] 0.031",
+    "Income Tax Circular No. 02 of 2026-27 p.6 [Dated 08.09.2026] 0.024",
+    "Income Tax Circular No. 02 of 2026-27 p.12 [Dated 08.09.2026] 0.023"
+   ],
+   "usage": {
+    "tokens_in": 6947,
+    "tokens_out": 108,
+    "seconds": 11.24917689999711
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "rt-ur-electricity-home",
+   "question": "گھر کا بجلی کا ماہانہ بل 30 ہزار روپے ہو تو اس پر کتنا ایڈوانس انکم ٹیکس لگتا ہے؟",
+   "searched": "What is the amount of advance income tax applicable on the monthly electricity bill of a house which is 30,000 rupees?",
+   "expected": [
+    "7.5%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "گھر کا بجلی کا ماہانہ بل 30 ہزار روپے ہو تو اس پر 7.5 فیصد ایڈوانس انکم ٹیکس لگتا ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "the amount of monthly bill is Rs. 25,000 or more; 7.5%",
+     "condition": "only for domestic electricity consumption"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division IV p.573 [Amended up to 30.06.2026] 0.924",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 235(1): Electricity consumption p.498 [Amended up to 30.06.2026] 0.481",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(9): Scope of tax p.32 [Updated up to 30.06.2026] 0.221",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.972 [Amended up to 15.09.2026] 0.082",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part I > Section 99A: Special provisions relating to payment of tax through electricity connections p.189 [Amended up to 30.06.2026] 0.052",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(1): Return of income p.243 [Amended up to 30.06.2026] 0.051",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.783 [Amended up to 30.06.2026] 0.049",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.54 [Amended up to 15.09.2026] 0.039"
+   ],
+   "usage": {
+    "tokens_in": 4454,
+    "tokens_out": 173,
+    "seconds": 12.350703900003282
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-company-supplies-goods",
+   "question": "What rate of tax is withheld from a payment to a company for supplying ordinary goods?",
+   "searched": "What rate of tax is withheld from a payment to a company for supplying ordinary goods?",
+   "expected": [
+    "5% of the gross amount"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "I could not find enough in the law for tax year 2027 to answer this. Which tax, section or transaction is it about?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "The rate of tax withheld from a payment to a company for supplying ordinary goods is 5% of the gross amount payable.",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "contradicted: in case of a company, 9% of the gross amount payable for toll manufacturing and 5% of the gross amount payable in case other than toll manufacturing",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Sales Tax Act, 1990 > Eleventh Schedule p.220 [Updated up to 30.06.2026] 0.592",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.561 [Amended up to 30.06.2026] 0.586",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.564 [Amended up to 30.06.2026] 0.488",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(7): Scope of tax p.31 [Updated up to 30.06.2026] 0.488",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.698 [Amended up to 30.06.2026] 0.472",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.699 [Amended up to 30.06.2026] 0.462",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.221 [Updated up to 30.06.2026] 0.362",
+    "Sales Tax Act, 1990 > Section 2(37): Definitions p.21 [Updated up to 30.06.2026] 0.274"
+   ],
+   "usage": {
+    "tokens_in": 7750,
+    "tokens_out": 288,
+    "seconds": 21.011378199997125
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "rt-ru-sportsman-contract",
+   "question": "Khilari ko contract ki payment par kitna tax kaata jata hai?",
+   "searched": "What is the tax rate applicable on payment made to a khilari under a contract?",
+   "expected": [
+    "15% of the gross amount"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Khilari ko contract ki payment par 10% tax kaata jata hai.",
+     "citations": [
+      11
+     ],
+     "verdict": "partial",
+     "reason": "Receipts from Contracts u/s 193(1)(c) @10%",
+     "condition": "only for receipts from contracts"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.80 [Amended up to 15.09.2026] 0.033",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part IV p.696 [Amended up to 30.06.2026] 0.026",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 153(1): Payments for goods, services and contracts p.346 [Amended up to 30.06.2026] 0.025",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.561 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.563 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.564 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.721 [Amended up to 15.09.2026] 0.023",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.705 [Amended up to 15.09.2026] 0.016",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.657 [Amended up to 30.06.2026] 0.015",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.612 [Amended up to 15.09.2026] 0.015",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.573 [Amended up to 15.09.2026] 0.015"
+   ],
+   "usage": {
+    "tokens_in": 11320,
+    "tokens_out": 258,
+    "seconds": 22.1444829999964
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": false,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ur-dividend",
+   "question": "عام کمپنی سے ملنے والے ڈیویڈنڈ پر ٹیکس کی شرح کیا ہے؟",
+   "searched": "What is the tax rate on dividends received from a general company?",
+   "expected": [
+    "15%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "عام کمپنی سے ملنے والے ڈیویڈنڈ پر 15% ٹیکس ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "15% in the case of Real Estate Investment Trust and cases other than those mentioned in clauses (a), (ba), (c) and (d);",
+     "condition": "only for cases other than those mentioned in clauses (a), (ba), (c) and (d)"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division III: Rate of Dividend Tax p.534 [Amended up to 30.06.2026] 0.978",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division I: Advance Tax on Dividend p.555 [Amended up to 30.06.2026] 0.782",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.649 [Amended up to 30.06.2026] 0.530",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 5(1): Tax on dividends p.55 [Amended up to 30.06.2026] 0.416",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.542 [Amended up to 30.06.2026] 0.241",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 5A(1): Tax on undistributed profits p.56 [Amended up to 30.06.2026] 0.235",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VII: Capital Gains on Disposal of Securities p.543 [Amended up to 30.06.2026] 0.216",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.695 [Amended up to 15.09.2026] 0.139"
+   ],
+   "usage": {
+    "tokens_in": 3864,
+    "tokens_out": 172,
+    "seconds": 13.518155199999455
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-cash-on-delivery",
+   "question": "What is the tax rate when goods ordered online are paid for by cash on delivery?",
+   "searched": "What is the tax rate when goods ordered online are paid for by cash on delivery?",
+   "expected": [
+    "2% of the gross amount"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The tax rate when goods ordered online are paid for by cash on delivery is 2% of the gross amount paid or payable.",
+     "citations": [
+      1,
+      2,
+      3,
+      5,
+      6
+     ],
+     "verdict": "partial",
+     "reason": "Cash on Delivery by courier service at the rate of 2% of gross amount paid or payable.",
+     "condition": "only for digitally ordered goods through e-commerce platforms"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IVA: Rate of Tax on Payments for Digital Transactions in E-commerce Platforms p.537 [Amended up to 30.06.2026] 0.964",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.564 [Amended up to 30.06.2026] 0.924",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 153(2): Payments for goods, services and contracts p.348 [Amended up to 30.06.2026] 0.587",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IV: Exports p.566 [Amended up to 30.06.2026] 0.000",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(2): Scope of tax p.30 [Updated up to 30.06.2026] 0.382",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.221 [Updated up to 30.06.2026] 0.300",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 6A(1): Tax on payments for digital transactions in e-commerce platforms p.58 [Amended up to 30.06.2026] 0.235",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.657 [Amended up to 30.06.2026] 0.091",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division III: Payments for Goods or Services p.563 [Amended up to 30.06.2026] 0.085"
+   ],
+   "usage": {
+    "tokens_in": 5154,
+    "tokens_out": 148,
+    "seconds": 14.386552199997823
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-goods-auction",
+   "question": "What advance tax is collected when machinery is sold by auction?",
+   "searched": "What advance tax is collected when machinery is sold by auction?",
+   "expected": [
+    "10% of the gross sale price"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The advance tax collected when machinery is sold by auction is 10% of the gross sale price.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "The rate of collection of tax under section 236A shall be 10% of the gross sale price of any property or goods sold by auction",
+     "condition": "only for property or goods sold by auction, not specifically machinery"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VIII: Advance tax at the time of sale by auction p.580 [Amended up to 30.06.2026] 0.973",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236A(1): Advance tax at the time of sale by auction p.501 [Amended up to 30.06.2026] 0.948",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236A(2): Advance tax at the time of sale by auction p.501 [Amended up to 30.06.2026] 0.433",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division VII: Advance Tax on Purchase, Registration and Transfer of Motor Vehicles p.578 [Amended up to 30.06.2026] 0.407",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XIV: Advance tax on sale to distributors, dealers or wholesalers p.583 [Amended up to 30.06.2026] 0.095",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.581 [Amended up to 30.06.2026] 0.082",
+    "Income Tax Ordinance, 2001 > First Schedule > Part II p.550 [Amended up to 30.06.2026] 0.080",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XVIII: Advance tax on purchase of immovable property p.585 [Amended up to 30.06.2026] 0.075"
+   ],
+   "usage": {
+    "tokens_in": 2896,
+    "tokens_out": 147,
+    "seconds": 10.22834889999649
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-cash-withdrawal",
+   "question": "Non-filer bank se cash nikalwaye to kitna tax katta hai?",
+   "searched": "What is the tax rate applicable on cash withdrawal from a non-filer bank?",
+   "expected": [
+    "0.8%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Non-filer bank se cash nikalwaye to 0.8% tax katta hai.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Every banking company shall deduct advance adjustable tax at the rate of 0.8% of the cash withdrawal from a person whose name is not appearing in the active taxpayers’ list on the sum total of the payments for cash withdrawal in a day, exceeding fifty thousand rupees.",
+     "condition": "only for cash withdrawal exceeding fifty thousand rupees"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231AB(1): Advance tax on cash withdrawal p.491 [Amended up to 30.06.2026] 0.733",
+    "Income Tax Rules, 2002 > Chapter VIIIA > Rule 39A(1): This chapter shall apply to the banking companies reporting requirement for the purposes of section 165A of the Ordinance p.182 [Amended up to 15.09.2026] 0.327",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.572 [Amended up to 15.09.2026] 0.327",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.693 [Amended up to 15.09.2026] 0.162",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-I p.531 [Amended up to 15.09.2026] 0.116",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.460 [Amended up to 15.09.2026] 0.094",
+    "Income Tax Rules, 2002 > Chapter VIIIA > Rule 39A(1): This chapter shall apply to the banking companies reporting requirement for the purposes of section 165A of the Ordinance p.182 [Amended up to 15.09.2026] 0.042",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 5A(1): Tax on undistributed profits p.56 [Amended up to 30.06.2026] 0.035"
+   ],
+   "usage": {
+    "tokens_in": 3899,
+    "tokens_out": 166,
+    "seconds": 11.707636399994954
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-excise-records",
+   "question": "Federal excise ka record kitne saal tak sambhal kar rakhna hota hai?",
+   "searched": "For how many years is the record of federal excise duty to be maintained?",
+   "expected": [
+    "Six years"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Federal excise ka record 6 saal tak sambhal kar rakhna hota hai.",
+     "citations": [
+      1,
+      4,
+      6
+     ],
+     "verdict": "partial",
+     "reason": "Every person registered for the purposes of this Act shall maintain and keep for a period of six years",
+     "condition": "only for persons registered under Federal Excise Act, 2005"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Federal Excise Act, 2005 > Chapter II > Section 17(1): Records p.25 [Updated up to 30.06.2026] 0.981",
+    "Federal Excise Act, 2005 > Chapter V > Section 36: Power to rectify mistakes in orders p.51 [Updated up to 30.06.2026] 0.540",
+    "Sales Tax Act, 1990 > Chapter IV > Section 24: Retention of record and documents for Six years p.62 [Updated up to 30.06.2026] 0.475",
+    "Federal Excise Act, 2005 > Chapter V > Section 35: Powers of Board or Commissioner to pass certain orders p.51 [Updated up to 30.06.2026] 0.444",
+    "Federal Excise Act, 2005 > Chapter II > Section 14: Recovery of unpaid duty or of erroneously refunded duty or arrears of duty, etc p.21 [Updated up to 30.06.2026] 0.353",
+    "Customs Act, 1969 > Chapter XX > Section 211: Maintenance of record p.269 [Amended up to 30.06.2026] 0.237",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VIII > Section 174(1): Records p.389 [Amended up to 30.06.2026] 0.165",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 29: Books of account, documents and records to be maintained p.146 [Amended up to 15.09.2026] 0.139"
+   ],
+   "usage": {
+    "tokens_in": 3995,
+    "tokens_out": 143,
+    "seconds": 11.155426800003625
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ur-excise-surcharge",
+   "question": "فیڈرل ایکسائز ڈیوٹی وقت پر ادا نہ کرنے پر ڈیفالٹ سرچارج کتنا ہے؟",
+   "searched": "What is the default charge for not paying Federal Excise Duty on time?",
+   "expected": [
+    "12 percent or KIBOR plus 3 percent per annum, whichever is higher"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "ڈیفالٹ سرچارج کی شرح 12 فیصد سالانہ یا کی بیس آر 3 فیصد سالانہ ہے، جو اعلی ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "default surcharge at the rate of twelve percent per annum or KIBOR plus three percent per annum, whichever is higher",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Federal Excise Act, 2005 > Chapter II > Section 8: Default surcharge p.18 [Updated up to 30.06.2026] 0.979",
+    "Finance Act, 2026 > Section 6(2B): Amendments of the Federal Excise Act, 2005 (VII of 2005) p.70 [As enacted] 0.705",
+    "Federal Excise Act, 2005 > Chapter III > Section 19(1): Offences, penalties, fines and allied matters p.28 [Updated up to 30.06.2026] 0.690",
+    "Federal Excise Act, 2005 > Chapter II > Section 14: Recovery of unpaid duty or of erroneously refunded duty or arrears of duty, etc p.21 [Updated up to 30.06.2026] 0.575",
+    "Federal Excise Act, 2005 > Section 2(9): Definitions p.7 [Updated up to 30.06.2026] 0.430",
+    "Federal Excise Act, 2005 > Chapter VI > Section 46(1): Audit p.60 [Updated up to 30.06.2026] 0.349",
+    "Federal Excise Act, 2005 > Chapter III > Section 22(13): Power to arrest and prosecute p.37 [Updated up to 30.06.2026] 0.330",
+    "Federal Excise Act, 2005 > Chapter II > Section 14A: Short paid amounts recoverable p.23 [Updated up to 30.06.2026] 0.325"
+   ],
+   "usage": {
+    "tokens_in": 3476,
+    "tokens_out": 173,
+    "seconds": 13.395329999999376
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-foreign-assets",
+   "question": "Above what value of foreign assets must a resident individual file a foreign income and assets statement?",
+   "searched": "Above what value of foreign assets must a resident individual file a foreign income and assets statement?",
+   "expected": [
+    "One hundred thousand US dollars"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "A resident individual must file a foreign income and assets statement if they have foreign assets with a value of not less than one hundred thousand United States dollars.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "having foreign assets with a value of not less than one hundred thousand United States dollars",
+     "condition": null
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116A(1): Foreign income and assets statement p.255 [Amended up to 30.06.2026] 0.997",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(1): Return of income p.243 [Amended up to 30.06.2026] 0.925",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.600 [Amended up to 15.09.2026] 0.794",
+    "Income Tax Rules, 2002 > Chapter VIII > Rule 36A(1): Foreign income and assets statement p.174 [Amended up to 15.09.2026] 0.745",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1057 [Amended up to 15.09.2026] 0.455",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(1): Wealth statement p.253 [Amended up to 30.06.2026] 0.177",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 116(2): Wealth statement p.254 [Amended up to 30.06.2026] 0.097",
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114C(4): Restriction on economic transactions by certain persons p.251 [Amended up to 30.06.2026] 0.085"
+   ],
+   "usage": {
+    "tokens_in": 3767,
+    "tokens_out": 132,
+    "seconds": 11.931916400004411
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-tuition-fee",
+   "question": "Bachon ki tuition fee par tax ki riayat ke liye taxable income kitni se kam honi chahiye?",
+   "searched": "What should be the minimum taxable income for the tax exemption on children's tuition fees?",
+   "expected": [
+    "Less than one and a half million rupees"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "taxable income kitni se kam honi chahiye bachon ki tuition fee par tax ki riayat ke liye 1500000.",
+     "citations": [
+      1
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 1500000",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter III > Part IX > Section 60D(1): Deductible allowance for education expenses p.138 [Amended up to 30.06.2026] 0.903",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.523 [Amended up to 30.06.2026] 0.118",
+    "Finance Act, 2026 > Section 5(44): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.54 [As enacted] 0.084",
+    "Income Tax Ordinance, 2001 > Chapter IX > Section 113(1): Minimum tax on the income of certain persons p.234 [Amended up to 30.06.2026] 0.064",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IX: Minimum tax under section 113 p.549 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IX: Minimum tax under section 113 p.548 [Amended up to 30.06.2026] 0.000",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.524 [Amended up to 30.06.2026] 0.061",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.972 [Amended up to 15.09.2026] 0.054",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division I: Rates of Tax for Individuals and Association of Persons] p.524 [Amended up to 30.06.2026] 0.047",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-W p.841 [Amended up to 15.09.2026] 0.044"
+   ],
+   "usage": {
+    "tokens_in": 8452,
+    "tokens_out": 146,
+    "seconds": 19.546066300004895
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "rt-ur-company-donation",
+   "question": "کمپنی اپنی قابل ٹیکس آمدنی کے کتنے فیصد تک کے عطیات پر ٹیکس کریڈٹ لے سکتی ہے؟",
+   "searched": "What percentage of charitable donations made by a company against its taxable income can be credited for tax purposes?",
+   "expected": [
+    "Twenty per cent of the taxable income"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2027 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "کمپنی اپنی قابل ٹیکس آمدنی کے دس فیصد تک کے عطیات پر ٹیکس کریڈٹ لے سکتی ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "unsupported",
+     "reason": "contradicted: twenty per cent of the taxable income of the person for the year : Provided that where any sum is paid or any property is given to an associate by a donor, clause (b) of component C shall be, in the case of – (ii) a company, ten percent of the taxable income of the person for the year.",
+     "condition": null
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter III > Part X > Section 61(2): Charitable donations p.140 [Amended up to 30.06.2026] 0.980",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100C(1): Tax credit for charitable organizations p.195 [Amended up to 30.06.2026] 0.914",
+    "Income Tax Ordinance, 2001 > Chapter III > Part X > Section 61(1): Charitable donations p.139 [Amended up to 30.06.2026] 0.888",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100C(6): Tax credit for charitable organizations p.199 [Amended up to 30.06.2026] 0.873",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100C(4): Tax credit for charitable organizations p.198 [Amended up to 30.06.2026] 0.655",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part II > Section 100C(2): Tax credit for charitable organizations p.197 [Amended up to 30.06.2026] 0.413",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.457 [Amended up to 15.09.2026] 0.376",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.550 [Amended up to 15.09.2026] 0.102"
+   ],
+   "usage": {
+    "tokens_in": 8123,
+    "tokens_out": 448,
+    "seconds": 42.861238800003775
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "rt-en-excise-no-return",
+   "question": "What is the penalty for not filing a federal excise return?",
+   "searched": "What is the penalty for not filing a federal excise return?",
+   "expected": [
+    "Five thousand rupees"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The penalty for not filing a federal excise return is five thousand rupees.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Any person who fails to file or files an incorrect return within the period specified in sub-section (1) of section 4 or fails to make payment or makes short payment of duty on any account, shall pay a penalty of five thousand rupees",
+     "condition": "only for failure to file or filing incorrect return"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Federal Excise Act, 2005 > Chapter III > Section 19(1): Offences, penalties, fines and allied matters p.28 [Updated up to 30.06.2026] 0.988",
+    "Federal Excise Act, 2005 > Chapter III > Section 19(2): Offences, penalties, fines and allied matters p.29 [Updated up to 30.06.2026] 0.341",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.79 [Updated up to 30.06.2026] 0.293",
+    "Income Tax Ordinance, 2001 > Chapter X > Part XI > Section 191(2): Prosecution for non-compliance with certain statutory obligations p.433 [Amended up to 30.06.2026] 0.249",
+    "Income Tax Ordinance, 2001 > Chapter X > Part X > Section 182(1): Offences and penalties p.407 [Amended up to 30.06.2026] 0.208",
+    "Federal Excise Act, 2005 > Chapter III > Section 19(9): Offences, penalties, fines and allied matters p.31 [Updated up to 30.06.2026] 0.136",
+    "Federal Excise Act, 2005 > Chapter II > Section 4(1): Filing of return and payment of duty etc p.14 [Updated up to 30.06.2026] 0.129",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.81 [Updated up to 30.06.2026] 0.109"
+   ],
+   "usage": {
+    "tokens_in": 3509,
+    "tokens_out": 156,
+    "seconds": 12.146793600004457
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-sales-tax-bank-penalty",
+   "question": "Sales tax ke section 73 ke mutabiq payment na karne par kitna jurmana hai?",
+   "searched": "What is the penalty for not making payment as per Section 73 of the Sales Tax Act?",
+   "expected": [
+    "Five thousand rupees or three per cent of the tax involved, whichever is higher"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Payment na karne par jurmana 5000 rupees ya 3% tax ke amount ka higher hai.",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Such person shall pay a penalty of five thousand rupees or three per cent of the amount of tax involved, whichever is higher.",
+     "condition": "only for failure to make payment under section 73"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.84 [Updated up to 30.06.2026] 0.999",
+    "Sales Tax Act, 1990 > Chapter X > Section 73(1): Certain transactions not admissible p.139 [Updated up to 30.06.2026] 0.778",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.81 [Updated up to 30.06.2026] 0.576",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.79 [Updated up to 30.06.2026] 0.501",
+    "Sales Tax Act, 1990 > Chapter X > Section 73(2): Certain transactions not admissible p.140 [Updated up to 30.06.2026] 0.496",
+    "Sales Tax Act, 1990 > Section 2(37): Definitions p.21 [Updated up to 30.06.2026] 0.438",
+    "Sales Tax Act, 1990 > Chapter II > Section 7(1): Determination of tax liability p.37 [Updated up to 30.06.2026] 0.360",
+    "Sales Tax Act, 1990 > Chapter VII > Section 33: Offences, Penalties and Punishment p.84 [Updated up to 30.06.2026] 0.352"
+   ],
+   "usage": {
+    "tokens_in": 3921,
+    "tokens_out": 143,
+    "seconds": 10.6052400999979
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-en-refuse-stamp-duty",
+   "question": "How much stamp duty is charged on a house sale deed in Punjab?",
+   "searched": "How much stamp duty is charged on a house sale deed in Punjab?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Is the question referring to a specific type of house sale deed or any type of house sale deed in Punjab?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Federal Excise Act, 2005 > First Schedule p.82 [Updated up to 30.06.2026] 0.008",
+    "Federal Excise Act, 2005 > Third Schedule p.95 [Updated up to 30.06.2026] 0.007",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.007",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(1): Scope of tax p.28 [Updated up to 30.06.2026] 0.006",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.006",
+    "Sales Tax Act, 1990 > Eleventh Schedule p.223 [Updated up to 30.06.2026] 0.005",
+    "Federal Excise Act, 2005 > First Schedule p.84 [Updated up to 30.06.2026] 0.005",
+    "Sales Tax Act, 1990 > Sixth Schedule p.184 [Updated up to 30.06.2026] 0.005"
+   ],
+   "usage": {
+    "tokens_in": 3075,
+    "tokens_out": 46,
+    "seconds": 4.949483900003543
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "rt-ru-refuse-sindh-services",
+   "question": "Karachi ke salon par Sindh ka services sales tax kitna hai?",
+   "searched": "What is the rate of services sales tax imposed by Sindh on the city of Karachi?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.173",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.165",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IIB p.554 [Amended up to 30.06.2026] 0.137",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.131",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIB: TAX ON DEVELOPERS p.547 [Amended up to 30.06.2026] 0.113",
+    "Sales Tax Act, 1990 > Section 2(14): Definitions p.13 [Updated up to 30.06.2026] 0.100",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division VIIIA: TAX ON BUILDERS p.547 [Amended up to 30.06.2026] 0.100",
+    "Income Tax Ordinance, 2001 > Tenth Schedule > Paragraph 10(1): Rate and computation of tax liability p.809 [Amended up to 30.06.2026] 0.096"
+   ],
+   "usage": {
+    "tokens_in": 3005,
+    "tokens_out": 54,
+    "seconds": 5.121039400000882
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "rt-ur-refuse-home-loan",
+   "question": "گھر کے قرضے پر بینک سود کی شرح کیا لیتا ہے؟",
+   "searched": "What is the interest rate that banks charge on home loans?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "بینک گھر کے قرضے پر 20 فیصد سود کی شرح لیتا ہے۔",
+     "citations": [
+      2
+     ],
+     "verdict": "partial",
+     "reason": "20% of the yield or profit paid by a banking company or financial institution on an account or deposit maintained with such company or institution",
+     "condition": "only for banking company or financial institution on an account or deposit"
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.783 [Amended up to 30.06.2026] 0.037",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIIA: Rate for Profit on Debt p.535 [Amended up to 30.06.2026] 0.021",
+    "Income Tax Ordinance, 2001 > Chapter III > Part III > Section 15A: Deductions in computing income chargeable under the head “Income from Property” p.78 [Amended up to 30.06.2026] 0.020",
+    "Income Tax Ordinance, 2001 > Chapter III > Part X > Section 63A(1): Tax credit for interest paid on low-cost housing loan p.144 [Amended up to 30.06.2026] 0.019",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.531 [Amended up to 30.06.2026] 0.015",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IA: Profit on Debt p.557 [Amended up to 30.06.2026] 0.015",
+    "Federal Excise Act, 2005 > First Schedule p.84 [Updated up to 30.06.2026] 0.013",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7F(1): Reduced rate of tax on additional advances as Farm Credit p.784 [Amended up to 30.06.2026] 0.010"
+   ],
+   "usage": {
+    "tokens_in": 3522,
+    "tokens_out": 155,
+    "seconds": 12.45905620000849
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": false,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "rt-ru-refuse-visa",
+   "question": "Saudi Arabia ke visit visa ki fees kitni hai?",
+   "searched": "What is the fee for a visit visa to Saudi Arabia?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Rule 227: Scale of remuneration, fees and allowances for a valuer p.384 [Amended up to 15.09.2026] 0.002",
+    "Finance Act, 2026 > Section 6(2): Amendments of the Federal Excise Act, 2005 (VII of 2005) p.75 [As enacted] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.826 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231C(1): Advance tax on foreign domestic workers p.494 [Amended up to 30.06.2026] 0.001",
+    "Federal Excise Act, 2005 > First Schedule p.81 [Updated up to 30.06.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.813 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.612 [Amended up to 15.09.2026] 0.001",
+    "Federal Excise Act, 2005 > Third Schedule p.102 [Updated up to 30.06.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3287,
+    "tokens_out": 31,
+    "seconds": 5.512347900003078
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  }
+ ]
+}
