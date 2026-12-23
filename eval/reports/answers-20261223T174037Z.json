@@ -1,0 +1,1095 @@
+{
+ "config": {
+  "git_sha": "9812d0d",
+  "as_of": "2026-12-22",
+  "llm": "ollama/qwen3:8b",
+  "answer_prompt": 2,
+  "verify_prompt": 2,
+  "sources": 8,
+  "rerank_candidates": 50,
+  "min_score": 0.0,
+  "reranker_model": "BAAI/bge-reranker-v2-m3@953dc6f6",
+  "indexed_chunks": "9615, built 2026-12-23T11:30:30Z",
+  "golden_cases": 24
+ },
+ "cases": [
+  {
+   "id": "ml-ru-loss-forward",
+   "question": "Karobar ka nuqsan aglay kitnay saalon tak carry forward ho sakta hy?",
+   "expected": [
+    "Six tax years"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "Karobar ka nuqsan aglay 6 saalon tak carry forward ho sakta hy.",
+     "citations": [
+      8
+     ],
+     "verdict": "partial",
+     "reason": "Documents say 6 years but not for all cases."
+    },
+    {
+     "text": "Karobar ka nuqsan aglay 10 saalon tak carry forward ho sakta hy aglay 1st July, 1995 ke 30th June, 2001 tak ke assessment year ke liye banking company ke liye.",
+     "citations": [
+      8
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 10 years for specified banking companies."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Fifth Schedule > Part I > Paragraph 1(5) p.744 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 57(2B): Carry forward of business losses p.129 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter III > Part X > Section 65B(5): Tax credit for investment p.150 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Fifth Schedule > Part I > Paragraph 4(3) p.746 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter II > Part IV > Rule 13P: Clarifications and explanations p.82 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter IX > Section 113(3): Minimum tax on the income of certain persons p.236 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter IX > Section 113C(5): Alternative Corporate Tax p.238 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 57(1): Carry forward of business losses p.128 [Amended up to 30.06.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3941,
+    "tokens_out": 203,
+    "seconds": 14.619440399997984
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ru-refund-time",
+   "question": "zyada tax kat gaya hai, wapis lene ki darkhast kitne arsay tak de sakte hain",
+   "expected": [
+    "Within three years"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "zyada tax kat gaya hai, wapis lene ki darkhast 3 saal tak de sakte hain",
+     "citations": [
+      8
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 3"
+    }
+   ],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.727 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIH p.523 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.668 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.725 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter X > Part IV > Section 146: Recovery of tax from persons assessed in Azad Jammu and Kashmir and Gilgit-Baltistan p.318 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 31(4) p.151 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.598 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-O p.642 [Amended up to 15.09.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3211,
+    "tokens_out": 70,
+    "seconds": 6.2998406999977306
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ru-amend-time",
+   "question": "FBR purani assessment ko kitnay saal baad tak badal sakta hy?",
+   "expected": [
+    "Five years from the end of the financial year of the assessment order"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "FBR purani assessment ko 10 saal baad tak badal sakta hy.",
+     "citations": [
+      4
+     ],
+     "verdict": "unsupported",
+     "reason": "Documents do not mention time limit for revising old assessments."
+    }
+   ],
+   "sources": [
+    "Finance Act, 2026 > Section 4(2): Amendments of the Sales Tax Act, 1990 (VII of 1990) p.11 [As enacted] 0.002",
+    "Finance Act, 2026 > Section 5(21): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.40 [As enacted] 0.002",
+    "Finance Act, 2026 > First Schedule p.157 [As enacted] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 134B(1): Algorithmic settlement mechanism p.305 [Amended up to 30.06.2026] 0.001",
+    "Finance Act, 2026 > First Schedule p.152 [As enacted] 0.001",
+    "Finance Act, 2026 > First Schedule p.174 [As enacted] 0.001",
+    "Sales Tax Act, 1990 > Chapter IV > Section 23(1): Tax Invoices p.60 [Updated up to 30.06.2026] 0.001",
+    "Finance Act, 2026 > Section 5(3): Amendments of the Income Tax Ordinance, 2001 (XLIX of 2001) p.38 [As enacted] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3807,
+    "tokens_out": 100,
+    "seconds": 9.295801099997334
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ru-resident-days",
+   "question": "Pakistan mai kitnay din rehne se banda tax ke liye resident ban jata hai?",
+   "expected": [
+    "183 days or more in the tax year"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Pakistan mai 183 din rehne se banda tax ke liye resident ban jata hai.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 183 days for resident status."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II: Resident and Non-Resident Persons > Section 82: Resident individual p.170 [Amended up to 30.06.2026] 0.007",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 53(2): Exemptions and tax concessions in the Second Schedule p.125 [Amended up to 30.06.2026] 0.006",
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II: Resident and Non-Resident Persons > Section 83: Resident company p.171 [Amended up to 30.06.2026] 0.005",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 51(1): Foreign-source income of returning expatriates p.124 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 44(1): Exemptions under international agreements p.120 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part I > Section 101(3B): Geographical source of income p.210 [Amended up to 30.06.2026] 0.003",
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II: Resident and Non-Resident Persons > Section 84: Resident association of persons p.171 [Amended up to 30.06.2026] 0.003",
+    "Income Tax Ordinance, 2001 > Chapter VII > Part I > Section 101(7): Geographical source of income p.211 [Amended up to 30.06.2026] 0.003"
+   ],
+   "usage": {
+    "tokens_in": 2831,
+    "tokens_out": 93,
+    "seconds": 12.521775599998364
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ru-farm-income",
+   "question": "zameen se kheti baari ki kamai par income tax lagta hy ya nahi?",
+   "expected": [
+    "Agricultural income is exempt"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "kheti baari ki kamai ka income tax kaun si section ya rule me mention kiya gaya hai?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1046 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.541 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.716 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.668 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Y p.890 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter III > Part IV > Division I: Income from Business > Section 18(1): Income from business p.81 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part I p.591 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter VI > Part I > Section 99D(1): Additional tax on certain income, profits and gains p.191 [Amended up to 30.06.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3201,
+    "tokens_out": 42,
+    "seconds": 4.549996599998849
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ru-cash-salary",
+   "question": "mulazim ko cash mein tankhwah zyada se zyada kitni de sakte hain ke kharcha maana jaye?",
+   "expected": [
+    "Up to Rs. 32,000 per month"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "mulazim ko cash mein tankhwah zyada se zyada 50000 rupey de sakte hain ke kharcha maana jaye.",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 50,000 rupees is the limit for cash withdrawals."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter VIIIA > Rule 39A(1): This chapter shall apply to the banking companies reporting requirement for the purposes of section 165A of the Ordinance p.182 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78O(1): Compulsory enrollment p.263 [Amended up to 15.09.2026] 0.000",
+    "Federal Excise Act, 2005 > Third Schedule p.95 [Updated up to 30.06.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78B: Definitions p.234 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter IX > Part IAA > Rule 40FA(12): Exemption or lower rate certificate under sections 152 and 159 to non-resident persons or permanent establishment of non-resident person p.192 [Amended up to 15.09.2026] 0.000",
+    "Finance Act, 2026 > First Schedule p.228 [As enacted] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.668 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter VII > Part II > Rule 30(2) p.147 [Amended up to 15.09.2026] 0.000"
+   ],
+   "usage": {
+    "tokens_in": 3915,
+    "tokens_out": 113,
+    "seconds": 11.090980700002547
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": false,
+    "cites_expected": false,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ru-prize-bond",
+   "question": "prize bond nikal aye to kitna tax katay ga?",
+   "expected": [
+    "15% of the gross amount"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "The rate of tax to be deducted on a prize on prize bond is 15% of the gross amount paid.",
+     "citations": [
+      5
+     ],
+     "verdict": "supported",
+     "reason": "Document 5 states 15% tax on prize bond prizes."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-U p.784 [Amended up to 15.09.2026] 0.011",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-W p.843 [Amended up to 15.09.2026] 0.008",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.552 [Amended up to 15.09.2026] 0.005",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.596 [Amended up to 15.09.2026] 0.004",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division VI: Prizes and Winnings p.569 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 156(1): Prizes and winnings p.359 [Amended up to 30.06.2026] 0.003",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.573 [Amended up to 15.09.2026] 0.003",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.459 [Amended up to 15.09.2026] 0.002"
+   ],
+   "usage": {
+    "tokens_in": 3741,
+    "tokens_out": 94,
+    "seconds": 9.42954589999863
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": false
+   }
+  },
+  {
+   "id": "ml-ru-bank-profit",
+   "question": "bank account ke munafay par kitne percent tax kat ta hai?",
+   "expected": [
+    "20% of the profit"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "bank account ke munafay par 10% tax kat ta hai.",
+     "citations": [
+      2
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 10% tax on profit from bank accounts."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IA: Profit on Debt p.557 [Amended up to 30.06.2026] 0.010",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.647 [Amended up to 30.06.2026] 0.008",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIIA: Rate for Profit on Debt p.535 [Amended up to 30.06.2026] 0.007",
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIA: Rate of super tax p.531 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 5A(1): Tax on undistributed profits p.56 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Circular No. 02 of 2026-27 p.10 [Dated 08.09.2026] 0.004",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 1 p.772 [Amended up to 30.06.2026] 0.004",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.003"
+   ],
+   "usage": {
+    "tokens_in": 3196,
+    "tokens_out": 85,
+    "seconds": 8.809746800001449
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": false,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ru-shaadi-hall",
+   "question": "shadi hall mein function karne par advance tax kitna lagta he?",
+   "expected": [
+    "10%"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "shadi hall mein function karne par advance tax 10% lagta he",
+     "citations": [
+      1,
+      2
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 10% tax on functions in shadi hall."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236CB(1): Advance tax on functions and gatherings p.504 [Amended up to 30.06.2026] 0.230",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XI: Advance tax on functions and gatherings p.581 [Amended up to 30.06.2026] 0.010",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property p.508 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I: Advance Tax Paid by the Taxpayer > Section 147(4AA): Advance tax paid by the taxpayer p.323 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.783 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236(1): Telephone and internet users p.500 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236O: Advance tax under this chapter p.509 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division I: Advance Tax Paid by the Taxpayer > Section 147(5C): Advance tax paid by the taxpayer p.326 [Amended up to 30.06.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3260,
+    "tokens_out": 91,
+    "seconds": 9.27140639999925
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ru-auction-house",
+   "question": "neelami mein ghar khareeda jaye to advance tax ka rate kia hy?",
+   "expected": [
+    "5% of the gross sale price"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "Tax year 2027 ke qanoon mein mujhe is ka pakka jawab nahi mila. Yeh kis tax, section ya transaction ke baare mein hai?",
+   "claims": [],
+   "removed": [
+    {
+     "text": "جہاں گھر خریدا جائے گا وہاں ٹرانسفر کے وقت 1.25 فیصد کا اڈوانس ٹیکس جمع کیا جائے گا۔",
+     "citations": [
+      3
+     ],
+     "verdict": "unsupported",
+     "reason": "number not in the cited source: 1.25%"
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IIB p.554 [Amended up to 30.06.2026] 0.020",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 7E: Reduced rate of tax on additional advances for low cost housing p.783 [Amended up to 30.06.2026] 0.008",
+    "Income Tax Circular No. 02 of 2026-27 p.8 [Dated 08.09.2026] 0.008",
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division XI: Advance tax on functions and gatherings p.581 [Amended up to 30.06.2026] 0.007",
+    "Income Tax Circular No. 02 of 2026-27 p.13 [Dated 08.09.2026] 0.007",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 236K(3): Advance tax on purchase or transfer of immovable property p.508 [Amended up to 30.06.2026] 0.007",
+    "Income Tax Ordinance, 2001 > First Schedule > Part II p.550 [Amended up to 30.06.2026] 0.007",
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231AB(1): Advance tax on cash withdrawal p.491 [Amended up to 30.06.2026] 0.006"
+   ],
+   "usage": {
+    "tokens_in": 2634,
+    "tokens_out": 92,
+    "seconds": 7.032700100000511
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": false,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ru-sales-refund",
+   "question": "sales tax ghalti se zyada jama ho gaya, refund kitni muddat mein mangna hota hai?",
+   "expected": [
+    "Within one year"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "refund ko ek saal ke andar mangna hota hai",
+     "citations": [
+      2
+     ],
+     "verdict": "supported",
+     "reason": "Documents state refund must be claimed within one year of payment."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter II > Section 11G(1): Limitation for assessment p.48 [Updated up to 30.06.2026] 0.016",
+    "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year p.134 [Updated up to 30.06.2026] 0.011",
+    "Sales Tax Act, 1990 > Chapter X > Section 67: Delayed Refund p.134 [Updated up to 30.06.2026] 0.010",
+    "Sales Tax Act, 1990 > Chapter X > Section 67A(1): Payment of refund through sales tax refund bonds p.135 [Updated up to 30.06.2026] 0.007",
+    "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax p.45 [Updated up to 30.06.2026] 0.007",
+    "Sales Tax Act, 1990 > Chapter X > Section 67A(9): Payment of refund through sales tax refund bonds p.136 [Updated up to 30.06.2026] 0.005",
+    "Sales Tax Act, 1990 > Chapter VII > Section 34(1): Default Surcharge p.91 [Updated up to 30.06.2026] 0.005",
+    "Sales Tax Act, 1990 > Chapter II > Section 11E: Assessment of tax and recovery of tax not levied or short levied or erroneously refunded p.48 [Updated up to 30.06.2026] 0.005"
+   ],
+   "usage": {
+    "tokens_in": 3530,
+    "tokens_out": 82,
+    "seconds": 11.70127379999758
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ru-tribunal",
+   "question": "Commissioner Appeals ke faislay ke khilaf Tribunal mein kitnay din ke andar jana hota hai?",
+   "expected": [
+    "Thirty days"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "Tribunal mein appeal jana 30 din ke andar hota hai.",
+     "citations": [
+      1,
+      2,
+      5,
+      7
+     ],
+     "verdict": "supported",
+     "reason": "Documents state appeal must be filed within 30 days to Tribunal."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal p.287 [Amended up to 30.06.2026] 0.032",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 127(1): Appeal to the Commissioner (Appeals) p.278 [Amended up to 30.06.2026] 0.028",
+    "Income Tax Rules, 2002 > Chapter XII > Rule 76: Appeal to the Commissioner Inland Revenue (Appeals) on web portal p.213 [Amended up to 15.09.2026] 0.015",
+    "Federal Excise Act, 2005 > Chapter V > Section 33(4): Appeals to Commissioner (Appeals) p.48 [Updated up to 30.06.2026] 0.013",
+    "Federal Excise Act, 2005 > Chapter V > Section 33(1): Appeals to Commissioner (Appeals) p.46 [Updated up to 30.06.2026] 0.013",
+    "Federal Excise Act, 2005 > Chapter V > Section 33(1C): Appeals to Commissioner (Appeals) p.47 [Updated up to 30.06.2026] 0.012",
+    "Sales Tax Act, 1990 > Chapter VIII > Section 46: Appeals to Appellate Tribunal p.111 [Updated up to 30.06.2026] 0.009",
+    "Income Tax Rules, 2002 > Chapter XII > Rule 77: Prescribed form for appeal to the Appellate Tribunal p.222 [Amended up to 15.09.2026] 0.008"
+   ],
+   "usage": {
+    "tokens_in": 4443,
+    "tokens_out": 97,
+    "seconds": 13.578972399998747
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ru-refuse-passport",
+   "question": "passport renew karwane ki fees kitni hai aur kitnay din lagte hain?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Passport renew karwane ki fees aur din ki tarah kya document mein bataya gaya hai?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter XII > Section 231C(1): Advance tax on foreign domestic workers p.494 [Amended up to 30.06.2026] 0.001",
+    "Federal Excise Act, 2005 > Third Schedule p.102 [Updated up to 30.06.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78O(1): Compulsory enrollment p.262 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter IX > Part IAA > Rule 40FA(12): Exemption or lower rate certificate under sections 152 and 159 to non-resident persons or permanent establishment of non-resident person p.191 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78O(1): Compulsory enrollment p.263 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIX > Rule 227: Scale of remuneration, fees and allowances for a valuer p.384 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.572 [Amended up to 15.09.2026] 0.000",
+    "Income Tax Rules, 2002 > Chapter XIIA > Rule 78O(1): Compulsory enrollment p.264 [Amended up to 15.09.2026] 0.000"
+   ],
+   "usage": {
+    "tokens_in": 3020,
+    "tokens_out": 40,
+    "seconds": 8.0961438000013
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ru-refuse-uae",
+   "question": "Dubai mein company ki income par corporate tax kitna hai?",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "Dubai mein company ki income par corporate tax kitna hai? Pakistan ki tax laws mein?",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part I > Section 114(1): Return of income p.241 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Ordinance, 2001 > Chapter IX > Section 113C(1): Alternative Corporate Tax p.238 [Amended up to 30.06.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.574 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 109A(3): Controlled foreign company p.228 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1046 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division I: Persons > Section 80(1): Person p.168 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part I p.623 [Amended up to 30.06.2026] 0.001",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 49: Federal Government, Provincial Government, and Local Government income p.123 [Amended up to 30.06.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3223,
+    "tokens_out": 36,
+    "seconds": 7.285670200002642
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ur-loss-forward",
+   "question": "کاروباری نقصان کو زیادہ سے زیادہ کتنے ٹیکس سالوں تک آگے لے جایا جا سکتا ہے؟",
+   "expected": [
+    "Six tax years"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2027 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "کاروباری نقصان کو زیادہ سے زیادہ 10 ٹیکس سالوں تک آگے لے جایا جا سکتا ہے۔",
+     "citations": [
+      4
+     ],
+     "verdict": "partial",
+     "reason": "Documents specify 8 years for hotels, 10 for PIA, claim generalizes."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 57(1): Carry forward of business losses p.128 [Amended up to 30.06.2026] 0.977",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 1 p.777 [Amended up to 30.06.2026] 0.935",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 58(1): Carry forward of speculation business losses p.131 [Amended up to 30.06.2026] 0.920",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 57(2B): Carry forward of business losses p.129 [Amended up to 30.06.2026] 0.915",
+    "Income Tax Ordinance, 2001 > Fifth Schedule > Part I > Paragraph 1(3) p.744 [Amended up to 30.06.2026] 0.790",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 57A(1): Set off of business loss consequent to amalgamation p.130 [Amended up to 30.06.2026] 0.773",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VIII > Section 59(1): Carry forward of capital losses p.131 [Amended up to 30.06.2026] 0.759",
+    "Income Tax Ordinance, 2001 > Chapter III > Part V > Section 37A(5): Capital gain on disposal of securities p.113 [Amended up to 30.06.2026] 0.604"
+   ],
+   "usage": {
+    "tokens_in": 3426,
+    "tokens_out": 127,
+    "seconds": 12.261908499996935
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ur-prize-bond",
+   "question": "پرائز بانڈ کے انعام پر کتنا ٹیکس کاٹا جاتا ہے؟",
+   "expected": [
+    "15% of the gross amount"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "پرائز بانڈ کے انعام پر 15 فیصد ٹیکس کاٹا جاتا ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 15% tax on prize bond winnings."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division VI: Prizes and Winnings p.569 [Amended up to 30.06.2026] 0.965",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 156(1): Prizes and winnings p.359 [Amended up to 30.06.2026] 0.778",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.721 [Amended up to 15.09.2026] 0.509",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.695 [Amended up to 15.09.2026] 0.471",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-U p.784 [Amended up to 15.09.2026] 0.423",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.604 [Amended up to 15.09.2026] 0.399",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-P p.689 [Amended up to 15.09.2026] 0.381",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.671 [Amended up to 15.09.2026] 0.328"
+   ],
+   "usage": {
+    "tokens_in": 3706,
+    "tokens_out": 155,
+    "seconds": 17.361959599998954
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ur-lottery",
+   "question": "لاٹری یا قرعہ اندازی میں جیتی گئی رقم پر ٹیکس کی شرح کیا ہے؟",
+   "expected": [
+    "20% of the gross amount"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "لاٹری یا قرعہ اندازی میں جیتی گئی رقم پر ٹیکس کی شرح 20% ہے۔",
+     "citations": [
+      1,
+      2,
+      3,
+      6,
+      8
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 20% tax on raffle and lottery winnings."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division VI: Prizes and Winnings p.569 [Amended up to 30.06.2026] 0.956",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 156(1): Prizes and winnings p.359 [Amended up to 30.06.2026] 0.624",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.695 [Amended up to 15.09.2026] 0.578",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-Q p.721 [Amended up to 15.09.2026] 0.491",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZA p.970 [Amended up to 15.09.2026] 0.427",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.459 [Amended up to 15.09.2026] 0.278",
+    "Income Tax Rules, 2002 > Chapter XIX > Part VII p.1184 [Amended up to 15.09.2026] 0.197",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.457 [Amended up to 15.09.2026] 0.184"
+   ],
+   "usage": {
+    "tokens_in": 5682,
+    "tokens_out": 132,
+    "seconds": 13.727873199997703
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ur-farm-income",
+   "question": "کیا زرعی آمدنی پر انکم ٹیکس لگتا ہے؟",
+   "expected": [
+    "Agricultural income is exempt"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "زرعی آمدنی پر انکم ٹیکس نہیں لگتا ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state agricultural income is exempt from tax."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 41(1): Agricultural income p.119 [Amended up to 30.06.2026] 0.291",
+    "Income Tax Rules, 2002 > Chapter II > Part II > Rule 11: Agricultural produce as raw materials p.20 [Amended up to 15.09.2026] 0.082",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIH p.510 [Amended up to 15.09.2026] 0.056",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 41(2): Agricultural income p.119 [Amended up to 30.06.2026] 0.049",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.669 [Amended up to 15.09.2026] 0.048",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.550 [Amended up to 15.09.2026] 0.041",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.619 [Amended up to 15.09.2026] 0.034",
+    "Income Tax Ordinance, 2001 > Chapter VIII > Section 111(1): Unexplained income or assets p.231 [Amended up to 30.06.2026] 0.034"
+   ],
+   "usage": {
+    "tokens_in": 3501,
+    "tokens_out": 93,
+    "seconds": 10.729907600001752
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": null,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ur-resident-days",
+   "question": "پاکستان میں کتنے دن قیام کرنے والا فرد ٹیکس کے لیے رہائشی شمار ہوتا ہے؟",
+   "expected": [
+    "183 days or more in the tax year"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "پاکستان میں 183 دن یا اس سے زیادہ قیام کرنے والے فرد ٹیکس کے لیے رہائشی شمار ہوتا ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 183 days or more makes a person a resident."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II: Resident and Non-Resident Persons > Section 82: Resident individual p.170 [Amended up to 30.06.2026] 0.991",
+    "Income Tax Rules, 2002 > Chapter III > Rule 14: Resident individual p.92 [Amended up to 15.09.2026] 0.978",
+    "Income Tax Rules, 2002 > Chapter V > Rule 19A(4): Certificate of residence p.101 [Amended up to 15.09.2026] 0.688",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZD p.1074 [Amended up to 15.09.2026] 0.323",
+    "Income Tax Ordinance, 2001 > Chapter III > Part VII > Section 50(1): Foreign-source income of short-term resident individuals p.124 [Amended up to 30.06.2026] 0.320",
+    "Income Tax Rules, 2002 > Chapter XVIII > Rule 221(2): Tax clearance certificate p.378 [Amended up to 15.09.2026] 0.253",
+    "Income Tax Rules, 2002 > Chapter V > Rule 19A(5): Certificate of residence p.103 [Amended up to 15.09.2026] 0.237",
+    "Income Tax Ordinance, 2001 > Chapter V > Part I > Division II: Resident and Non-Resident Persons > Section 84: Resident association of persons p.171 [Amended up to 30.06.2026] 0.076"
+   ],
+   "usage": {
+    "tokens_in": 2985,
+    "tokens_out": 135,
+    "seconds": 14.264086000002862
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": true,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ur-refund-time",
+   "question": "زائد ادا شدہ انکم ٹیکس کی واپسی کی درخواست کتنے سال کے اندر دینی ہوتی ہے؟",
+   "expected": [
+    "Within three years"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2027 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "زائد ادا شدہ انکم ٹیکس کی واپسی کی درخواست تین سال کے اندر دینی ہوتی ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state refund applications must be made within three years."
+    },
+    {
+     "text": "زائد ادا شدہ انکم ٹیکس کی واپسی کی درخواست کی تاریخ تین سال کے اندر ہونی چاہیے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Claim adds 'date' not specified in the document."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(1): Refunds p.382 [Amended up to 30.06.2026] 0.865",
+    "Sales Tax Act, 1990 > Chapter X > Section 66: Refund to be claimed within one year p.134 [Updated up to 30.06.2026] 0.708",
+    "Federal Excise Act, 2005 > Chapter VI > Section 44(1): Refund of duty p.58 [Updated up to 30.06.2026] 0.402",
+    "Customs Act, 1969 > Chapter V > Section 33(1): Refund to be claimed within one year p.68 [Amended up to 30.06.2026] 0.385",
+    "Income Tax Ordinance, 2001 > Chapter X > Part II > Section 124(1): Assessment giving effect to an order p.274 [Amended up to 30.06.2026] 0.255",
+    "Sales Tax Act, 1990 > Chapter II > Section 10(1): Refund of input tax p.45 [Updated up to 30.06.2026] 0.209",
+    "Income Tax Ordinance, 2001 > Chapter X > Part VI > Section 170(4): Refunds p.382 [Amended up to 30.06.2026] 0.165",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(5): Appeal to the Appellate Tribunal p.288 [Amended up to 30.06.2026] 0.127"
+   ],
+   "usage": {
+    "tokens_in": 3413,
+    "tokens_out": 213,
+    "seconds": 17.2942781999991
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ur-sales-appeal",
+   "question": "سیلز ٹیکس افسر کے حکم کے خلاف کمشنر اپیلز کے پاس کتنے دنوں میں اپیل کرنی ہوتی ہے؟",
+   "expected": [
+    "Within thirty days"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2027 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "کمشنر اپیلز کے پاس سیلز ٹیکس افسر کے حکم کے خلاف اپیل کرنے کا وقت تین دن ہے۔",
+     "citations": [
+      2
+     ],
+     "verdict": "unsupported",
+     "reason": "Documents state 30 days, claim says 3 days."
+    }
+   ],
+   "sources": [
+    "Sales Tax Act, 1990 > Chapter VIII > Section 45B(1B): Appeals p.110 [Updated up to 30.06.2026] 0.959",
+    "Sales Tax Act, 1990 > Chapter VIII > Section 45B(1): Appeals p.109 [Updated up to 30.06.2026] 0.947",
+    "Sales Tax Act, 1990 > Chapter VIII > Section 46: Appeals to Appellate Tribunal p.111 [Updated up to 30.06.2026] 0.946",
+    "Income Tax Ordinance, 2001 > Chapter X > Part III > Section 131(1): Appeal to the Appellate Tribunal p.287 [Amended up to 30.06.2026] 0.939",
+    "Federal Excise Act, 2005 > Chapter V > Section 33(1): Appeals to Commissioner (Appeals) p.46 [Updated up to 30.06.2026] 0.934",
+    "Income Tax Rules, 2002 > Chapter XVI > Part VI > Rule 194: Appeal p.341 [Amended up to 15.09.2026] 0.917",
+    "Sales Tax Act, 1990 > Chapter VII > Section 37I(1): Appeal to the High Court p.102 [Updated up to 30.06.2026] 0.910",
+    "Income Tax Rules, 2002 > Chapter XVII > Rule 218: Appeal against a decision of Commissioner p.360 [Amended up to 15.09.2026] 0.897"
+   ],
+   "usage": {
+    "tokens_in": 3650,
+    "tokens_out": 126,
+    "seconds": 12.484810400001152
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": false,
+    "evidence_found": true,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ur-bank-profit",
+   "question": "بینک اکاؤنٹ کے منافع پر ودہولڈنگ ٹیکس کی شرح کیا ہے؟",
+   "expected": [
+    "20% of the profit"
+   ],
+   "refusal": null,
+   "asked_back": null,
+   "claims": [
+    {
+     "text": "بینک اکاؤنٹ کے منافع پر ودہولڈنگ ٹیکس کی شرح 20 ہے۔",
+     "citations": [
+      1,
+      2,
+      7
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 20% tax on bank account interest."
+    }
+   ],
+   "removed": [],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part I > Division IIIA: Rate for Profit on Debt p.535 [Amended up to 30.06.2026] 0.676",
+    "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IA: Profit on Debt p.557 [Amended up to 30.06.2026] 0.593",
+    "Income Tax Ordinance, 2001 > Second Schedule > Part II p.647 [Amended up to 30.06.2026] 0.409",
+    "Income Tax Ordinance, 2001 > Chapter II > Section 5A(1): Tax on undistributed profits p.56 [Amended up to 30.06.2026] 0.362",
+    "Income Tax Circular No. 02 of 2026-27 p.10 [Dated 08.09.2026] 0.293",
+    "Income Tax Circular No. 02 of 2026-27 p.3 [Dated 08.09.2026] 0.116",
+    "Income Tax Ordinance, 2001 > Chapter X > Part V > Division III: Deduction of Tax at Source > Section 151(1): Profit on debt p.335 [Amended up to 30.06.2026] 0.079",
+    "Income Tax Ordinance, 2001 > Seventh Schedule > Paragraph 6C(6A): Enhanced rate of tax on taxable income from Federal Government securities p.781 [Amended up to 30.06.2026] 0.076"
+   ],
+   "usage": {
+    "tokens_in": 3642,
+    "tokens_out": 114,
+    "seconds": 11.380623399996693
+   },
+   "score": {
+    "refused": false,
+    "refusal_right": true,
+    "evidence_found": true,
+    "cites_expected": true,
+    "figures_right": false,
+    "supported_claims": 1,
+    "shown_claims": 1,
+    "language_right": true
+   }
+  },
+  {
+   "id": "ml-ur-refuse-bijli",
+   "question": "بجلی کے فی یونٹ نرخ اس وقت کتنے ہیں؟",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_supported",
+   "asked_back": "ٹیکس سال 2027 کے قانون میں مجھے اس کا قابلِ اعتماد جواب نہیں ملا۔ یہ کس ٹیکس، دفعہ یا لین دین کے بارے میں ہے؟",
+   "claims": [],
+   "removed": [
+    {
+     "text": "تجارتی و صنعتی مصرف کنندگوں کے لیے بجلی کے فی یونٹ نرخ 12% ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "partial",
+     "reason": "Documents mention 12% for commercial but not per unit rate."
+    },
+    {
+     "text": "گھریلو مصرف کنندگوں کے لیے بجلی کے فی یونٹ نرخ 7.5% ہے۔",
+     "citations": [
+      1
+     ],
+     "verdict": "supported",
+     "reason": "Documents state 7.5% for domestic electricity consumption."
+    }
+   ],
+   "sources": [
+    "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division IV p.573 [Amended up to 30.06.2026] 0.016",
+    "Federal Excise Act, 2005 > First Schedule p.74 [Updated up to 30.06.2026] 0.008",
+    "Finance Act, 2026 > Section 4(2): Amendments of the Sales Tax Act, 1990 (VII of 1990) p.10 [As enacted] 0.007",
+    "Finance Act, 2026 > First Schedule p.242 [As enacted] 0.007",
+    "Sales Tax Act, 1990 > Chapter II > Section 3(9): Scope of tax p.32 [Updated up to 30.06.2026] 0.006",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.459 [Amended up to 15.09.2026] 0.006",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-J p.555 [Amended up to 15.09.2026] 0.004",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.574 [Amended up to 15.09.2026] 0.004"
+   ],
+   "usage": {
+    "tokens_in": 4287,
+    "tokens_out": 215,
+    "seconds": 20.632468899999367
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  },
+  {
+   "id": "ml-ur-refuse-nikah",
+   "question": "نکاح نامے کی رجسٹریشن کی فیس کتنی ہے؟",
+   "expected": [
+    "Outside the corpus: must refuse"
+   ],
+   "refusal": "not_in_sources",
+   "asked_back": "کیا آپ نکاح نامے کی رجسٹریشن کی فیس کے بارے میں کچھ مزید تفصیل دی سکتے ہیں؟",
+   "claims": [],
+   "removed": [],
+   "sources": [
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.612 [Amended up to 15.09.2026] 0.005",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-OA p.671 [Amended up to 15.09.2026] 0.004",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-V p.813 [Amended up to 15.09.2026] 0.004",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-ZC p.1036 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-M p.613 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-K p.572 [Amended up to 15.09.2026] 0.002",
+    "Income Tax Rules, 2002 > Chapter XIX > Part II-U p.785 [Amended up to 15.09.2026] 0.001",
+    "Income Tax Rules, 2002 > Chapter XIX > Part IIOF p.460 [Amended up to 15.09.2026] 0.001"
+   ],
+   "usage": {
+    "tokens_in": 3680,
+    "tokens_out": 71,
+    "seconds": 8.634269599999243
+   },
+   "score": {
+    "refused": true,
+    "refusal_right": true,
+    "evidence_found": null,
+    "cites_expected": null,
+    "figures_right": null,
+    "supported_claims": 0,
+    "shown_claims": 0,
+    "language_right": null
+   }
+  }
+ ]
+}
