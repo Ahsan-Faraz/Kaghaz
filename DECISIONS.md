@@ -257,4 +257,25 @@ Newest last. Never delete an entry; supersede it.
 - **Compared with the first prompts** (`answers-20261223T101014Z.md`): 10 of 13, 31 of 47, 20 of 28, 25 of 31. Part of the gain in key figures (26 to 28) is a fix to the scorer, which could not read amounts written in words.
 - **Limit:** the prompts were changed after reading failures on these same cases, so the scores are optimistic. New questions are needed to confirm them.
 - **Main remaining cause of wrong rates:** the text of a table loses its columns. The bank-rate row becomes "Tax Year Tax Year 2026 Tax Year 2027 and Banking 2025 onwards Company 44% 43% 42%", and both writer and checker read 44% for 2026 (it is 43%).
-- **Next:** store tables row by row with their column headings when chunking, then index and measure again. Must be done before the public demo (build step 7).
+- **Next:** store tables row by row with their column headings when chunking, then index and measure again. Must be done before the public demo (build step 7). Done: D-048 and D-049.
+
+### D-048 · 2026-12-23 · accepted — Tables are read from their ruling lines and indexed one row at a time
+- **Options:** Docling's table model (slow on CPU and another model to load), PyMuPDF with its layout model (about 4 s a page), PyMuPDF with ruling lines only.
+- **Decision:** `ingest/tables.py` uses `find_tables(use_layout=False, strategy="lines_strict")`. Cells are stored per page in `pages.tables` (migration 0004). When indexing, each row becomes a line that repeats its headings: "Type of Company: Banking Company; Tax Year 2025: 44%; Tax Year 2026: 43%; ...".
+- **`lines_strict`:** the default strategy also takes the coloured boxes behind highlighted words for cells, which made 12 sections of the Sales Tax Act 2023 edition disappear.
+- **Safeguards:** a table that would lose more than 5% of its words stays as it was. Repealed tables in footnotes stay out. Headings are carried to the next page only if the first table ends its page, the next one starts its page, the column count matches and the row numbers go on; otherwise the row has no headings rather than wrong ones.
+- **Row numbers stay** ("S. No. 4"), because the law refers to them.
+- **Division titles** ("Division IIB: Super Tax on high earning persons") are now part of a passage's address line.
+- **Checked** on 14 of the 15 documents (Finance Act 2025 has no tables): every number in the text is still there after the change, except one footnote marker. The few numbered places that disappeared were table or form rows mistaken for sections.
+- **Trade-off:** passages with tables are longer (9,615 passages instead of 9,107). Scanned pages and tables drawn without lines are not covered.
+- **Existing documents:** run `kaghaz-corpus tables`, then `kaghaz-corpus index --rebuild`.
+- **Revisit:** when a scanned notice or law with an important table is added.
+
+### D-049 · 2026-12-23 · accepted — Row-by-row tables reduce wrong rates; the rest is not a table problem
+- **Measured on the 60 cases** (`answers-20261223T125018Z.md`, before `answers-20261223T103012Z.md`): key figures right 31 of 34 (28 of 35), expected passage cited 33 of 37 (32), answered 37 of 47 and refused 11 of 13 (both unchanged).
+- **Measured on 14 held-out questions** about rate tables, written before the change (`eval/holdout-tables.jsonl`): key figures right 5 of 8 (`answers-20261223T114359Z.md`), before 2 of 7 (`answers-20261223T111058Z.md`). One expected answer was too strict ("8% of the income" is the law's wording) and was corrected before the second run; with it the earlier result is 3 of 7. The sample is small.
+- **Search** (`retrieval-20261223T132707Z.md`): recall@5 of the best strategy stays 0.723, right edition stays 16 of 20.
+- **Two golden cases** quoted the old jumbled table text to find their passage; only that quote was changed, and the 60 cases were scored again.
+- **What is still wrong:** the model picks a wrong row (42% instead of 43%, now removed by the checker); the checker rejects right answers as "partial" (Rs. 25,000 for a car transfer, because a yearly reduction is not mentioned); search puts unrelated passages first for some questions, mostly Roman Urdu.
+- **Rule:** the 14 questions stay out of prompt tuning. Once they are used to fix something, new ones must be written.
+- **Next:** search wording in milestone 7, then the checker's treatment of "partial".
