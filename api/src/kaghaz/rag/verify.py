@@ -76,6 +76,26 @@ _NUMBER_WORDS = re.compile(
     rf"|(?P<single>{'|'.join(_UNITS)}))?\b",
     re.IGNORECASE,
 )
+# Urdu number words, in both scripts. Some are also English or everyday words ("do", "teen",
+# "ek"), so they count only directly before a unit: "teen saal", "پچاس ہزار".
+_URDU_UNITS = {
+    word: value
+    for value, words in {
+        1: "ek aik ایک", 2: "do دو", 3: "teen تین", 4: "char chaar چار", 5: "panch paanch پانچ",
+        6: "chhe chay cheh چھ چھے", 7: "saat سات", 8: "aath آٹھ", 9: "nau نو", 10: "das دس",
+        12: "bara barah بارہ", 15: "pandra pandrah پندرہ", 18: "athara atharah اٹھارہ",
+        20: "bees بیس", 25: "pachees پچیس", 30: "tees تیس", 40: "chalees چالیس",
+        45: "pentalees پینتالیس", 50: "pachas پچاس", 60: "saath ساٹھ", 70: "sattar ستر",
+        80: "assi اسی", 90: "nabbe nawway نوے",
+    }.items()
+    for word in words.split()
+}  # fmt: skip
+_URDU_NUMBER = re.compile(
+    rf"\b(?P<word>{'|'.join(_URDU_UNITS)})(?=\s+(?:tax\s+|ٹیکس\s+)?(?:{'|'.join(_SCALES)}"
+    r"|sa+l(?:on)?|din(?:on)?|ma+h|mahin\w*|haft\w*|fee?\s?sad|percent"
+    r"|سال(?:وں)?|دن(?:وں)?|ماہ|مہین\w*|ہفت\w*|فی\s?صد)\b)",
+    re.IGNORECASE,
+)
 
 
 class ClaimVerdict(BaseModel):
@@ -97,7 +117,7 @@ class Verdicts(BaseModel):
 
 
 def numbers_in(text: str) -> set[str]:
-    """Numbers in a text as plain digits, from any script, English words, or "5 million".
+    """Numbers in a text as plain digits, from any script, English or Urdu words, or "5 million".
 
     A percentage also counts as its own item (``5%``), so "5%" is not proven by "section 5".
     """
@@ -111,6 +131,7 @@ def _numbers(text: str) -> list[tuple[str, str, bool]]:
     """Each number as written, with its scale word applied, and whether it is a percentage."""
     plain = "".join(str(int(c)) if c.isdecimal() else c for c in text)
     plain = _NUMBER_WORDS.sub(_word_value, plain)
+    plain = _URDU_NUMBER.sub(lambda m: str(_URDU_UNITS[m["word"].lower()]), plain)
     result = []
     for match in _NUMBER.finditer(plain):
         number = _normal(match["number"])
