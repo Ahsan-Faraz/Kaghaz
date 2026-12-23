@@ -170,6 +170,13 @@ async def indexed_chunks(session: AsyncSession, model_id: str) -> int:
     return await session.scalar(stmt) or 0
 
 
+async def index_version(session: AsyncSession, model_id: str) -> str:
+    """Names the state of the index: a rebuild can leave the same number of chunks."""
+    newest = await session.scalar(select(func.max(Document.indexed_at)))
+    built = f", built {newest:%Y-%m-%dT%H:%M:%SZ}" if newest else ""
+    return f"{await indexed_chunks(session, model_id)}{built}"
+
+
 def by_language(results: Sequence[CaseResult]) -> dict[str, RetrievalScores]:
     """Scores overall and per question language."""
     groups = {"all": [r.ranks for r in results]}

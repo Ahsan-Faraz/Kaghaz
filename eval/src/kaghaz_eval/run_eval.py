@@ -29,6 +29,7 @@ from kaghaz_eval.answer_run import (
 from kaghaz_eval.retrieval_run import (
     AS_OF,
     check_years,
+    index_version,
     indexed_chunks,
     missing_passages,
     run_strategies,
@@ -98,7 +99,7 @@ async def _rank(cases: list[GoldenCase], cache_dir: Path) -> RankedCases:
                 embedding_model,
                 f"{settings.reranker_model}@{BGE_RERANKER_REVISION[:8]}",
                 settings.rerank_candidates,
-                str(await indexed_chunks(session, embedding_model)),
+                await index_version(session, embedding_model),
             )
             missing = [q for q in questions if cache.read(q) is None]
             if missing:  # the search models need gigabytes: load them only for new questions
