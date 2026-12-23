@@ -7,6 +7,7 @@ meaning. A claim must pass both. Anything missing or unclear counts as unsupport
 import re
 from collections.abc import Sequence
 from dataclasses import replace
+from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -21,9 +22,17 @@ MIN_SUPPORTED_SHARE = 0.6
 _MAX_TOKENS = 600
 _FULL_STOPS = ".\u06d4"  # Latin and Urdu
 
+_SCALES = {
+    "thousand": 10**3, "hazaar": 10**3, "hazar": 10**3, "ہزار": 10**3,
+    "lakh": 10**5, "lac": 10**5, "لاکھ": 10**5,
+    "million": 10**6, "ملین": 10**6,
+    "crore": 10**7, "karor": 10**7, "کروڑ": 10**7,
+    "billion": 10**9, "arab": 10**9, "ارب": 10**9,
+}  # fmt: skip
 _NUMBER = re.compile(
     r"(?P<number>\d+(?:,\d+)*(?:\.\d+)?)"
-    r"(?P<percent>\s*(?:%|per\s?cent\b|pct\b|فی\s?صد|fee?\s?sad\b))?",
+    rf"(?:\s*(?P<scale>{'|'.join(_SCALES)})s?\b"
+    r"|(?P<percent>\s*(?:%|per\s?cent\b|pct\b|فی\s?صد|fee?\s?sad\b)))?",
     re.IGNORECASE,
 )
 _UNITS = {
@@ -59,9 +68,11 @@ _TENS = {
         ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"), start=2
     )
 }
+_DIGIT = "|".join(list(_UNITS)[:9])
+_WORD = "|".join((*_TENS, *_UNITS))
 _NUMBER_WORDS = re.compile(
-    rf"\b(?:(?P<tens>{'|'.join(_TENS)})(?:[- ](?P<unit>{'|'.join(list(_UNITS)[:9])}))?"
-    rf"|(?P<single>{'|'.join(_UNITS)}))\b",
+    rf"\b(?:(?P<hundreds>{_DIGIT}) hundred(?:(?: and)? (?=(?:{_WORD})\b))?)?"
+    rf"(?:(?P<tens>{'|'.join(_TENS)})(?:[- ](?P<unit>{_DIGIT}))?|(?P<single>{'|'.join(_UNITS)}))?\b",
     re.IGNORECASE,
 )
 
@@ -85,24 +96,38 @@ class Verdicts(BaseModel):
 
 
 def numbers_in(text: str) -> set[str]:
-    """Numbers in a text, written as digits (any script) or as English words up to 99.
+    """Numbers in a text as plain digits, from any script, English words, or "5 million".
 
     A percentage also counts as its own item (``5%``), so "5%" is not proven by "section 5".
     """
-    plain = "".join(str(int(c)) if c.isdecimal() else c for c in text)
-    plain = _NUMBER_WORDS.sub(_word_value, plain)
     found = set()
-    for match in _NUMBER.finditer(plain):
-        number = _normal(match["number"])
-        found |= {number, f"{number}%"} if match["percent"] else {number}
+    for number, scaled, percent in _numbers(text):
+        found |= {number, f"{number}%"} if percent else {scaled}
     return found
 
 
+def _numbers(text: str) -> list[tuple[str, str, bool]]:
+    """Each number as written, with its scale word applied, and whether it is a percentage."""
+    plain = "".join(str(int(c)) if c.isdecimal() else c for c in text)
+    plain = _NUMBER_WORDS.sub(_word_value, plain)
+    result = []
+    for match in _NUMBER.finditer(plain):
+        number = _normal(match["number"])
+        factor = _SCALES[match["scale"].lower()] if match["scale"] else 1
+        result.append((number, _normal(f"{Decimal(number) * factor:f}"), bool(match["percent"])))
+    return result
+
+
 def _word_value(match: re.Match[str]) -> str:
-    if match["single"]:
-        return str(_UNITS[match["single"].lower()])
-    unit = _UNITS[match["unit"].lower()] if match["unit"] else 0
-    return str(_TENS[match["tens"].lower()] + unit)
+    if not match[0]:
+        return ""
+    words = (match["hundreds"], match["tens"], match["unit"], match["single"])
+    hundreds, tens, unit, single = (word.lower() if word else None for word in words)
+    value = _UNITS[hundreds] * 100 if hundreds else 0
+    value += _TENS[tens] if tens else 0
+    value += _UNITS[unit] if unit else 0
+    value += _UNITS[single] if single else 0
+    return str(value)
 
 
 def _normal(number: str) -> str:
@@ -125,11 +150,16 @@ def code_check(
     if any(not 1 <= n <= len(sources) for n in claim.citations):
         return "cites a source that does not exist"
     known = {str(tax_year), str(tax_year.value - 1), str(tax_year.value % 100)}
-    known |= numbers_in(question)
-    for n in claim.citations:
-        known |= numbers_in(sources[n - 1].text)
-    if missing := sorted(numbers_in(claim.text) - known):
-        return f"number not in the cited source: {', '.join(missing)}"
+    for text in (question, *(sources[n - 1].text for n in claim.citations)):
+        # As written too: in a flattened table the scale word can be far from its number.
+        known |= numbers_in(text) | {number for number, _, _ in _numbers(text)}
+    missing = set()
+    for number, scaled, percent in _numbers(claim.text):
+        accepted = {f"{number}%"} if percent else {number, scaled}
+        if not accepted & known:
+            missing.add(f"{number}%" if percent else scaled)
+    if missing:
+        return f"number not in the cited source: {', '.join(sorted(missing))}"
     return None
 
 

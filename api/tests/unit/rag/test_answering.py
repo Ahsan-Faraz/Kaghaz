@@ -214,6 +214,34 @@ def test_numbers_are_compared_across_scripts_and_words() -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("one hundred and eighty-three days", {"183"}),
+        ("two hundred and fifty thousand rupees", {"250000"}),
+        ("five million Rupees or Rs. 5,000,000", {"5000000"}),
+        ("two hundred persons and nine others", {"200", "9"}),
+        ("50 lakh, ۲ کروڑ", {"5000000", "20000000"}),
+        ("someone often attends the hundredth tenancy", set()),
+    ],
+)
+def test_large_numbers_in_words_are_understood(text: str, expected: set[str]) -> None:
+    assert numbers_in(text) == expected
+
+
+async def test_digits_are_proven_by_words_but_a_different_amount_is_not(monkeypatch) -> None:
+    source = _source("Stay of one hundred and eighty-three days; tax over 150 0% million.")
+    provider = _script(
+        [("It is 183 days.", [1]), ("Over 150 million.", [1]), ("It is 184 days.", [1])],
+        [(1, "supported"), (2, "supported")],
+    )
+
+    answer = await _answer(monkeypatch, provider, found=(source,))
+
+    assert [c.text for c in answer.claims] == ["It is 183 days.", "Over 150 million."]
+    assert [c.text for c in answer.removed] == ["It is 184 days."]
+
+
+@pytest.mark.parametrize(
     "suggested",
     ["The rate is 5%, is that right?", "See https://x.example?", "Ask a lawyer.", "a" * 300 + "?"],
 )
