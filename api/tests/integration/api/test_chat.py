@@ -80,6 +80,8 @@ def test_answer_cites_the_edition_of_the_year_asked_about(
         }
     ]
     assert [(s["number"], s["document_id"]) for s in body["sources"]] == [(1, str(editions["old"]))]
+    assert all({"page", "bbox"} == set(b) for s in body["sources"] for b in s["line_boxes"])
+    assert body["sources"][0]["line_boxes"]  # the website highlights these lines
     assert body["later_amendments"] == [{"act_title": "Finance Act, 2026", "from_tax_year": 2027}]
     assert "Not legal or tax advice" in body["disclaimer"]
 

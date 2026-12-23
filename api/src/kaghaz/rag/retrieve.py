@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import Uuid
 
 from kaghaz.db.models import Chunk, Document
-from kaghaz.rag.schemas import RetrievedChunk, SearchScope
+from kaghaz.rag.schemas import LineBox, RetrievedChunk, SearchScope
 
 MAX_CANDIDATES = 200
 EVERYTHING = SearchScope()
@@ -233,4 +233,5 @@ def to_result(chunk: Chunk, title: str, score: float) -> RetrievedChunk:
         tax_year_from=chunk.tax_year_from,
         tax_year_to=chunk.tax_year_to,
         amended_by=tuple(chunk.amended_by),
+        line_boxes=tuple(LineBox(b["page"], tuple(b["bbox"])) for b in chunk.bboxes),
     )

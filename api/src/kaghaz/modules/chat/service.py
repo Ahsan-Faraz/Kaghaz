@@ -7,7 +7,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
 from kaghaz.core.principal import Principal
-from kaghaz.modules.chat.schemas import AmendmentRead, AnswerRead, ClaimRead, SourceRead
+from kaghaz.modules.chat.schemas import (
+    AmendmentRead,
+    AnswerRead,
+    ClaimRead,
+    LineBoxRead,
+    SourceRead,
+)
 from kaghaz.rag.pipeline import AnswerOptions, Models, answer_question
 from kaghaz.rag.schemas import GroundedAnswer
 from kaghaz.rag.timefilter import AmendmentNote, amendment_notes
@@ -65,6 +71,7 @@ def _to_read(answer: GroundedAnswer, cited: list[int], notes: list[AmendmentNote
                 text=s.text,
                 page_start=s.page_start,
                 page_end=s.page_end,
+                line_boxes=[LineBoxRead.model_validate(b) for b in s.line_boxes],
             )
             for n in cited
             for s in [answer.sources[n - 1]]

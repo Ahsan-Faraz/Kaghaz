@@ -34,6 +34,15 @@ class ClaimRead(BaseModel):
     condition: str | None  # for partial support: a limit the sentence leaves out, in English
 
 
+class LineBoxRead(BaseModel):
+    """One line to highlight: page number and [x0, y0, x1, y1] in PDF points from the top left."""
+
+    model_config = ConfigDict(from_attributes=True, frozen=True)
+
+    page: int
+    bbox: tuple[float, float, float, float]
+
+
 class SourceRead(BaseModel):
     """A cited passage. ``number`` is what citations refer to."""
 
@@ -48,6 +57,7 @@ class SourceRead(BaseModel):
     text: str
     page_start: int
     page_end: int
+    line_boxes: list[LineBoxRead]
 
 
 class AmendmentRead(BaseModel):

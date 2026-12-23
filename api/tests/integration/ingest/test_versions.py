@@ -52,7 +52,7 @@ async def _add(
             common
             | {
                 "chunk_no": n,
-                "bboxes": [],
+                "bboxes": [{"page": 1, "bbox": [72, 72, 300, 84]}],
                 "hierarchy": hierarchy,
                 "text": f"{title}\n{text}",
                 "token_count": 9,

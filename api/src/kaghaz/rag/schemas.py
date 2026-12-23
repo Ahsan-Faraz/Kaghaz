@@ -39,6 +39,14 @@ class SearchScope:
 
 
 @dataclass(frozen=True, slots=True)
+class LineBox:
+    """One printed line of a passage: page number and top-left-origin box in PDF points."""
+
+    page: int
+    bbox: tuple[float, float, float, float]
+
+
+@dataclass(frozen=True, slots=True)
 class RetrievedChunk:
     """A passage returned by a retriever, best first."""
 
@@ -54,6 +62,7 @@ class RetrievedChunk:
     tax_year_from: int | None = None
     tax_year_to: int | None = None  # None: still in force
     amended_by: tuple[UUID, ...] = ()  # Finance Act chunks that later changed this place
+    line_boxes: tuple[LineBox, ...] = ()  # where the passage is printed, for highlighting
 
 
 class DraftClaim(BaseModel):
