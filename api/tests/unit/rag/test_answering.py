@@ -84,7 +84,7 @@ async def _answer(
     async def search(*_: object, **__: object) -> list[RetrievedChunk]:
         return list(found)
 
-    monkeypatch.setattr(pipeline, "hybrid_search", search)
+    monkeypatch.setattr(pipeline, "search_candidates", search)
     models = Models(StubEmbedder(), StubReranker(), LLM(provider, timeout_seconds=5))
     session = AsyncMock()  # the only query is stubbed above
     return await answer_question(
@@ -221,6 +221,10 @@ def test_numbers_are_compared_across_scripts_and_words() -> None:
         ("five million Rupees or Rs. 5,000,000", {"5000000"}),
         ("two hundred persons and nine others", {"200", "9"}),
         ("50 lakh, ۲ کروڑ", {"5000000", "20000000"}),
+        ("teen saal ya پچاس ہزار روپے", {"3", "50000"}),
+        ("ek saal ke andar, 30 din", {"1", "30"}),
+        ("تین ٹیکس سالوں تک", {"3"}),
+        ("What do teen drivers do in das Auto?", set()),
         ("someone often attends the hundredth tenancy", set()),
     ],
 )
