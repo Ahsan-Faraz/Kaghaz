@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import AsyncIterator
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -91,3 +92,24 @@ async def test_table_outside_the_tax_year_is_never_added(editions) -> None:
         )
 
     assert found == [section]
+
+
+async def test_every_named_table_gets_a_part_before_any_gets_a_second(editions) -> None:
+    section, first, _, other = await _passages(editions[2027])
+    names_another = replace(
+        section, chunk_id=uuid.uuid4(), text="see Division XI of Part IV of the First Schedule"
+    )
+    fillers = [replace(section, chunk_id=uuid.uuid4(), text="no table") for _ in range(5)]
+
+    async with _session(None) as session:
+        found = await add_rate_tables(
+            session,
+            [section, *fillers, names_another],  # far down the list, but still followed
+            [],
+            scope=SearchScope(tax_year=TaxYear(2027)),
+            limit=2,
+        )
+
+    ids = [c.chunk_id for c in found]
+    assert ids[:2] == [section.chunk_id, first.chunk_id]
+    assert ids[-2:] == [names_another.chunk_id, other.chunk_id]
