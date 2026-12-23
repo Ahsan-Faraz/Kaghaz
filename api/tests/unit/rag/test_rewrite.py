@@ -118,3 +118,12 @@ async def test_both_wordings_are_searched_and_a_passage_found_twice_wins(monkeyp
     )
 
     assert [hit.chunk_id for hit in found] == [RATE.chunk_id, OTHER.chunk_id]
+
+
+async def test_urdu_number_words_reach_the_model_as_digits() -> None:
+    llm, provider = _llm("What is the levy after 2 years?")
+
+    search, _ = await rewrite_question(llm, "do saal baad levy kitni hai?")
+
+    assert "2 saal" in provider.requests[0].user
+    assert search.best == "What is the levy after 2 years?"
