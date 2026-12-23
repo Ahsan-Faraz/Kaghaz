@@ -150,6 +150,39 @@ async def test_rebuild_replaces_chunks_and_keeps_vectors_of_unchanged_text(
     assert embedder.embedded == len(LAW)
 
 
+async def test_stored_table_is_indexed_row_by_row_with_its_headings(public_document) -> None:
+    table = {
+        "bbox": [70, 306, 510, 340],
+        "texts": ["Income", "Rate of Tax", "Above Rs. 100", "3%"],
+        "rows": [
+            {"top": 306, "bottom": 323, "cells": [0, 1]},
+            {"top": 323, "bottom": 340, "cells": [2, 3]},
+        ],
+    }
+    line = {"font_size": 10, "is_bold": False, "source": "pdf", "page_no": 1, "tenant_id": None}
+    async with _session(None) as session:
+        await session.execute(
+            update(Page).where(Page.document_id == public_document).values(tables=[table])
+        )
+        await session.execute(
+            insert(PageLine),
+            [
+                line | {"document_id": public_document, "line_no": n, "text": text, "bbox": bbox}
+                for n, text, bbox in (
+                    (8, "Income Rate of Tax", [72, 309, 500, 320]),
+                    (9, "Above Rs. 100 3%", [72, 326, 500, 337]),
+                )
+            ],
+        )
+        await session.commit()
+        await index_document(session, HashingEmbedder(), public_document, options=IndexOptions())
+        texts = await session.scalars(
+            select(Chunk.text).where(Chunk.document_id == public_document)
+        )
+
+    assert "Income: Above Rs. 100; Rate of Tax: 3%." in "\n".join(texts)
+
+
 async def test_new_edition_reuses_vectors_of_unchanged_sections(public_document) -> None:
     embedder = HashingEmbedder()
     async with _session(None) as session:

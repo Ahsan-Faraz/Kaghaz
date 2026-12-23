@@ -3,18 +3,19 @@
 import uuid
 from collections.abc import Callable
 
+import pymupdf
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text, update
+from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 
 from kaghaz.core.config import get_settings
 from kaghaz.core.enums import DocumentKind, DocumentStatus
-from kaghaz.db.models import Document
+from kaghaz.db.models import Document, Page
 from kaghaz.db.rls import bind_tenant
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.intake import stage_file
-from kaghaz.ingest.pipeline import IngestOptions, ingest_document
+from kaghaz.ingest.pipeline import IngestOptions, ingest_document, refresh_tables
 from kaghaz.storage.files import FileStore
 
 pytestmark = pytest.mark.integration
@@ -231,6 +232,40 @@ async def test_public_corpus_is_readable_but_not_writable_by_tenants(
                 await session.execute(text("DELETE FROM documents WHERE tenant_id IS NULL"))
     finally:
         await app_engine.dispose()
+
+
+def _pdf_with_table() -> bytes:
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((60, 80), "The rate of tax is set out in the following Table, namely:")
+        for n, value in enumerate(("Income", "Rate of Tax", "Above Rs. 100", "3%")):
+            x, y = 60 + n % 2 * 150, 100 + n // 2 * 30
+            page.draw_rect(pymupdf.Rect(x, y, x + 150, y + 30))
+            page.insert_text((x + 5, y + 18), value, fontsize=9)
+        return bytes(pdf.tobytes())
+
+
+async def test_tables_are_stored_and_can_be_read_again(client: TestClient, make_account) -> None:
+    account = make_account()
+    doc_id = uuid.UUID(_upload(client, account, _pdf_with_table()).json()["id"])
+    await _run_pipeline(str(doc_id), account.tenant_id)
+    settings = get_settings()
+    engine = create_engine(str(settings.database_url), pool_size=1)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            bind_tenant(session, uuid.UUID(account.tenant_id))
+            stored = await session.scalar(select(Page.tables).where(Page.document_id == doc_id))
+            await session.execute(update(Page).where(Page.document_id == doc_id).values(tables=[]))
+            await session.commit()
+            found = await refresh_tables(session, FileStore(settings.storage_dir), doc_id)
+            again = await session.scalar(select(Page.tables).where(Page.document_id == doc_id))
+    finally:
+        await engine.dispose()
+
+    assert stored is not None
+    assert stored[0]["texts"] == ["Income", "Rate of Tax", "Above Rs. 100", "3%"]
+    assert found == 1
+    assert again == stored
 
 
 async def test_pipeline_is_idempotent(client: TestClient, make_account, digital_pdf: bytes) -> None:
