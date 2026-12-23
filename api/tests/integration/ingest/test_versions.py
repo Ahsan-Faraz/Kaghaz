@@ -172,3 +172,26 @@ async def test_own_documents_stay_visible_for_any_tax_year(
 
     assert own in found
     assert editions["new"] not in found
+
+
+async def test_public_only_leaves_uploads_out_of_every_search(editions, make_account) -> None:
+    tenant = make_account().tenant_id
+    embedder = HashingEmbedder()
+    vector, model = embedder.embed([QUESTION])[0], embedder.model_id
+    async with _session(tenant) as session:
+        upload = await _add(
+            session,
+            "Synthetic notice",
+            [({"section": "5"}, "levy rate section 5")],
+            kind="notice",
+            tenant=uuid.UUID(tenant),
+        )
+        for public_only in (False, True):
+            scope = SearchScope(public_only=public_only)
+            results = [
+                await vector_search(session, vector, model_id=model, scope=scope),
+                await keyword_search(session, QUESTION, scope=scope),
+                await section_search(session, QUESTION, vector, model_id=model, scope=scope),
+            ]
+            for hits in results:
+                assert (upload in {h.document_id for h in hits}) is not public_only

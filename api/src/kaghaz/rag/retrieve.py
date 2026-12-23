@@ -47,6 +47,7 @@ FROM postings p JOIN rarity r USING (lexeme) CROSS JOIN stats s
 WHERE p.id IN (
     SELECT id FROM chunks
     WHERE (CAST(:document_ids AS uuid[]) IS NULL OR document_id = ANY(:document_ids))
+      AND (NOT CAST(:public_only AS boolean) OR tenant_id IS NULL)
       AND (CAST(:tax_year AS int) IS NULL OR tenant_id IS NOT NULL
            OR (tax_year_from <= :tax_year AND coalesce(tax_year_to, :tax_year) >= :tax_year))
 )
@@ -136,6 +137,7 @@ async def keyword_search(
         "limit": limit,
         "document_ids": list(scope.document_ids) if scope.document_ids is not None else None,
         "tax_year": scope.tax_year.value if scope.tax_year else None,
+        "public_only": scope.public_only,
     }
     scores = {row.id: float(row.score) for row in await session.execute(_BM25_SQL, params)}
     stmt = (
@@ -203,6 +205,8 @@ def _within(scope: SearchScope) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = []
     if scope.document_ids is not None:
         conditions.append(Chunk.document_id.in_(scope.document_ids))
+    if scope.public_only:
+        conditions.append(Chunk.tenant_id.is_(None))
     if scope.tax_year is not None:
         year = scope.tax_year.value
         in_force = and_(

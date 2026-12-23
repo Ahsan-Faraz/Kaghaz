@@ -22,6 +22,7 @@ class SearchScope:
 
     tax_year: TaxYear | None = None
     document_ids: Sequence[UUID] | None = None
+    public_only: bool = False  # leave out the tenant's own uploads
 
 
 @dataclass(frozen=True, slots=True)

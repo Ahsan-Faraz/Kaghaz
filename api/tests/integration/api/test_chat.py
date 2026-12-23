@@ -86,8 +86,12 @@ def test_question_the_law_does_not_cover_is_refused(
     assert body["clarifying_question"]
 
 
-async def test_model_never_sees_another_tenants_document(
-    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+async def test_model_never_sees_uploaded_documents(
+    # Not even the owner's: uploads are not masked or scanned yet (milestones 8 and 9).
+    client: TestClient,
+    provider: FakeProvider,
+    make_account: Callable[..., Account],
+    editions,
 ) -> None:
     owner, stranger = make_account(), make_account()
     async with _session(owner.tenant_id) as session:
@@ -100,14 +104,12 @@ async def test_model_never_sees_another_tenants_document(
             tenant=uuid.UUID(owner.tenant_id),
         )
 
-    client.post(URL, json={"question": QUESTION}, headers=stranger.headers)
-    seen_by_stranger = "".join(r.user for r in provider.requests)
-    provider.requests.clear()
-    client.post(URL, json={"question": QUESTION}, headers=owner.headers)
+    for account in (owner, stranger):
+        client.post(URL, json={"question": QUESTION}, headers=account.headers)
 
-    assert "nine percent" in seen_by_stranger
-    assert "secretword" not in seen_by_stranger
-    assert "secretword" in "".join(r.user for r in provider.requests)
+    sent = "".join(r.user for r in provider.requests)
+    assert "nine percent" in sent
+    assert "secretword" not in sent
 
 
 def test_identifiers_are_masked_before_the_model_reads_the_question(

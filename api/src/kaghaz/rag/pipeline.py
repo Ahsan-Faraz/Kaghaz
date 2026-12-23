@@ -70,7 +70,9 @@ async def find_sources(
         vector,
         model_id=models.embedder.model_id,
         limit=options.candidates,
-        scope=SearchScope(tax_year=year.year),
+        # Uploads may hold personal data and hidden instructions. Until they are masked and
+        # scanned (milestones 8 and 9), no answer may put their text in front of a model.
+        scope=SearchScope(tax_year=year.year, public_only=True),
     )
     # Reranking and writing can take longer than the database lets a transaction sit idle.
     await session.rollback()
