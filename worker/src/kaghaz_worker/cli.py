@@ -28,7 +28,7 @@ from kaghaz.core.logging import configure_logging
 from kaghaz.db.models import Document
 from kaghaz.ingest.embed import IndexStatus, index_document
 from kaghaz.ingest.intake import stage_file
-from kaghaz.ingest.pipeline import ingest_document
+from kaghaz.ingest.pipeline import ingest_document, refresh_tables
 from kaghaz.ingest.versions import apply_versions
 from kaghaz.jobs.queue import CeleryJobQueue
 from kaghaz.rag.hybrid import hybrid_search
@@ -163,6 +163,19 @@ async def index_corpus(*, rebuild: bool) -> None:
         await apply_versions(session)
 
 
+async def read_corpus_tables(title: str | None) -> None:
+    """Read the tables of parsed public documents again (run ``index --rebuild`` afterwards)."""
+    runtime = get_runtime()
+    async with runtime.session_for(None) as session:
+        stmt = select(Document.id, Document.title).where(Document.tenant_id.is_(None))
+        if title:
+            stmt = stmt.where(Document.title.startswith(title, autoescape=True))
+        for document_id, name in (await session.execute(stmt.order_by(Document.title))).all():
+            started = time.monotonic()
+            found = await refresh_tables(session, runtime.store, document_id)
+            print(f"{found} tables {name} ({time.monotonic() - started:.0f}s)", flush=True)  # noqa: T201
+
+
 async def version_corpus(manifest: Manifest) -> None:
     """Copy effective dates from the manifest, then set tax years and amendment links."""
     runtime = get_runtime()
@@ -244,6 +257,8 @@ def main() -> None:
     )
     index = sub.add_parser("index", help="chunk and embed every ingested public document")
     index.add_argument("--rebuild", action="store_true", help="drop existing chunks first")
+    tables = sub.add_parser("tables", help="read the tables of parsed documents again")
+    tables.add_argument("--title", help="only documents whose title starts with this")
     versions = sub.add_parser("versions", help="set tax years and link amendments")
     versions.add_argument("--manifest", type=Path, default=Path("data/corpus.toml"))
     search = sub.add_parser("search", help="hybrid search in the law of the year asked about")
@@ -256,6 +271,8 @@ def main() -> None:
     loop = get_runtime().loop
     if args.command == "index":
         loop.run_until_complete(index_corpus(rebuild=args.rebuild))
+    elif args.command == "tables":
+        loop.run_until_complete(read_corpus_tables(args.title))
     elif args.command == "versions":
         loop.run_until_complete(version_corpus(load_manifest(args.manifest)))
     elif args.command == "ask":
