@@ -7,6 +7,7 @@ dependencies = ["kaghaz-api"]
 
 [project.scripts]
 kaghaz-corpus = "kaghaz_worker.cli:main"
+kaghaz-setup = "kaghaz_worker.setup:main"
 
 [build-system]
 requires = ["hatchling"]

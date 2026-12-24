@@ -5,6 +5,7 @@
     uv run kaghaz-corpus versions --manifest data/corpus.toml
     uv run kaghaz-corpus search "time limit to file an appeal in tax year 2026"
     uv run kaghaz-corpus ask "advance tax on buying property in tax year 2024"
+    docker compose run --rm -v ./data/package:/package setup kaghaz-corpus export /package/<name>
 
 Reads PDFs listed in the manifest from data/raw/, validates and stores them as public
 documents (role kaghaz_ingest), then queues ingestion (or runs it inline with --inline).
@@ -36,6 +37,7 @@ from kaghaz.rag.pipeline import AnswerOptions, answer_question
 from kaghaz.rag.schemas import SearchScope
 from kaghaz.rag.timefilter import amendment_notes, choose_tax_year
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
+from kaghaz_worker.setup import export
 
 _PAKISTAN = ZoneInfo("Asia/Karachi")  # tax years start at midnight local time
 
@@ -268,7 +270,12 @@ def main() -> None:
     search.add_argument("--limit", type=int, default=5)
     question = sub.add_parser("ask", help="answer a question with checked citations")
     question.add_argument("question")
+    package = sub.add_parser("export", help="write the law package that newcomers download")
+    package.add_argument("target", type=Path)
     args = parser.parse_args()
+    if args.command == "export":
+        export(args.target)
+        return
     configure_logging(get_settings().log_level, json=False)
     loop = get_runtime().loop
     if args.command == "index":

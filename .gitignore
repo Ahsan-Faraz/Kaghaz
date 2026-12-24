@@ -39,6 +39,8 @@ data/raw/*
 *.bin
 *.gguf
 /data/uploads/
+data/package/*
+!data/package/.gitkeep
 
 # eval artifacts: reports ARE committed; scratch runs are not
 eval/.cache/
