@@ -42,11 +42,11 @@ fi
 step "1 of 4  Getting the language model (5.2 GB the first time)"
 if grep -q '^COMPOSE_PROFILES=llm' .env; then
   docker compose up -d --wait ollama
-  docker compose exec ollama ollama pull "$model"
+  docker compose exec -T ollama ollama show "$model" >/dev/null 2>&1 || docker compose exec ollama ollama pull "$model"
 else
   command -v ollama >/dev/null || stop "Ollama is missing. Install it from https://ollama.com, then run ./start.sh again."
   ollama list >/dev/null 2>&1 || stop "Ollama isn't running. Open Ollama, then run ./start.sh again."
-  ollama pull "$model"
+  ollama show "$model" >/dev/null 2>&1 || ollama pull "$model"
 fi
 step "2 of 4  Building the app (several minutes the first time)"
 docker compose build api web
@@ -55,4 +55,4 @@ docker compose run --rm setup
 step "4 of 4  Starting"
 docker compose up -d --wait --wait-timeout 600 db redis api web
 printf '\nKaghaz is ready: http://localhost:3000\n'
-echo "To stop it: docker compose stop. To start it again: ./start.sh"
+echo "To stop it: docker compose stop. To start it again: docker compose up -d"

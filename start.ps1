@@ -60,9 +60,12 @@ if (-not (Test-Path .env)) {
     New-EnvFile
     Write-Host 'Wrote .env with new random passwords.'
 }
-Invoke-Step '1 of 4  Getting the language model (5.2 GB the first time)' { ollama pull $model }
+Invoke-Step '1 of 4  Getting the language model (5.2 GB the first time)' {
+    ollama show $model *> $null
+    if ($LASTEXITCODE -eq 0) { Write-Host 'Already here.' } else { ollama pull $model }
+}
 Invoke-Step '2 of 4  Building the app (several minutes the first time)' { docker compose build api web }
 Invoke-Step '3 of 4  Loading the law and the search models (about 5 GB the first time)' { docker compose run --rm setup }
 Invoke-Step '4 of 4  Starting' { docker compose up -d --wait --wait-timeout 600 db redis api web }
 Write-Host "`nKaghaz is ready: http://localhost:3000" -ForegroundColor Green
-Write-Host 'To stop it: docker compose stop. To start it again: start.cmd'
+Write-Host 'To stop it: docker compose stop. To start it again: docker compose up -d'
