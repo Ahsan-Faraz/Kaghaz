@@ -27,6 +27,8 @@ jobs:
         run: uv run lint-imports
       - name: Tests (unit + integration + security)
         run: uv run pytest --cov --cov-report=xml
+      - name: Regression gate (fixed mistakes must stay fixed)
+        run: uv run kaghaz-eval gate
       - name: Dependency audit
         # Audit the exact lock (no re-resolve). "+cpu" torch builds are not on PyPI; they share the
         # upstream release's advisories, so the local tag is stripped for the lookup.
@@ -61,5 +63,5 @@ jobs:
       - run: pnpm build
       - run: pnpm audit --prod --audit-level high
 
-  # eval-gate: added in milestone 14 (fails if recall@5, correctness or
+  # Golden-set gate: added in milestone 14 (fails if recall@5, correctness or
   # citation precision drop > 3 points vs main; see CLAUDE.md section 15).
