@@ -21,6 +21,28 @@ class AuditAction(StrEnum):
     REFRESH_REUSE_DETECTED = "auth.refresh_reuse_detected"
     USER_CREATED = "user.created"
     DOCUMENT_UPLOADED = "document.uploaded"
+    ANSWER_REPORTED = "answer.reported"
+    REPORT_CONFIRMED = "answer_report.confirmed"
+    REPORT_REJECTED = "answer_report.rejected"
+    REPORT_PROMOTED = "answer_report.promoted"
+
+
+class FailedStage(StrEnum):
+    """Which stage made an answer wrong (CLAUDE.md section 15)."""
+
+    SOURCE_DATA = "source_data"  # the stored law is missing or misread
+    SEARCH = "search"  # the right passage was not found
+    TAX_YEAR = "tax_year"  # the wrong edition was used
+    WRITING = "writing"  # the right passage was found, the answer is still wrong
+
+
+class ReportStatus(StrEnum):
+    """Life of a reported answer."""
+
+    NEW = "new"
+    CONFIRMED = "confirmed"
+    REJECTED = "rejected"
+    PROMOTED = "promoted"  # its test case has been handed out for the regression set
 
 
 class DocumentKind(StrEnum):
