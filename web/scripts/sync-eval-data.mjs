@@ -30,7 +30,7 @@ function scores(name) {
 
 const SAMPLES = [
   ["ru-property-sale-rate", "Roman Urdu"],
-  ["en-it-export-rate", "English"],
+  ["ty-en-banking-2023", "English"],
   ["ur-tax-year", "اردو"],
   ["ru-refuse-nadra", "Not covered"],
 ];

@@ -8,12 +8,12 @@
     "source": "Income Tax Ordinance, 2001 > First Schedule > Part IV > Division X: Advance tax on sale or transfer of immovable property p.581 [Amended up to 30.06.2026]"
   },
   {
-    "id": "en-it-export-rate",
+    "id": "ty-en-banking-2023",
     "label": "English",
-    "question": "What is the withholding tax rate on export of IT services by a person registered with the Pakistan Software Export Board?",
-    "answer": "The withholding tax rate on export of IT services by a person registered with the Pakistan Software Export Board is 0.25% of proceeds.",
-    "cite": 1,
-    "source": "Income Tax Ordinance, 2001 > First Schedule > Part III > Division IVA: Export of Services p.566 [Amended up to 30.06.2026]"
+    "question": "What was the income tax rate for a banking company in tax year 2023?",
+    "answer": "The income tax rate for a banking company in tax year 2023 was 39%.",
+    "cite": 8,
+    "source": "Income Tax Ordinance, 2001 > First Schedule > Part I > Division II: Rates of Tax for Companies p.482 [Amended up to 30.06.2022]"
   },
   {
     "id": "ur-tax-year",
