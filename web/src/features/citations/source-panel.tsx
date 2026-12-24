@@ -38,7 +38,8 @@ export function SourcePanel({ source, onClose }: { source: Source; onClose: () =
           Close
         </button>
       </div>
-      <div className="mt-4 max-h-[75dvh] min-h-0 flex-1 overflow-y-auto lg:max-h-none">
+      {/* The gutter stays reserved: a scrollbar that comes and goes changes the width, and every new width redraws the page. */}
+      <div className="mt-4 max-h-[75dvh] min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto lg:max-h-none">
         <PdfPage documentId={source.document_id} page={page} boxes={source.line_boxes} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-6">

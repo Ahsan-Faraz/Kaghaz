@@ -20,6 +20,7 @@
   html {
     color-scheme: light;
     scroll-padding-top: 5rem;
+    scrollbar-gutter: stable; /* same for a PDF page in the library */
   }
   body {
     background: var(--color-desk);
