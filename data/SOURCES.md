@@ -23,3 +23,5 @@ Every document in the corpus is listed here (CLAUDE.md §6). Raw files live in `
 All law files are FBR's own consolidated or gazette PDFs from download1.fbr.gov.pk, fetched once by hand (no crawling). Full sha256 values are stored in `documents.sha256`. Pages that FBR scanned (most of both Finance Acts and part of the Income Tax Rules) are OCR'd, so their text can contain recognition errors.
 
 Notices in `data/synthetic_notices/` are generated; they contain only fake identifiers.
+
+**Links checked 2026-12-24:** the Income Tax Ordinance amended up to 30.06.2023 is no longer at its link (404), and the one amended up to 31.07.2025 has been replaced by a file of another size. The files used here are kept in the law package (`kaghaz-law-2026-12.tar`, DECISIONS.md D-061).

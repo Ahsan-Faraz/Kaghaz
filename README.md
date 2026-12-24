@@ -5,7 +5,7 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). The website has a landing page, questions with highlighted sources, the law library test results, and a "Wrong answer" button with a review page. Next: a public demo.
+**Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). The website has a landing page, questions with highlighted sources, the law library, test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
 Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T220102Z.md)). The prompts were adjusted on these same questions, so 28 newer questions are scored apart; one lookup rule was changed after their results had been read ([report](eval/reports/answers-20261223T214912Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
 
@@ -72,14 +72,45 @@ These cases are never counted in the scores above (DECISIONS.md D-058 to D-060).
 - [DECISIONS.md](DECISIONS.md) — design decisions
 - [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) — threat model
 
-## Local setup (Windows / macOS / Linux)
-Requirements: Docker, [uv](https://docs.astral.sh/uv/) 0.14, Node 26 LTS, pnpm 12.
+## Run it yourself
+
+Everything runs on your computer. No account, API key or payment is needed.
+
+**You need**
+- [Docker Desktop](https://www.docker.com) and [Ollama](https://ollama.com), both open and running
+- 24 GB of memory (the only size tested; less may be too little) and about 30 GB of free disk space
+- about 12 GB of downloads the first time: the language model (5.2 GB), the search models (about 4.6 GB), the law (0.3 GB) and the app's own parts
+
+**Start**
+
+| Windows | macOS and Linux |
+|---|---|
+| `git clone https://github.com/Ahsan-Faraz/Kaghaz.git` | `git clone https://github.com/Ahsan-Faraz/Kaghaz.git` |
+| `cd Kaghaz` | `cd Kaghaz` |
+| `.\start.cmd` | `./start.sh` |
+
+Then open http://localhost:3000, choose **Sign in**, open an account (it exists only on your computer) and ask a question. An answer takes about a minute on a laptop.
+
+The command writes `.env` with random passwords, gets the models, builds the app, and loads 15 law documents that are already prepared for searching. If something stops it, such as a lost connection, run it again: it carries on where it was. Tested on Windows; the macOS and Linux script is not tested yet. On Linux, Ollama runs in a container, so you don't need to install it.
+
+**Stop:** `docker compose stop`. **Remove it with all its data:** `docker compose down --volumes`, then delete the folder.
+
+**If it doesn't start**
+- *Port is already allocated:* another program uses 3000, 8000, 5432 or 6379. Close it, or set `KAGHAZ_DB_PORT` and `KAGHAZ_REDIS_PORT` in `.env` for the last two.
+- *The answering model isn't running:* open Ollama, then ask again.
+
+## Work on the code
+Also needed: [uv](https://docs.astral.sh/uv/) 0.14, Node 26 and pnpm 12. Run the start command once, then:
 
 ```bash
-cp .env.example .env          # then replace every change-me value
-uv sync --all-packages        # Python workspace + dev tools
+uv sync --all-packages        # Python workspace and developer tools
 uv run pre-commit install
-docker compose up -d db redis
-uv run pytest
+uv run pytest                 # needs Docker
+docker compose stop web       # frees port 3000
 cd web && pnpm install && pnpm dev
 ```
+
+New law documents go through the worker: see `data/corpus.toml` and `uv run kaghaz-corpus --help`.
+
+## Licence
+[AGPL-3.0](LICENSE), like the PDF library it uses (PyMuPDF). The law texts are published by the Federal Board of Revenue; their official links are in [data/SOURCES.md](data/SOURCES.md).

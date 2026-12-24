@@ -51,7 +51,7 @@ Newest last. Never delete an entry; supersede it.
 - **Why:** one maintained library loads both BGE-M3 (dense) and bge-reranker-v2-m3 (CrossEncoder); fewer deps. BGE-M3 sparse/colbert outputs are not needed because BM25 comes from Postgres full-text.
 - **Revisit:** if the retrieval eval shows BGE-M3 sparse beats Postgres BM25.
 
-### D-010 · 2026-12-21 · open — PyMuPDF licence (AGPL-3.0)
+### D-010 · 2026-12-21 · closed by D-062 — PyMuPDF licence (AGPL-3.0)
 - **Context:** PyMuPDF is AGPL or commercial. Fine for an open-source portfolio repo; a closed SaaS would need a licence or a swap (pypdfium2 + Docling's own bbox output).
 - **Revisit:** before any commercial use.
 
@@ -367,3 +367,15 @@ Newest last. Never delete an entry; supersede it.
 - **By hand on purpose:** the app only hands out a test case. A person adds it with `kaghaz-eval add-regression`, which checks it again for identifiers.
 - **Trade-off:** the results file is trusted, so a changed one must be looked at in review. A mistake that was never fixed is shown but does not block. The search index is not part of the fingerprint.
 - **Revisit when:** a hosted model makes answering inside CI affordable.
+
+### D-061 · 2026-12-24 · accepted — People run it themselves; the law comes ready to search
+- **Context:** the owner does not want to pay for hosting or a model. A hosted demo is replaced by a public repository, a video and a setup a stranger can finish.
+- **Problem:** the old instructions needed five tools and never said how to load the law. Preparing it from the PDFs takes hours. On this date one of the 15 FBR files was gone (404) and one had been replaced by a different version, so the same index could not be rebuilt from the official links.
+- **Decision:** a package of 296 MB (index and the exact PDFs it was built from), attached to a GitHub release. Its sha256 is pinned in `kaghaz_worker/setup.py`, so a changed file is refused. It is written and read as `kaghaz_ingest`, which row-level security limits to published law; a test proves that a tenant's document is left out.
+- **One command:** `start.cmd` or `start.sh` writes `.env` with random passwords (never touching an existing one), gets the models, builds the app and starts it. The website now has its own container, so Node and Python are not needed. The worker is not started by default: only new documents need it.
+- **Trade-off:** the package must be exported again and re-pinned when the law or the embedding model changes. Binary COPY ties it to PostgreSQL 18.
+- **Revisit when:** someone wants to host it: see the model prices looked up for this decision (about 0.0006 dollars per question for the cheapest hosted models in December 2026, from 4,750 input and 200 output tokens per question).
+
+### D-062 · 2026-12-24 · accepted — AGPL-3.0
+- **Decision:** the owner chose AGPL-3.0 for the repository, the licence of PyMuPDF, which the app depends on. MIT was the alternative, but the app as a whole would still have been under the AGPL.
+- **Trade-off:** companies that run a changed version for others must publish their changes.
