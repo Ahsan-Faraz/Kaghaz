@@ -14,6 +14,7 @@ from kaghaz.http.deps import (
     require,
 )
 from kaghaz.modules.chat import service
+from kaghaz.modules.chat.recent import RecentAnswers
 from kaghaz.modules.chat.schemas import AnswerRead, QuestionCreate
 from kaghaz.security.permissions import Permission
 
@@ -38,7 +39,11 @@ async def ask(
     resources: ResourcesDep,
     settings: SettingsDep,
 ) -> AnswerRead:
-    """Answers from the law in force for the year asked about, or refuses. Nothing is stored."""
+    """Answers from the law in force for the year asked about, or refuses.
+
+    Kept for a day so it can be reported as wrong; stored for good only if it is.
+    """
     await service.check_rate(limiter, principal)
     async with resources.answering:
-        return await service.ask(session, body.question, models, settings=settings)
+        answer = await service.answer(session, body.question, models, settings=settings)
+    return await service.present(session, answer, RecentAnswers(resources.redis), principal)

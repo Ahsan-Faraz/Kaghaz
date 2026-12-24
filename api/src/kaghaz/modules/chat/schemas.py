@@ -74,6 +74,7 @@ class AnswerRead(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    answer_id: UUID  # quote it to report the answer as wrong, within a day
     language: Language
     tax_year: int
     tax_year_assumed: bool

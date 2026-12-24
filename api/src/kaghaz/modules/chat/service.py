@@ -1,5 +1,6 @@
 """Business logic and authorisation for chat."""
 
+import uuid
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
 from kaghaz.core.principal import Principal
+from kaghaz.modules.chat.recent import RecentAnswer, RecentAnswers, SeenPassage
 from kaghaz.modules.chat.schemas import (
     AmendmentRead,
     AnswerRead,
@@ -14,6 +16,7 @@ from kaghaz.modules.chat.schemas import (
     LineBoxRead,
     SourceRead,
 )
+from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.pipeline import AnswerOptions, Models, answer_question
 from kaghaz.rag.schemas import GroundedAnswer
 from kaghaz.rag.timefilter import AmendmentNote, amendment_notes
@@ -27,25 +30,58 @@ async def check_rate(limiter: RateLimiter, principal: Principal) -> None:
     await limiter.hit("chat", str(principal.user_id), CHAT_PER_USER)
 
 
-async def ask(
+async def answer(
     session: AsyncSession, question: str, models: Models, *, settings: Settings
-) -> AnswerRead:
+) -> GroundedAnswer:
     """Answer a question for the tenant the session is bound to."""
-    answer = await answer_question(
+    return await answer_question(
         session,
         question,
         models,
         today=datetime.now(_PAKISTAN).date(),
         options=AnswerOptions.from_settings(settings),
     )
+
+
+async def present(
+    session: AsyncSession, answer: GroundedAnswer, recent: RecentAnswers, principal: Principal
+) -> AnswerRead:
+    """The answer as the user sees it. A masked copy is kept for a day, for reporting."""
     cited = sorted({n for claim in answer.claims for n in claim.citations})
     notes = await amendment_notes(session, [answer.sources[n - 1] for n in cited]) if cited else []
-    return _to_read(answer, cited, notes)
+    answer_id = uuid.uuid7()
+    await recent.keep(principal, answer_id, _snapshot(answer, cited))
+    return _to_read(answer_id, answer, cited, notes)
 
 
-def _to_read(answer: GroundedAnswer, cited: list[int], notes: list[AmendmentNote]) -> AnswerRead:
+def _snapshot(answer: GroundedAnswer, cited: list[int]) -> RecentAnswer:
+    """What a report needs. The passages are published law, so only the texts are masked."""
+    return RecentAnswer(
+        question=answer.question,
+        answer=mask_identifiers("\n".join(c.text for c in answer.claims)),
+        language=answer.language,
+        tax_year=answer.tax_year.value,
+        refusal=answer.refusal,
+        passages=[
+            SeenPassage(
+                chunk_id=s.chunk_id,
+                document_id=s.document_id,
+                document_title=s.document_title,
+                page=s.page_start,
+                text=s.text,
+                cited=n in cited,
+            )
+            for n, s in enumerate(answer.sources, start=1)
+        ],
+    )
+
+
+def _to_read(
+    answer_id: uuid.UUID, answer: GroundedAnswer, cited: list[int], notes: list[AmendmentNote]
+) -> AnswerRead:
     """Only cited passages are returned; removed claims never leave the server."""
     return AnswerRead(
+        answer_id=answer_id,
         language=answer.language,
         tax_year=answer.tax_year.value,
         tax_year_assumed=answer.tax_year_assumed,
