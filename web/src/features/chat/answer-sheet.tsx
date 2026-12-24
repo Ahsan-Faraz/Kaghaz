@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CiteButton } from "@/components/ui/cite-key";
 import { Stamp } from "@/components/ui/stamp";
 import type { Answer } from "@/lib/api/client";
@@ -9,6 +11,7 @@ type Props = {
   answer: Answer;
   open: number | null;
   onOpen: (source: number) => void;
+  children?: ReactNode;
 };
 
 const REFUSALS: Record<NonNullable<Answer["refusal"]>, string> = {
@@ -19,7 +22,7 @@ const REFUSALS: Record<NonNullable<Answer["refusal"]>, string> = {
 };
 
 /** One question and its checked answer, typed on a sheet. */
-export function AnswerSheet({ question, answer, open, onOpen }: Props) {
+export function AnswerSheet({ question, answer, open, onOpen, children }: Props) {
   return (
     <article className="sheet px-5 py-8 sm:px-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -75,6 +78,7 @@ export function AnswerSheet({ question, answer, open, onOpen }: Props) {
           This rule was changed by {a.act_title}, from tax year {a.from_tax_year}.
         </p>
       ))}
+      {children}
     </article>
   );
 }

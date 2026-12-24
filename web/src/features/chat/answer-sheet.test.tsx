@@ -6,6 +6,7 @@ import type { Answer } from "@/lib/api/client";
 import { AnswerSheet } from "./answer-sheet";
 
 const answer: Answer = {
+  answer_id: "00000000-0000-7000-8000-000000000000",
   language: "en",
   tax_year: 2027,
   tax_year_assumed: true,

@@ -7,7 +7,8 @@ const PAGES = [
   ["/scores", "Test results"],
 ] as const;
 
-export function SiteHeader({ children }: { children?: ReactNode }) {
+/** `links` come after the main pages; `children` sit at the end of the row. */
+export function SiteHeader({ links, children }: { links?: ReactNode; children?: ReactNode }) {
   return (
     <header className="gutter flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
       <Link
@@ -22,19 +23,27 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
       </Link>
       <nav
         aria-label="Main"
-        className="order-3 -ms-2 flex w-full sm:order-none sm:ms-auto sm:w-auto"
+        className="order-3 -ms-2 flex w-full flex-wrap sm:order-none sm:ms-auto sm:w-auto"
       >
         {PAGES.map(([href, label]) => (
-          <Link
-            key={href}
-            href={href}
-            className="flex min-h-11 items-center px-2 font-bold underline-offset-4 hover:underline sm:px-3"
-          >
+          <HeaderLink key={href} href={href}>
             {label}
-          </Link>
+          </HeaderLink>
         ))}
+        {links}
       </nav>
       <div className="ms-auto sm:ms-0">{children}</div>
     </header>
+  );
+}
+
+export function HeaderLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-11 items-center px-2 font-bold underline-offset-4 hover:underline sm:px-3"
+    >
+      {children}
+    </Link>
   );
 }

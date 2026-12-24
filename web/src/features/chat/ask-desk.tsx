@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
+import { ReportAnswer } from "@/features/mistakes/report-answer";
 import { SourcePanel } from "@/features/citations/source-panel";
 import { api, RequestFailed, type Answer } from "@/lib/api/client";
 import { textLanguage } from "@/lib/text";
@@ -29,7 +30,7 @@ async function askQuestion(question: string): Promise<Answer> {
   return data as Answer; // openapi-fetch widens the four box coordinates to number[]
 }
 
-/** Ask questions and read the answers beside the page they cite. Nothing is stored. */
+/** Ask questions and read the answers beside the page they cite. */
 export function AskDesk() {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -142,7 +143,9 @@ export function AskDesk() {
               answer={turn.answer}
               open={open?.turn === turn.id ? open.source : null}
               onOpen={(n) => setOpen({ turn: turn.id, source: n })}
-            />
+            >
+              <ReportAnswer answerId={turn.answer.answer_id} />
+            </AnswerSheet>
           ))}
         </div>
       </div>
