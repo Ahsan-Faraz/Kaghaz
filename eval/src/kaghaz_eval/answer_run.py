@@ -223,13 +223,14 @@ def _markdown(results: Sequence[AnswerResult], config: dict[str, object], stamp:
         lines.append(f"| {name} | {cells} |")
     lines += ["", "## Wrong or missing", ""]
     for result in results:
-        if problem := _problem(result):
+        if problem := find_problem(result):
             shown = " ".join(c.text for c in result.answer.claims) or result.answer.refusal
             lines.append(f"- `{result.case.id}` {problem}: {shown}")
     return "\n".join(lines) + "\n"
 
 
-def _problem(result: AnswerResult) -> str | None:
+def find_problem(result: AnswerResult) -> str | None:
+    """What is wrong with an answer, in words, or ``None`` if nothing was found."""
     score = result.score
     if not score.refusal_right:
         kind = "answered but should refuse" if result.case.should_refuse else "refused"

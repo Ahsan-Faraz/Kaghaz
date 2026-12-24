@@ -4,6 +4,8 @@ README and resume numbers come only from reports produced here.
 """
 
 import asyncio
+import io
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
@@ -27,6 +29,14 @@ from kaghaz_eval.answer_run import (
     rank_sources,
     write_answer_report,
 )
+from kaghaz_eval.regressions import (
+    RegressionResults,
+    add_case,
+    code_fingerprint,
+    combine,
+    gate_problems,
+    read_results,
+)
 from kaghaz_eval.retrieval_run import (
     AS_OF,
     check_years,
@@ -39,6 +49,14 @@ from kaghaz_eval.retrieval_run import (
 from kaghaz_eval.schemas import GoldenCase, load_golden
 
 app = typer.Typer(help="Kaghaz evaluation suite.", no_args_is_help=True)
+
+
+@app.callback()
+def _use_utf8() -> None:
+    """Kaghaz evaluation suite."""
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles cannot print Urdu by default
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
 
 
 async def _retrieval(cases: list[GoldenCase], out_dir: Path, git_sha: str) -> Path:
@@ -125,7 +143,10 @@ async def _rank(cases: list[GoldenCase], cache_dir: Path, llm: LLM) -> RankedCas
     return RankedCases([r for r in saved if r is not None], cache)
 
 
-async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_dir: Path) -> Path:
+async def _answer_all(
+    cases: list[GoldenCase], cache_dir: Path
+) -> tuple[list[AnswerResult], dict[str, object]]:
+    """Answer every case; also returns what the answers depend on."""
     settings = get_settings()
     options = AnswerOptions.from_settings(settings)
     llm = create_llm(settings)
@@ -140,7 +161,6 @@ async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_d
     finally:
         await engine.dispose()
     config: dict[str, object] = {
-        "git_sha": git_sha,
         "as_of": AS_OF.isoformat(),
         "llm": llm.model_id,
         "answer_prompt": generate.PROMPT_VERSION,
@@ -153,7 +173,7 @@ async def _answers(cases: list[GoldenCase], out_dir: Path, git_sha: str, cache_d
         "indexed_chunks": ranked.cache.index_version,
         "golden_cases": len(cases),
     }
-    return write_answer_report(out_dir, results, config=config)
+    return results, config
 
 
 @app.command()
@@ -176,9 +196,59 @@ def answers(
 ) -> None:
     """Answer the golden questions and check refusals, figures and citations."""
     cases = [case for case in load_golden(golden) if only in case.id]
-    path = asyncio.run(_answers(cases, out_dir, git_sha, cache_dir))
+    results, config = asyncio.run(_answer_all(cases, cache_dir))
+    path = write_answer_report(out_dir, results, config={"git_sha": git_sha} | config)
     typer.echo(path.read_text(encoding="utf-8"))
     typer.echo(f"report: {path}")
+
+
+Regressions = Annotated[Path, typer.Option(help="Confirmed mistakes.")]
+Results = Annotated[Path, typer.Option(help="Outcome of the last regression run.")]
+_REGRESSIONS = Path("eval/regressions.jsonl")
+_RESULTS = Path("eval/regression_results.json")
+
+
+@app.command()
+def add_regression(
+    case_file: Annotated[Path, typer.Argument(help="Test case saved from the Mistakes page.")],
+    regressions: Regressions = _REGRESSIONS,
+) -> None:
+    """Add a confirmed mistake to the permanent test set, after checking it."""
+    case = add_case(regressions, case_file.read_text(encoding="utf-8"))
+    typer.echo(f"added {case.id}; now run: kaghaz-eval regressions")
+
+
+@app.command(name="regressions")
+def run_regressions(
+    cases_file: Regressions = _REGRESSIONS,
+    results_file: Results = _RESULTS,
+    cache_dir: Annotated[Path, typer.Option(help="Reranked passages.")] = Path("eval/.cache"),
+) -> None:
+    """Answer every confirmed mistake again and save which pass. Needs the models."""
+    cases = load_golden(cases_file)
+    before = read_results(results_file)
+    fingerprint = code_fingerprint(Path())
+    results, config = asyncio.run(_answer_all(cases, cache_dir)) if cases else ([], {})
+    outcome = combine(before, results, fingerprint=fingerprint, config=config)
+    results_file.write_text(outcome.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for case_id, case in outcome.cases.items():
+        typer.echo(f"{'pass' if case.passed else 'FAIL'} {case_id} {case.problem or ''}")
+    _finish_gate(cases, outcome, fingerprint)
+
+
+@app.command()
+def gate(cases_file: Regressions = _REGRESSIONS, results_file: Results = _RESULTS) -> None:
+    """Fail if a fixed mistake is back, or if the saved results are out of date. No models."""
+    _finish_gate(load_golden(cases_file), read_results(results_file), code_fingerprint(Path()))
+
+
+def _finish_gate(cases: list[GoldenCase], outcome: RegressionResults, fingerprint: str) -> None:
+    problems = gate_problems(cases, outcome, fingerprint=fingerprint)
+    for problem in problems:
+        typer.echo(problem, err=True)
+    if problems:
+        raise typer.Exit(code=1)
+    typer.echo(f"regression gate passed ({len(cases)} confirmed mistakes)")
 
 
 @app.command()
