@@ -385,3 +385,9 @@ Newest last. Never delete an entry; supersede it.
 - **Decision:** the headline and the working typewriter fill the screen; the machine's width follows the screen's height. The years chart, the citation example and the test scores moved to `/how-it-works`.
 - **Trade-off:** the tax-year feature is one click away. The recorded English question is therefore one about tax year 2023. On short phones the lower half of the machine is cut off, and enlarged text can still scroll.
 - **Revisit when:** visitors do not find the "How it works" page.
+
+### D-064 · 2026-12-24 · accepted — A limit to another tax year is shown only if the proof depends on it
+- **Context:** "When does the tax year end?" was answered correctly (30 June) but with the note "only for Tax Year 2025". One of the three cited passages is a sample return in the Income Tax Rules, filled in for 2025; section 74 itself has no such limit.
+- **Decision:** plain code drops a limit that names only another tax year when the checker's quote does not contain that year, or when another cited passage gives the claim's figures without it. Otherwise the limit stays, because some rules really are for one year.
+- **Effect:** only the note changes. Which claims are shown and when Kaghaz refuses stay the same, since a claim with a limit already counted as standing.
+- **Trade-off:** a rule limited to one year, with the same figure in a passage without a year, would lose its note. Rates are still checked against the year by `quote_check`.
