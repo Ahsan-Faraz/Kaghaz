@@ -313,7 +313,7 @@ class NoticeExtraction(BaseModel):
 | 3 | Right law for the right tax year | 5 | done 2026-12-22 (right edition for 16 of 20 questions; the other 4 were not found, D-040) |
 | 4 | Cited, verified answers and refusal | 6 | done 2026-12-23 (31 of 34 answers have the right figures, 11 of 13 refusals right; on 14 new rate-table questions 5 of 8, D-049) |
 | 5 | Roman Urdu and Urdu | 7 | done 2026-12-24 (right passage found for 11 of 12 Roman Urdu golden questions; on 24 new questions 19 of 20 found, 15 of 20 answered, D-052) |
-| 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | a reported mistake becomes a CI test |
+| 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | done 2026-12-24 (a reported mistake becomes a test case that CI guards, D-058 to D-060) |
 | 7 | Public live demo: law questions only, no uploads, rate limited, spending cap | new | public link works |
 | 8 | Full PII masking, notices, injection defence | 8, 9 | metrics measured |
 | 9 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |

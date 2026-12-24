@@ -27,3 +27,4 @@ Tenant notices and their PII · `pii_maps` (encrypted originals) · credentials 
 | T13 | SSRF via document URLs | I | No server-side fetch of user URLs; corpus download script uses a domain allowlist | review |
 | T14 | XSS via model/document text in UI | T | No `dangerouslySetInnerHTML` (lint rule), strict CSP | lint + e2e |
 | T15 | One user or a flood of questions exhausts the models | D | Per-user limit, one question at a time, question length cap, model timeout | `test_chat.py` |
+| T16 | A reported answer keeps or leaks personal data | I | Identifiers masked before saving, one-day copy readable only by the asker, RLS, admin-only review, reviewer confirms no names are left, masking checked again before a case enters the repository | `test_feedback.py`, `test_regressions.py` |

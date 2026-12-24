@@ -5,7 +5,7 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). The website has a landing page, questions with highlighted sources, the law library and test results. Next: the "Wrong answer" button.
+**Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). The website has a landing page, questions with highlighted sources, the law library test results, and a "Wrong answer" button with a review page. Next: a public demo.
 
 Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T220102Z.md)). The prompts were adjusted on these same questions, so 28 newer questions are scored apart; one lookup rule was changed after their results had been read ([report](eval/reports/answers-20261223T214912Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
 
@@ -50,6 +50,21 @@ docker compose exec worker kaghaz-corpus index
 docker compose exec worker kaghaz-corpus versions --manifest /corpus/corpus.toml
 docker compose exec worker kaghaz-corpus search "advance tax on buying property in tax year 2024"
 ```
+
+## Every mistake becomes a test
+
+1. Someone chooses "Wrong answer?" under an answer. ID, phone and account numbers are hidden, then the question, the answer and the law it used are saved.
+2. An admin opens **Mistakes**, enters the right answer and the words of the law that prove it. Kaghaz suggests what failed: the stored law, the tax year, the search or the writing. The admin decides.
+3. **Save test case** gives a file. Add it to the permanent test set and run the set (this needs the models):
+
+   ```
+   uv run kaghaz-eval add-regression path/to/report.json
+   uv run kaghaz-eval regressions
+   ```
+
+4. CI runs `kaghaz-eval gate` on every change. It fails if a fixed mistake comes back, or if the answering code changed and the set was not run again.
+
+These cases are never counted in the scores above (DECISIONS.md D-058 to D-060).
 
 ## Repository guide
 - [CLAUDE.md](CLAUDE.md) — product spec and milestones (what to build)

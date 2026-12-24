@@ -345,3 +345,25 @@ Newest last. Never delete an entry; supersede it.
 - **Not built yet:** the "Wrong answer" button, notices, admin, and streaming of answers.
 - **Trade-off:** no static caching of pages. The whole PDF (up to 839 pages) is downloaded before the first cited page shows.
 - **Revisit when:** the public demo is prepared: load PDFs in parts, and add browser tests of the main flow.
+
+### D-058 · 2026-12-24 · accepted — An answer is stored only if someone reports it
+- **Context:** the "Wrong answer" button needs the question, the answer and the passages behind it. The app stored no questions, and the client cannot be trusted to send its own copy back.
+- **Options:** store every conversation; let the browser send the answer back; keep a short-lived copy on the server.
+- **Decision:** each answer gets an id, and a masked copy stays in Redis for a day, readable only by the person who asked. Reporting copies it to `answer_feedback` (row-level security, no delete right for the app).
+- **Differs from CLAUDE.md section 7:** `answer_id` replaces `message_id` (there is no `messages` table yet), and `passages` holds the texts instead of `retrieved_chunk_ids`, because chunk ids change whenever the law is indexed again. The passages are published law, never uploads.
+- **Masking:** landlines, bank account numbers (after the word "account" or "khata") and passports were added to the fixed-format identifiers. Names are not masked until milestone 8, so the reviewer must confirm that none are left.
+- **Trade-off:** an answer older than a day must be asked again before it can be reported.
+- **Revisit when:** conversations are stored (milestone 10).
+
+### D-059 · 2026-12-24 · accepted — The failed stage is found by rules, from the reviewer's proof
+- **Decision:** the reviewer gives the right answer, the tax year and the exact words of the law. Kaghaz looks those words up: not in the stored law of that year means source data; another year was used means tax year; stored but not given to the model means search; otherwise the writing failed. No model is asked. The reviewer can overrule it.
+- **Order:** CLAUDE.md section 15 asks about the search before the edition. The edition is checked first here, because a search in the wrong edition can never find the right passage.
+- **Repeated wording:** the law often says the same thing twice. Passages the model was given win; otherwise every place counts as right.
+- **Trade-off:** the reviewer must copy words exactly. Line breaks, case and quotation marks do not matter.
+
+### D-060 · 2026-12-24 · accepted — CI checks saved regression results, not the models
+- **Context:** CI has neither the law, a graphics card nor the language model, so it cannot answer the questions itself.
+- **Decision:** `kaghaz-eval regressions` answers every confirmed mistake on a machine with the models and saves `eval/regression_results.json` with a fingerprint of the answering code, prompts and default settings. `kaghaz-eval gate` runs in CI. It fails if a case that ever passed now fails, if a case has no result or was removed, or if the answering code changed since the last run.
+- **By hand on purpose:** the app only hands out a test case. A person adds it with `kaghaz-eval add-regression`, which checks it again for identifiers.
+- **Trade-off:** the results file is trusted, so a changed one must be looked at in review. A mistake that was never fixed is shown but does not block. The search index is not part of the fingerprint.
+- **Revisit when:** a hosted model makes answering inside CI affordable.
