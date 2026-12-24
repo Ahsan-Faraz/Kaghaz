@@ -379,3 +379,9 @@ Newest last. Never delete an entry; supersede it.
 ### D-062 · 2026-12-24 · accepted — AGPL-3.0
 - **Decision:** the owner chose AGPL-3.0 for the repository, the licence of PyMuPDF, which the app depends on. MIT was the alternative, but the app as a whole would still have been under the AGPL.
 - **Trade-off:** companies that run a changed version for others must publish their changes.
+
+### D-063 · 2026-12-24 · accepted — The landing page is one screen
+- **Context:** the owner wants the whole landing page visible without scrolling.
+- **Decision:** the headline and the working typewriter fill the screen; the machine's width follows the screen's height. The years chart, the citation example and the test scores moved to `/how-it-works`.
+- **Trade-off:** the tax-year feature is one click away. The recorded English question is therefore one about tax year 2023. On short phones the lower half of the machine is cut off, and enlarged text can still scroll.
+- **Revisit when:** visitors do not find the "How it works" page.

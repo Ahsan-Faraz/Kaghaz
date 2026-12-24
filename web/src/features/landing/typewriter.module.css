@@ -1,7 +1,9 @@
 /* Every size is a share of the machine's own width, so it scales as one object. */
 .stage {
   container-type: inline-size;
-  width: min(100%, 47rem, max(34rem, 78dvh));
+  /* The machine is 1.09 times as high as it is wide; --around is what else is on the screen. */
+  --around: 18rem;
+  width: min(100%, 47rem, max(18rem, (100svh - var(--around)) / 1.09));
   margin-inline: auto;
 }
 .machine {
@@ -19,8 +21,8 @@
 }
 .sheet {
   position: relative;
-  width: 72cqw;
-  min-height: 43cqw;
+  width: 78cqw;
+  min-height: 46cqw;
   margin: 0 auto -5cqw;
   padding: 3.4cqw 4cqw 9.6cqw;
   background: var(--color-paper);
@@ -33,14 +35,38 @@
 .input {
   display: block;
   width: 100%;
-  min-height: 3.2lh;
   field-sizing: content;
   resize: none;
   border: 0;
   background: none;
-  font-size: max(1rem, 2.75cqw);
+  font-size: max(0.8125rem, 2.75cqw);
   line-height: 1.5;
   caret-color: var(--color-ribbon);
+}
+/* Phones bring their own keyboard: on a short screen the machine's runs off the desk. */
+@media (width < 64rem) and (height < 48rem) {
+  .stage {
+    --around: 13rem;
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+  .machine {
+    margin-bottom: -31cqw;
+  }
+}
+.typed {
+  font-size: max(0.8125rem, 2.75cqw);
+  line-height: 1.5;
+}
+@media (40rem <= width < 64rem) {
+  .stage {
+    --around: 21rem;
+  }
+}
+@media (width >= 64rem) {
+  .stage {
+    --around: 8.5rem;
+  }
 }
 .input:focus-visible {
   outline: none;
