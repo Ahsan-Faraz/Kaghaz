@@ -22,16 +22,20 @@ function New-Secret([int]$Bytes = 32) {
     return , $buffer
 }
 
-function New-HexSecret { return -join (New-Secret | ForEach-Object { $_.ToString('x2') }) }
+function New-HexSecret { return [BitConverter]::ToString((New-Secret)).Replace('-', '').ToLower() }
 
 # Every password in .env.example gets its own random value. An existing .env is never touched.
 function New-EnvFile {
+    $ErrorActionPreference = 'Stop'
     $values = @{}
     foreach ($name in 'POSTGRES_PASSWORD', 'KAGHAZ_OWNER_DB_PASSWORD', 'KAGHAZ_APP_DB_PASSWORD', 'KAGHAZ_INGEST_DB_PASSWORD', 'REDIS_PASSWORD', 'KAGHAZ_JWT_SECRET') {
         $values[$name] = New-HexSecret
     }
     # Fernet keys are URL-safe base64.
     $values['KAGHAZ_PII_ENCRYPTION_KEYS'] = [Convert]::ToBase64String((New-Secret)).Replace('+', '-').Replace('/', '_')
+    foreach ($name in $values.Keys) {
+        if ($values[$name].Length -lt 40) { Stop-WithMessage "Could not create a random value for $name." }
+    }
     $lines = foreach ($line in [IO.File]::ReadAllLines("$PSScriptRoot\.env.example")) {
         $name = $line.Split('=')[0]
         if ($values.ContainsKey($name)) { "$name=$($values[$name])" }
