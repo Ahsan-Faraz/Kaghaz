@@ -323,9 +323,135 @@ export interface paths {
     put?: never;
     /**
      * Ask a question about tax law
-     * @description Answers from the law in force for the year asked about, or refuses. Nothing is stored.
+     * @description Answers from the law in force for the year asked about, or refuses.
+     *
+     *     Kept for a day so it can be reported as wrong; stored for good only if it is.
      */
     post: operations["ask_api_v1_chat_answers_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/feedback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List reported answers
+     * @description Newest first.
+     */
+    get: operations["list_reports_api_v1_feedback_get"];
+    put?: never;
+    /**
+     * Report a wrong answer
+     * @description Saves the masked question, the answer and the passages behind it for review.
+     */
+    post: operations["report_api_v1_feedback_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/feedback/{report_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One reported answer
+     * @description With the passages the answer was written from.
+     */
+    get: operations["get_report_api_v1_feedback__report_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/feedback/{report_id}/cause": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suggest which stage failed
+     * @description Compares the right answer with the stored law and the passages found. Saves nothing.
+     */
+    post: operations["find_cause_api_v1_feedback__report_id__cause_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/feedback/{report_id}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm a mistake
+     * @description Records the cause and the right answer, and builds the test case.
+     */
+    post: operations["confirm_api_v1_feedback__report_id__confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/feedback/{report_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Close a report: the answer was right
+     * @description No test is made.
+     */
+    post: operations["reject_api_v1_feedback__report_id__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/feedback/{report_id}/test-case": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Get the test case of a confirmed mistake
+     * @description A person adds it to ``eval/regressions.jsonl`` with ``kaghaz-eval add-regression``.
+     */
+    post: operations["promote_api_v1_feedback__report_id__test_case_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -351,6 +477,11 @@ export interface components {
      * @description A checked answer, or a refusal with a question back to the user.
      */
     AnswerRead: {
+      /**
+       * Answer Id
+       * Format: uuid
+       */
+      answer_id: string;
       /**
        * Language
        * @enum {string}
@@ -409,6 +540,17 @@ export interface components {
       title?: string | null;
     };
     /**
+     * CauseRead
+     * @description The stage that most likely failed, and why Kaghaz thinks so.
+     */
+    CauseRead: {
+      cause: components["schemas"]["FailedStage"];
+      /** Reason */
+      reason: string;
+      /** Found In */
+      found_in: string[];
+    };
+    /**
      * ClaimRead
      * @description One sentence of the answer and the numbers of the sources that support it.
      */
@@ -424,6 +566,46 @@ export interface components {
       support: "supported" | "partial";
       /** Condition */
       condition: string | null;
+    };
+    /**
+     * ConfirmCreate
+     * @description A reviewer's decision that the answer was wrong.
+     */
+    ConfirmCreate: {
+      /**
+       * Should Refuse
+       * @default false
+       */
+      should_refuse: boolean;
+      /** Correct Answer */
+      correct_answer?: string | null;
+      /** Law Quote */
+      law_quote?: string | null;
+      /** Tax Year */
+      tax_year: number;
+      cause: components["schemas"]["FailedStage"];
+      /**
+       * No Personal Data
+       * @constant
+       */
+      no_personal_data: true;
+    };
+    /**
+     * Correction
+     * @description What the answer should have been, and the words in the law that prove it.
+     */
+    Correction: {
+      /**
+       * Should Refuse
+       * @default false
+       */
+      should_refuse: boolean;
+      /** Correct Answer */
+      correct_answer?: string | null;
+      /** Law Quote */
+      law_quote?: string | null;
+      /** Tax Year */
+      tax_year: number;
     };
     /**
      * DocumentKind
@@ -485,6 +667,12 @@ export interface components {
      * @enum {string}
      */
     DocumentStatus: "queued" | "processing" | "ready" | "quarantined" | "failed";
+    /**
+     * FailedStage
+     * @description Which stage made an answer wrong (CLAUDE.md section 15).
+     * @enum {string}
+     */
+    FailedStage: "source_data" | "search" | "tax_year" | "writing";
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -578,6 +766,13 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** Page[ReportRead] */
+    Page_ReportRead_: {
+      /** Items */
+      items: components["schemas"]["ReportRead"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
     /** Page[UserRead] */
     Page_UserRead_: {
       /** Items */
@@ -625,11 +820,137 @@ export interface components {
       user: components["schemas"]["UserRead"];
     };
     /**
+     * ReportCreate
+     * @description Report a recent answer as wrong.
+     */
+    ReportCreate: {
+      /**
+       * Answer Id
+       * Format: uuid
+       */
+      answer_id: string;
+      /** Comment */
+      comment?: string | null;
+    };
+    /**
+     * ReportCreated
+     * @description Receipt for a report.
+     */
+    ReportCreated: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
+    /**
+     * ReportDetail
+     * @description A report with the passages the answer was written from.
+     */
+    ReportDetail: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      status: components["schemas"]["ReportStatus"];
+      /** Question Masked */
+      question_masked: string;
+      /** Answer Masked */
+      answer_masked: string;
+      /** Comment Masked */
+      comment_masked: string | null;
+      /**
+       * Language
+       * @enum {string}
+       */
+      language: "en" | "ur" | "roman_ur";
+      /** Tax Year */
+      tax_year: number;
+      refusal: components["schemas"]["RefusalReason"] | null;
+      suggested_cause: components["schemas"]["FailedStage"] | null;
+      confirmed_cause: components["schemas"]["FailedStage"] | null;
+      /** Correct Answer */
+      correct_answer: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Passages */
+      passages: components["schemas"]["SeenPassage"][];
+    };
+    /**
+     * ReportRead
+     * @description One report in the review list.
+     */
+    ReportRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      status: components["schemas"]["ReportStatus"];
+      /** Question Masked */
+      question_masked: string;
+      /** Answer Masked */
+      answer_masked: string;
+      /** Comment Masked */
+      comment_masked: string | null;
+      /**
+       * Language
+       * @enum {string}
+       */
+      language: "en" | "ur" | "roman_ur";
+      /** Tax Year */
+      tax_year: number;
+      refusal: components["schemas"]["RefusalReason"] | null;
+      suggested_cause: components["schemas"]["FailedStage"] | null;
+      confirmed_cause: components["schemas"]["FailedStage"] | null;
+      /** Correct Answer */
+      correct_answer: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * ReportStatus
+     * @description Life of a reported answer.
+     * @enum {string}
+     */
+    ReportStatus: "new" | "confirmed" | "rejected" | "promoted";
+    /**
      * Role
      * @description User role inside a tenant (CLAUDE.md section 7).
      * @enum {string}
      */
     Role: "admin" | "consultant" | "viewer";
+    /**
+     * SeenPassage
+     * @description A passage the model was given, copied because chunk ids change when law is re-indexed.
+     */
+    SeenPassage: {
+      /**
+       * Chunk Id
+       * Format: uuid
+       */
+      chunk_id: string;
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /** Document Title */
+      document_title: string;
+      /** Page */
+      page: number;
+      /** Text */
+      text: string;
+      /** Cited */
+      cited: boolean;
+    };
     /**
      * SourceRead
      * @description A cited passage. ``number`` is what citations refer to.
@@ -681,6 +1002,16 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+    };
+    /**
+     * TestCaseRead
+     * @description A line for ``eval/regressions.jsonl``.
+     */
+    TestCaseRead: {
+      /** Case */
+      case: {
+        [key: string]: unknown;
+      };
     };
     /**
      * TextSource
@@ -1328,6 +1659,312 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  list_reports_api_v1_feedback_get: {
+    parameters: {
+      query?: {
+        status?: components["schemas"]["ReportStatus"] | null;
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_ReportRead_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  report_api_v1_feedback_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportCreated"];
+        };
+      };
+      /** @description Answer too old */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Already reported */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many reports */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_report_api_v1_feedback__report_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportDetail"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  find_cause_api_v1_feedback__report_id__cause_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Correction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CauseRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  confirm_api_v1_feedback__report_id__confirm_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfirmCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Already reviewed */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reject_api_v1_feedback__report_id__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Already reviewed */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  promote_api_v1_feedback__report_id__test_case_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestCaseRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not confirmed yet */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
     };
   };

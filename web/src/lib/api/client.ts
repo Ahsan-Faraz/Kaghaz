@@ -9,6 +9,10 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 
 export type Answer = components["schemas"]["AnswerRead"];
 export type Source = components["schemas"]["SourceRead"];
+export type Report = components["schemas"]["ReportRead"];
+export type ReportDetail = components["schemas"]["ReportDetail"];
+export type Correction = components["schemas"]["Correction"];
+export type FailedStage = components["schemas"]["FailedStage"];
 export type LawDocument = components["schemas"]["DocumentRead"];
 
 /** `fetch` with the access token. An expired token is renewed once. */
@@ -27,8 +31,15 @@ export const api = createClient<paths>({ baseUrl: API_URL, fetch: signedFetch })
 
 /** A failed request, with a message a person can act on. */
 export class RequestFailed extends Error {
-  constructor(readonly status: number) {
-    super(MESSAGES[status] ?? "Something went wrong on our side. Try again in a minute.");
+  constructor(
+    readonly status: number,
+    messages: Record<number, string> = {},
+  ) {
+    super(
+      messages[status] ??
+        MESSAGES[status] ??
+        "Something went wrong on our side. Try again in a minute.",
+    );
   }
 }
 
