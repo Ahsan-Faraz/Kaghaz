@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Room for two columns side by side; typewriter.module.css uses the same rule. */
+@custom-variant wide (@media (width >= 48rem) and (orientation: landscape));
+
 /* A red portable typewriter, carbon paper and a two-colour ribbon. */
 @theme {
   --color-desk: #c6d2ea;

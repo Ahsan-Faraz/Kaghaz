@@ -44,7 +44,7 @@
   caret-color: var(--color-ribbon);
 }
 /* Phones bring their own keyboard: on a short screen the machine's runs off the desk. */
-@media (width < 64rem) and (height < 48rem) {
+@media (width < 48rem) and (height < 48rem) {
   .stage {
     --around: 13rem;
     overflow-x: visible;
@@ -58,12 +58,12 @@
   font-size: max(0.8125rem, 2.75cqw);
   line-height: 1.5;
 }
-@media (40rem <= width < 64rem) {
+@media (width >= 40rem) {
   .stage {
     --around: 21rem;
   }
 }
-@media (width >= 64rem) {
+@media (width >= 48rem) and (orientation: landscape) {
   .stage {
     --around: 8.5rem;
   }

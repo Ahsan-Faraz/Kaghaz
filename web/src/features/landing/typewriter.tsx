@@ -91,7 +91,7 @@ export function Typewriter({ children }: { children: ReactNode }) {
         <div
           role="group"
           aria-label="Recorded questions"
-          className="mt-3 flex flex-wrap gap-1.5 sm:gap-2 lg:mt-7"
+          className="wide:mt-7 mt-3 flex flex-wrap gap-1.5 sm:gap-2"
         >
           {samples.map((s, i) => (
             <button

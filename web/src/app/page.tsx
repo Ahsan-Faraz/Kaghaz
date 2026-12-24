@@ -6,21 +6,21 @@ export default function HomePage() {
   return (
     <div className="flex min-h-svh flex-col">
       <PublicHeader />
-      <main className="gutter grid flex-1 content-between items-center gap-x-10 gap-y-3 lg:grid-cols-[4fr_5fr] lg:content-center">
+      <main className="gutter wide:grid-cols-[4fr_5fr] wide:content-center grid flex-1 content-between items-center gap-x-10 gap-y-3">
         <Typewriter>
-          <h1 className="text-3xl sm:text-5xl xl:text-6xl">
+          <h1 className="wide:text-4xl wide:lg:text-5xl wide:xl:text-6xl text-3xl sm:text-5xl">
             Ask Pakistan&apos;s tax law. Get the page.
           </h1>
-          <p className="mt-5 hidden text-lg lg:block">
+          <p className="wide:block mt-5 hidden xl:text-lg">
             Type a question in English, Urdu or Roman Urdu. Kaghaz answers from the official law for
             your tax year and shows you the lines it read.
           </p>
-          <p lang="ur" dir="rtl" className="mt-2 hidden w-fit text-2xl lg:block">
+          <p lang="ur" dir="rtl" className="wide:block mt-2 hidden w-fit text-2xl">
             اردو میں پوچھیں، قانون کا صفحہ دیکھیں۔
           </p>
         </Typewriter>
       </main>
-      <footer className="gutter max-lg:bg-ink max-lg:text-paper pt-2 pb-3 text-xs sm:text-sm">
+      <footer className="gutter bg-ink text-paper wide:bg-transparent wide:text-ink pt-2 pb-3 text-xs sm:text-sm">
         General information only. Not legal or tax advice. Verify with a qualified tax advisor.
       </footer>
     </div>
