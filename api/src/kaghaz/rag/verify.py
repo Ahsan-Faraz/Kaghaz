@@ -265,7 +265,7 @@ def _judge(
         off_topic = opinion.subject == "different"
         verdict, reason = Verdict.OFF_TOPIC if off_topic else Verdict.UNSUPPORTED, failed
     else:
-        condition = _condition(claim, opinion, sources, search)
+        condition = _condition(claim, opinion, sources, search, tax_year)
         verdict, reason = Verdict.PARTIAL if condition else Verdict.SUPPORTED, opinion.evidence
     return CheckedClaim(
         text=claim.text,
@@ -342,14 +342,23 @@ def _other_figure(claim: str, evidence: str, question: str) -> bool:
 
 
 def _condition(
-    claim: DraftClaim, opinion: ClaimVerdict, sources: Sequence[RetrievedChunk], search: SearchText
+    claim: DraftClaim,
+    opinion: ClaimVerdict,
+    sources: Sequence[RetrievedChunk],
+    search: SearchText,
+    tax_year: TaxYear,
 ) -> str | None:
     """The limit to show next to a claim; the law's own words if the model changed a number.
 
     The model writes a limit for almost every claim. One that only repeats the question ("only for
-    banking companies") tells the reader nothing, so it is dropped.
+    banking companies") tells the reader nothing, so it is dropped. So is another tax year, unless
+    the claim's proof depends on it (see ``_holds_without_years``).
     """
     if not opinion.condition or opinion.condition.strip(" .").casefold() in ("null", "none"):
+        return None
+    if _is_for_another_year(opinion.condition, tax_year) and _holds_without_years(
+        claim, opinion, sources
+    ):
         return None
     said = f"{search.original} {search.english or ''} {claim.text}"
     words = _content_words(opinion.condition)
@@ -358,6 +367,28 @@ def _condition(
         return None
     cited = " ".join(sources[n - 1].text for n in claim.citations)
     return opinion.condition if _figures(opinion.condition) <= _figures(cited) else opinion.evidence
+
+
+def _holds_without_years(
+    claim: DraftClaim, opinion: ClaimVerdict, sources: Sequence[RetrievedChunk]
+) -> bool:
+    """Whether a claim is proven without the years its limit names.
+
+    The model invents such years, or takes them from a sample form in the rules that is filled in
+    for one year. The limit is real only if no cited passage gives the claim's figures without it.
+    """
+    years = _years(opinion.condition or "")
+    if not years & _years(opinion.evidence):
+        return True
+    figures = _figures(claim.text)
+    passages = [sources[n - 1].text for n in claim.citations]
+    return bool(figures) and any(
+        figures <= _figures(text) and not years & _years(text) for text in passages
+    )
+
+
+def _years(text: str) -> set[str]:
+    return set(_YEAR.findall(text))
 
 
 def _content_words(text: str) -> set[str]:

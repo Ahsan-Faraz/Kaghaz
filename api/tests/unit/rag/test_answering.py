@@ -352,6 +352,7 @@ async def test_a_limit_the_claim_leaves_out_is_shown_with_it(monkeypatch) -> Non
         ("The levy is 3%", "only up to Rs. 70", Verdict.PARTIAL, "The levy is 3%"),
         ("The levy is 3%", "null", Verdict.SUPPORTED, None),  # the word instead of nothing
         ("The levy is 3%", "only for a levy", Verdict.SUPPORTED, None),  # says nothing new
+        ("The levy is 3%", "only for Tax Year 2020", Verdict.SUPPORTED, None),  # invented year
     ],
 )
 async def test_the_quote_of_the_checker_is_checked_too(
@@ -369,6 +370,34 @@ async def test_the_quote_of_the_checker_is_checked_too(
     )
 
     assert (checked[0].verdict, checked[0].condition) == (verdict, shown_condition)
+
+
+@pytest.mark.parametrize(
+    ("citations", "shown_condition"),
+    [([1, 2], None), ([2], "only for Tax Year 2020")],  # the law has no year; the form does
+)
+async def test_a_year_from_a_sample_form_does_not_limit_the_law(
+    citations: list[int], shown_condition: str | None
+) -> None:
+    law = _source("Synthetic Act > Section 7\nThe year ends on 30 June.")
+    form = _source("Synthetic Rules > Form\nTax Year 2020 ends on 30 June 2020.")
+    opinion = {
+        "claim": 1,
+        "evidence": "Tax Year 2020 ends on 30 June 2020",
+        "subject": "same",
+        "fact": "stated",
+        "condition": "only for Tax Year 2020",
+    }
+
+    checked, _ = await verify_claims(
+        LLM(FakeProvider(lambda _: json.dumps({"verdicts": [opinion]})), timeout_seconds=5),
+        [DraftClaim(text="The year ends on 30 June.", citations=citations)],
+        [law, form],
+        search=SearchText("When does it end?"),
+        tax_year=YEAR,
+    )
+
+    assert checked[0].condition == shown_condition
 
 
 async def test_checker_sees_the_english_version_of_the_question() -> None:
