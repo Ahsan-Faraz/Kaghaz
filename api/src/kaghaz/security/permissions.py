@@ -20,6 +20,8 @@ class Permission(StrEnum):
     DOCUMENTS_READ = "documents:read"
     DOCUMENTS_WRITE = "documents:write"
     CHAT_ASK = "chat:ask"
+    FEEDBACK_REPORT = "feedback:report"
+    FEEDBACK_REVIEW = "feedback:review"
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -31,10 +33,16 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
             Permission.DOCUMENTS_READ,
             Permission.DOCUMENTS_WRITE,
             Permission.CHAT_ASK,
+            Permission.FEEDBACK_REPORT,
         }
     ),
     Role.VIEWER: frozenset(
-        {Permission.TENANT_READ, Permission.DOCUMENTS_READ, Permission.CHAT_ASK}
+        {
+            Permission.TENANT_READ,
+            Permission.DOCUMENTS_READ,
+            Permission.CHAT_ASK,
+            Permission.FEEDBACK_REPORT,
+        }
     ),
 }
 

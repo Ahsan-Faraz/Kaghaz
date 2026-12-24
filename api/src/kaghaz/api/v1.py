@@ -6,6 +6,7 @@ from kaghaz.modules.audit.router import router as audit_router
 from kaghaz.modules.auth.router import router as auth_router
 from kaghaz.modules.chat.router import router as chat_router
 from kaghaz.modules.documents.router import router as documents_router
+from kaghaz.modules.feedback.router import router as feedback_router
 from kaghaz.modules.health.router import router as health_router
 from kaghaz.modules.tenants.router import router as tenants_router
 from kaghaz.modules.users.router import router as users_router
@@ -21,6 +22,7 @@ for feature_router in (
     audit_router,
     documents_router,
     chat_router,
+    feedback_router,
 ):
     v1.include_router(feature_router)
 api_router.include_router(v1)
