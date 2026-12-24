@@ -37,11 +37,25 @@ export function SiteHeader({ links, children }: { links?: ReactNode; children?: 
   );
 }
 
+/** Header of the pages that don't need an account. */
+export function PublicHeader() {
+  return (
+    <SiteHeader links={<HeaderLink href="/how-it-works">How it works</HeaderLink>}>
+      <Link
+        href="/sign-in"
+        className="bg-ink text-paper flex min-h-11 items-center rounded-full px-5 font-bold"
+      >
+        Sign in
+      </Link>
+    </SiteHeader>
+  );
+}
+
 export function HeaderLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-center px-2 font-bold underline-offset-4 hover:underline sm:px-3"
+      className="flex min-h-11 items-center px-1.5 text-xs font-bold underline-offset-4 hover:underline sm:text-sm lg:px-3 lg:text-base"
     >
       {children}
     </Link>

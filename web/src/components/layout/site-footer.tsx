@@ -14,6 +14,7 @@ export function SiteFooter() {
       </div>
       <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
         {[
+          ["/how-it-works", "How it works"],
           ["/ask", "Ask a question"],
           ["/library", "Law library"],
           ["/scores", "Test results"],
