@@ -5,7 +5,7 @@ from uuid import UUID
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kaghaz.core.enums import AuditAction, DocumentStatus, ScanStatus
+from kaghaz.core.enums import AuditAction, DocumentKind, DocumentStatus, ScanStatus
 from kaghaz.core.errors import ConflictError, NotFoundError
 from kaghaz.core.pagination import Page
 from kaghaz.core.principal import Principal
@@ -41,11 +41,15 @@ async def release(
     """
     scan, document = await _decide(session, principal, document_id, ScanStatus.RELEASED)
     document.status, document.error_code = DocumentStatus.READY.value, None
+    is_judgment = document.kind == DocumentKind.JUDGMENT
     result = _read(scan, document)
     await session.commit()
     try:
-        await queue.enqueue_notice(document_id, principal.tenant_id)
-    except Exception:  # reason: broker outage; the notice can be requested again
+        if is_judgment:
+            await queue.enqueue_index(document_id, principal.tenant_id)
+        else:
+            await queue.enqueue_notice(document_id, principal.tenant_id)
+    except Exception:  # reason: broker outage; a notice can be requested again
         log.exception("enqueue_failed", document_id=str(document_id))
     return result
 

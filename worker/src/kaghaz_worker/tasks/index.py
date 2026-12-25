@@ -1,22 +1,40 @@
 """Chunk-and-embed task. Resumable: it re-queues itself until every chunk has a vector."""
 
+from datetime import datetime
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from celery import Task
 from sqlalchemy.exc import DBAPIError, OperationalError
 
+from kaghaz.core.enums import DocumentKind
+from kaghaz.db.models import Document
 from kaghaz.ingest.embed import IndexStatus
 from kaghaz.ingest.embed import index_document as run_index
+from kaghaz.ingest.judgments import index_judgment
 from kaghaz.jobs.queue import EMBED_QUEUE, INDEX_TASK
 from kaghaz_worker.celery_app import celery_app
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
 
+_PAKISTAN = ZoneInfo("Asia/Karachi")
+
 
 async def _run(runtime: WorkerRuntime, document_id: UUID, tenant_id: UUID | None) -> str:
     async with runtime.session_for(tenant_id) as session:
-        status = await run_index(
-            session, runtime.embedder(), document_id, options=runtime.index_options
-        )
+        document = await session.get(Document, document_id)
+        if document is None or document.kind != DocumentKind.JUDGMENT:
+            status = await run_index(
+                session, runtime.embedder(), document_id, options=runtime.index_options
+            )
+        else:
+            status = await index_judgment(
+                session,
+                runtime.embedder(),
+                document_id,
+                options=runtime.index_options,
+                today=datetime.now(_PAKISTAN).date(),
+                names=runtime.names() if tenant_id else None,
+            )
     return status.value
 
 

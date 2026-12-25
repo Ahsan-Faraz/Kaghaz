@@ -27,6 +27,10 @@ class JobQueue(Protocol):
         """Ask the worker to read a notice."""
         ...
 
+    async def enqueue_index(self, document_id: UUID, tenant_id: UUID | None) -> None:
+        """Ask the worker to make a document searchable."""
+        ...
+
 
 class CeleryJobQueue:
     """Producer-only Celery client (no task code imported, so the API never imports the worker)."""
@@ -46,9 +50,13 @@ class CeleryJobQueue:
         """Send the notice task."""
         await self._send(NOTICE_TASK, document_id, tenant_id)
 
-    async def _send(self, task: str, document_id: UUID, tenant_id: UUID | None) -> None:
+    async def enqueue_index(self, document_id: UUID, tenant_id: UUID | None) -> None:
+        """Send the index task."""
+        await self._send(INDEX_TASK, document_id, tenant_id, queue=EMBED_QUEUE)
+
+    async def _send(
+        self, task: str, document_id: UUID, tenant_id: UUID | None, *, queue: str = INGEST_QUEUE
+    ) -> None:
         """Send off the event loop: the broker client blocks."""
         args = [str(document_id), str(tenant_id) if tenant_id else None]
-        await anyio.to_thread.run_sync(
-            lambda: self._app.send_task(task, args=args, queue=INGEST_QUEUE)
-        )
+        await anyio.to_thread.run_sync(lambda: self._app.send_task(task, args=args, queue=queue))

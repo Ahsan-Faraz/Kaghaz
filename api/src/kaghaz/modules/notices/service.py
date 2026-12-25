@@ -10,7 +10,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
-from kaghaz.core.enums import AuditAction, DocumentStatus, NoticeStatus
+from kaghaz.core.enums import AuditAction, DocumentKind, DocumentStatus, NoticeStatus
 from kaghaz.core.errors import ConflictError, NotFoundError
 from kaghaz.core.pagination import Page
 from kaghaz.core.principal import Principal
@@ -53,7 +53,7 @@ async def request_reading(
     """
     await limiter.hit("notice", str(principal.user_id), NOTICES_PER_USER)
     document = await repository.get_document(session, data.document_id)
-    if document is None:
+    if document is None or document.kind != DocumentKind.NOTICE:  # a case file is not a notice
         raise NotFoundError
     if document.status == DocumentStatus.QUARANTINED.value:
         raise ConflictError("This document is held until an admin has reviewed it.")
