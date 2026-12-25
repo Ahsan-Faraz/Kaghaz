@@ -50,7 +50,7 @@ class Models:
 class AnswerOptions:
     """Tunables (from Settings)."""
 
-    candidates: int = 50
+    candidates: int = 25
     sources: int = 8
     min_score: float = 0.0
 

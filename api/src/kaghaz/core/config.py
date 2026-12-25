@@ -76,7 +76,7 @@ class Settings(BaseSettings):
     # Finds names in the running text of uploads, so they can be masked (worker only, 0.5 GB).
     name_model: str = "Davlan/distilbert-base-multilingual-cased-ner-hrl"
     # Answering: candidates the reranker reads, and passages the model is given.
-    rerank_candidates: int = Field(default=50, ge=1, le=200)
+    rerank_candidates: int = Field(default=25, ge=1, le=200)
     answer_sources: int = Field(default=8, ge=1, le=20)
     # Passages the reranker scores below this are dropped; none left means refusal.
     answer_min_score: float = Field(default=0.0, ge=0, le=1)
