@@ -120,7 +120,7 @@ flowchart TD
 ```
 tenants(id, name, created_at)
 users(id, tenant_id, email, role[admin|consultant|viewer], created_at)
-documents(id, tenant_id NULL=public, kind[law|sro|circular|finance_act|notice],
+documents(id, tenant_id NULL=public, kind[law|sro|circular|finance_act|notice|judgment],
           title, source_url, file_path, sha256, language, published_at,
           effective_from, effective_to, status[queued|processing|ready|quarantined|failed], created_at)
 pages(id, document_id, page_no, width, height, ocr_used bool)
@@ -142,8 +142,12 @@ eval_cases(id, question, language, tax_year, expected_answer, expected_chunk_ids
 answer_feedback(id, tenant_id, message_id, question_masked, answer_masked, retrieved_chunk_ids uuid[],
            suggested_cause[source_data|search|tax_year|writing], confirmed_cause, correct_answer,
            status[new|confirmed|rejected|promoted], reviewed_by, created_at)
+judgments(id, document_id, tenant_id NULL=published, court, case_no, decided_on, sections jsonb,
+           topics text[], note, checked bool, pages int[])   -- apart from the law (D-071)
+judgment_passages(id, document_id, tenant_id, passage_no, paragraph, page_start, page_end, bboxes jsonb,
+           text, text_masked, tsv, embedding vector(1024), embedding_model, token_count)
 ```
-- RLS policies on `documents`, `chunks`, `notices`, `conversations`, `messages`, `answer_feedback`, `pii_maps`: `tenant_id = current_setting('app.tenant_id')::uuid OR tenant_id IS NULL` (public corpus readable, never writable by tenants).
+- RLS policies on `documents`, `chunks`, `notices`, `conversations`, `messages`, `answer_feedback`, `pii_maps`, `judgments`, `judgment_passages`: `tenant_id = current_setting('app.tenant_id')::uuid OR tenant_id IS NULL` (public corpus readable, never writable by tenants).
 - Indexes: HNSW on `embedding`, GIN on `tsv`, btree on `(document_id)`, `(tax_year_from, tax_year_to)`.
 
 ---
@@ -321,7 +325,7 @@ class NoticeExtraction(BaseModel):
 | 7 | Run it yourself: one-command setup, a README with screenshots and a recorded video. No hosted demo (D-061) | part of 15 | a stranger can start it from a clean copy |
 | 8 | Full PII masking, notices, injection defence | 8, 9 | milestone 8 done 2026-12-25 on made-up notices (held-out: all fields right in 25 of 25; 97.5% of personal details hidden in 10 hard letters, D-066); milestone 9 done 2026-12-25 (17 of 22 new attacks stopped, 0 of 39 honest letters held by mistake, D-069) |
 | 9 | Ask before answering (feature 21) | 16 | done 2026-12-25 for salary and medical allowance questions (right next step for 21 of 21 new questions, none of 137 general ones interrupted, D-070) |
-| 10 | Judgment library (feature 22) | 17 | a judgment is found by section, topic and court; a firm's files stay private |
+| 10 | Judgment library (feature 22) | 17 | done 2026-12-25 with 38 published judgments (a right case in the first five for 25 of 26 questions; each firm's own files stay private, D-071, D-072) |
 | 11 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |
 | 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable |
 

@@ -443,3 +443,23 @@ Newest last. Never delete an entry; supersede it.
 - **Not decided by a professional:** that an allowance above 10% of basic salary is taxed only on the part above it is our reading of clause (139). A tax professional should confirm it.
 - **Trade-off:** each new topic (rent, property, freelancing) needs its own facts and rules in code.
 - **Revisit when:** a consultant names the questions clients ask most and what has to be known first.
+
+### D-071 · 2026-12-25 · accepted — Judgments have their own tables, and published ones are stored as a cleaned copy
+- **Decision:** judgments and their passages live in `judgments` and `judgment_passages`, not in `chunks`. Law answers cannot quote a case, and the law's search data is unchanged (9,615 passages before and after).
+- **Why not one table with a filter:** one forgotten filter would put a firm's private file into a law answer, and case texts would change the keyword statistics of the law.
+- **Published judgments:** private details are removed from a copy before anything is stored: the letters and the pixels under them, not a box on top. Pages that are not the court's words become an empty page with a note, so page numbers still match the original. Names of parties stay: these are public court records.
+- **Facts:** court, number, date, topics and pages of published cases were read by hand (`data/judgments.toml`). For a firm's own files rules read them, and the page asks a person to check and correct them. Sections are always counted by rule.
+- **No summary:** the page shows the court's own paragraphs. A small model that misstates a judgment would do more harm than a missing summary. A case known to be overturned carries a hand-written note; Kaghaz does not find overturned cases by itself.
+- **Not in the law package:** FBR's terms for copying are not settled, so a new installation starts with an empty judgment library.
+- **Revisit when:** the terms are clear, or a lawyer has checked the list.
+
+### D-072 · 2026-12-25 · accepted — A firm's case files: private, masked before the search model, and scanned
+- **Decision:** a case file is an upload of kind `judgment`. It goes through the same checks as a notice, then rules read its facts and the local search model indexes the masked text. Row-level security limits both tables to the owner.
+- **What the owner sees:** the real words. Only the masked text goes to the search model. Keyword search uses the real words inside the owner's own rows, so a firm can find a client by name.
+- **Injection:** only the rule scan runs, because no language model reads a case file. If one ever does, the model scan of D-069 must come first.
+- **Questions travel in the request body:** the first version had them in the address, and the server log wrote them down. Found while trying the page, fixed before release.
+- **Search:** words and meaning together (RRF), and a case ranks by its best paragraph. No reranker: it takes about 17 s on a laptop, and a search here takes about 0.1 s.
+- **Paragraph numbers:** long lists of petitioners are numbered too and were first mistaken for the paragraphs. A numbered run now counts by how much text follows each number.
+- **Measured** (`eval/reports/judgments-20261225T182540Z.md`): a right case is in the first five for 25 of 26 questions and first for 22; 20 of 23 cases are listed under their section, and the other three never print it. Rules read the court right in 36 of 38 judgments, the case number in 30 and the date in 26, which is why a person must check them. The questions were written before the first search, but by the same author.
+- **Known miss:** "bank account attached before the first appeal was decided" finds its first right case at place 8.
+- **Revisit when:** the library has hundreds of cases, or a consultant's real searches are available.

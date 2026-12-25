@@ -51,6 +51,14 @@ docker compose exec worker kaghaz-corpus versions --manifest /corpus/corpus.toml
 docker compose exec worker kaghaz-corpus search "advance tax on buying property in tax year 2024"
 ```
 
+## Court judgments
+
+The **Judgments** page searches past tax cases by words, section, topic or court, and marks the matching paragraph on the printed page. A firm can add its own case files, which only that firm can find. Kaghaz shows the court's own words and never summarises a case.
+
+On 26 questions over 38 judgments a right case was among the first five for 25, **not checked by a lawyer** ([report](eval/reports/judgments-20261225T182540Z.md)). For a firm's own files the court, case number, date and topics are read automatically and must be checked: the date was right in only 26 of 38.
+
+The published judgments are not part of the download, so a new installation starts without them. Their links are in [data/SOURCES.md](data/SOURCES.md); put the files in `data/raw/judgments/` and run `docker compose exec worker kaghaz-corpus judgments --manifest /corpus/judgments.toml`.
+
 ## Every mistake becomes a test
 
 1. Someone chooses "Wrong answer?" under an answer. ID, phone and account numbers are hidden, then the question, the answer and the law it used are saved.

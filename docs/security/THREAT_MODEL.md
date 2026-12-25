@@ -3,7 +3,7 @@
 Update this file whenever a new trust boundary, data store or external integration is added.
 
 ## Assets
-Tenant notices and their PII · `pii_maps` (encrypted originals) · credentials & tokens · tenant API keys · audit log integrity · answer correctness (legal-information harm).
+Tenant notices and case files and their PII · `pii_maps` (encrypted originals) · credentials & tokens · tenant API keys · audit log integrity · answer correctness (legal-information harm).
 
 ## Trust boundaries
 1. Browser → API (internet) 2. MCP client → MCP server → API 3. API/worker → Postgres/Redis 4. API/worker → LLM provider (local Ollama, or external API) 5. Uploaded PDF content → parser/OCR → LLM context.
@@ -29,3 +29,5 @@ Tenant notices and their PII · `pii_maps` (encrypted originals) · credentials 
 | T15 | One user or a flood of questions exhausts the models | D | Per-user limit, one question at a time, question length cap, model timeout | `test_chat.py` |
 | T16 | A reported answer keeps or leaks personal data | I | Identifiers masked before saving, one-day copy readable only by the asker, RLS, admin-only review, reviewer confirms no names are left, masking checked again before a case enters the repository | `test_feedback.py`, `test_regressions.py` |
 | T17 | The downloaded law package is replaced or carries private data | T, I | sha256 pinned in the code and checked before loading, PDFs checked one by one, members read by expected name only (nothing unpacked to a given path), written and read as `kaghaz_ingest` so RLS allows public rows only | `test_law_package.py`, `test_setup.py` |
+| T18 | A firm's case file reaches another firm or a law answer | I | Own tables with FORCE RLS, separate from the law; the law index skips judgments and tenant uploads; masked text only for the search model; questions sent in the body so they stay out of server logs | `test_judgments.py` |
+| T19 | A published judgment exposes someone's ID number or home address | I | Removed from text and picture before storage (`ingest/redact.py`), other pages emptied, result checked by eye. Known gap: rules can miss a badly scanned detail | `test_redact.py`, `privacy/test_judgments.py` |
