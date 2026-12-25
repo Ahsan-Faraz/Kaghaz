@@ -473,3 +473,19 @@ Newest last. Never delete an entry; supersede it.
 - **No judgments installed:** the link then goes to the official copy on FBR's website.
 - **Trade-off:** rulings are not found automatically. Someone has to add each one, and a later ruling or a new law must be added by hand too. Not checked by a lawyer.
 - **Revisit when:** the court's detailed reasons are published, 7E returns in another form, or the list passes about ten rulings (then move it to a table that an admin edits).
+
+### D-074 · 2026-12-26 · accepted — Every question is recorded step by step; Langfuse is an optional viewer
+- **Decision:** `core/trace.py` collects timed steps while a request runs. Search, reranking and the model adapter report to it without knowing where the record goes. The timings always go to the log. The whole record goes to a Langfuse server when its address and keys are set (`observability/tracing.py`).
+- **Why not call Langfuse everywhere:** the libraries in `rag` and `llm` would depend on it, and a new user would need a second large system just to ask a question.
+- **One id:** an answer and its record share an id, so a "Wrong answer" report leads straight to what happened.
+- **Privacy:** questions and answers are masked before they are recorded, and every text is masked again before it is sent. Notices leave ids, counts and times only, no text. Errors are kept by type. The Langfuse library sends to its own cloud when no address is set, so Kaghaz has no default address and refuses half a configuration. Known gap: the rules find numbers and emails; a name typed into a question stays readable.
+- **Failure:** a broken or missing Langfuse never costs the user an answer.
+- **Cost:** local models cost 0. The estimate uses the list price of Claude Haiku 5.5 (0.10 and 0.50 USD per million tokens, read 2026-12-26), about 0.0006 USD per answer in the run below. Another model counts tokens differently, so it is rough.
+- **Measured:** 8 questions in three languages, asked one by one in the running app on the laptop (RTX 4050 with 6 GB, nothing else running): 46 to 73 s, mean 57 s. Reranking takes 38 s (67%), writing 9 s (15%), checking 9 s (15%), search 1 s. The first question after a break adds about 10 s to load the language model. Questions asked while tests ran took over 150 s.
+- **What follows:** the reranker, not the language model, is worth speeding up (see the options in the reranker decision). Any change there needs a retrieval eval.
+- **Not done yet:** the Langfuse server itself is not set up. Sending was tested against a stand-in, not a real server.
+- **Revisit when:** a hosted model is added (then `cost_usd` must be real), or the agent needs its own steps.
+
+### D-075 · 2026-12-26 · accepted — Rejected requests are not repeated back
+- **Problem:** FastAPI's standard 422 reply contains what was sent. A sign-up with a missing field got its own password back in the error.
+- **Decision:** the reply keeps where and what the problem is, and drops the input. Found while testing the tracing.
