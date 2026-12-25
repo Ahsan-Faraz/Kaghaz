@@ -73,6 +73,8 @@ class Settings(BaseSettings):
     chat_enabled: bool = True
     embedding_model: str = "BAAI/bge-m3"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    # Finds names in the running text of uploads, so they can be masked (worker only, 0.5 GB).
+    name_model: str = "Davlan/distilbert-base-multilingual-cased-ner-hrl"
     # Answering: candidates the reranker reads, and passages the model is given.
     rerank_candidates: int = Field(default=50, ge=1, le=200)
     answer_sources: int = Field(default=8, ge=1, le=20)

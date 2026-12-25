@@ -5,7 +5,7 @@ NewTypes stop a user id being passed where a tenant id is expected.
 
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import NewType
+from typing import NamedTuple, NewType
 from uuid import UUID
 
 FIRST_TAX_YEAR = 2003  # the Income Tax Ordinance, 2001 came into force on 1 July 2002
@@ -14,6 +14,15 @@ _FIRST_MONTH = 7
 
 TenantId = NewType("TenantId", UUID)
 UserId = NewType("UserId", UUID)
+
+
+class NamedSpan(NamedTuple):
+    """A person (PER), firm (ORG) or place (LOC) a model found in a text."""
+
+    label: str
+    start: int
+    end: int
+    score: float
 
 
 @dataclass(frozen=True, slots=True, order=True)
