@@ -15,6 +15,7 @@ from kaghaz.core.errors import UnauthenticatedError, UpstreamUnavailableError
 from kaghaz.core.principal import Principal
 from kaghaz.db.rls import bind_tenant
 from kaghaz.jobs.queue import JobQueue
+from kaghaz.ml.embedder import Embedder
 from kaghaz.rag.pipeline import Models
 from kaghaz.security.permissions import Permission, ensure_permission
 from kaghaz.security.ratelimit import RateLimiter
@@ -103,6 +104,12 @@ def get_models(resources: ResourcesDep) -> Models:
     return resources.models
 
 
+def get_embedder(resources: ResourcesDep) -> Embedder | None:
+    """The search model, or None on a server that runs without models (overridable in tests)."""
+    return resources.models.embedder if resources.models else None
+
+
+EmbedderDep = Annotated[Embedder | None, Depends(get_embedder)]
 ModelsDep = Annotated[Models, Depends(get_models)]
 StoreDep = Annotated[FileStore, Depends(get_store)]
 JobQueueDep = Annotated[JobQueue, Depends(get_job_queue)]
