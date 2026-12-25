@@ -140,6 +140,7 @@ services:
       # Public law corpus for `kaghaz-corpus ingest --manifest /corpus/corpus.toml` (read-only)
       - ./data/raw:/corpus/raw:ro
       - ./data/corpus.toml:/corpus/corpus.toml:ro
+      - ./data/judgments.toml:/corpus/judgments.toml:ro
     mem_limit: 6g
     profiles: [ingest]
     depends_on:

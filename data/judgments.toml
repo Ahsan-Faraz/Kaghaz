@@ -1,0 +1,388 @@
+# Judgments published by FBR, read by:  kaghaz-corpus judgments --manifest data/judgments.toml
+# Files are in data/raw/judgments/ (gitignored); every one is listed in data/SOURCES.md.
+# court, case_no, decided_on, pages and topics were read from the pages by hand (not checked by a lawyer).
+# decided_on: the day of the decision, or the last hearing where no decision date is printed.
+# pages: the court's own words. All other pages (covering letters, petitions, lists) are emptied (D-071).
+# hide: [page, x0, y0, x1, y1] of a private detail that the rules cannot recognise.
+
+[[judgment]]
+file = "202686148251780CA1443-1447of2018.pdf"
+title = "Commissioner of Income Tax, Lahore v. Sui Northern Gas Pipelines Limited"
+court = "supreme_court"
+case_no = "C.A. 1443/2018"
+decided_on = 2026-06-23
+pages = "2-12"
+topics = ["rectification"]
+source_url = "https://download1.fbr.gov.pk/Docs/202686148251780CA1443-1447of2018.pdf"
+
+[[judgment]]
+file = "20267241574116314civilappeal.pdf"
+title = "Commissioner Inland Revenue, Karachi v. Bawany Sugar Mills Ltd"
+court = "supreme_court"
+case_no = "C.A. 939/2018"
+decided_on = 2026-07-07
+pages = "2-13"
+topics = ["input_tax"]
+source_url = "https://download1.fbr.gov.pk/Docs/20267241574116314civilappeal.pdf"
+
+[[judgment]]
+file = "20249131694032862SC-Judgement.pdf"
+title = "Commissioner Inland Revenue v. Chaudhry Steel Re-Rolling Mills"
+court = "supreme_court"
+case_no = "C.P. 2498-L/2019"
+decided_on = 2024-05-15
+pages = "1-4"
+topics = ["penalties"]
+source_url = "https://download1.fbr.gov.pk/Docs/20249131694032862SC-Judgement.pdf"
+
+[[judgment]]
+file = "202211811115941918CivilPetitionNo.2006of2022..pdf"
+title = "Kohinoor Spinning Mills Ltd v. Commissioner Inland Revenue"
+court = "supreme_court"
+case_no = "C.P. 2006/2022"
+decided_on = 2022-08-23
+pages = "1-4"
+topics = ["deductions"]
+source_url = "https://download1.fbr.gov.pk/Docs/202211811115941918CivilPetitionNo.2006of2022..pdf"
+
+[[judgment]]
+file = "201332212314338091.pdf"
+title = "Federal Board of Revenue v. Jamal Pipe Industries and others"
+court = "supreme_court"
+case_no = "C.A. 1032/2012"
+decided_on = 2013-01-03
+pages = "1, 6-10"
+topics = ["audit"]
+source_url = "https://download1.fbr.gov.pk/Docs/201332212314338091.pdf"
+
+[[judgment]]
+file = "2025828148348478CivilPetitionNo312-2025.pdf"
+title = "Chaudhary Steel Furnace v. Commissioner Inland Revenue"
+court = "supreme_court"
+case_no = "C.P. 312/2025"
+decided_on = 2025-05-22
+pages = "1-5"
+topics = ["rectification"]
+source_url = "https://download1.fbr.gov.pk/Docs/2025828148348478CivilPetitionNo312-2025.pdf"
+
+[[judgment]]
+file = "202110299102737793CivilPetition3272-Lof2016.pdf"
+title = "Commissioner Inland Revenue, Faisalabad v. Crescent Textile Mills Limited"
+court = "supreme_court"
+case_no = "C.P. 3272-L/2016"
+decided_on = 2021-02-11
+pages = "1-2"
+topics = ["input_tax"]
+source_url = "https://download1.fbr.gov.pk/Docs/202110299102737793CivilPetition3272-Lof2016.pdf"
+
+[[judgment]]
+file = "202110299102531393CivilPetition165-Lof2015.pdf"
+title = "Commissioner Inland Revenue, Faisalabad v. Ishaq Polypropylene Industries"
+court = "supreme_court"
+case_no = "C.P. 165-L/2015"
+decided_on = 2020-07-06
+pages = "1-2"
+topics = ["input_tax"]
+source_url = "https://download1.fbr.gov.pk/Docs/202110299102531393CivilPetition165-Lof2015.pdf"
+
+[[judgment]]
+file = "2019112812115110404Zak.pdf"
+title = "Zak Re-Rolling Mills v. Appellate Tribunal Inland Revenue"
+court = "supreme_court"
+case_no = "C.P. 2727/2019"
+decided_on = 2019-10-17
+pages = "1-2"
+topics = ["further_and_extra_tax"]
+source_url = "https://download1.fbr.gov.pk/Docs/2019112812115110404Zak.pdf"
+
+[[judgment]]
+file = "202677107228384Appealno2721of2026.pdf"
+title = "Section 7E cases: short order of the Federal Constitutional Court"
+court = "federal_constitutional_court"
+case_no = "C.P.L.A. 1442-K/2022"
+decided_on = 2026-05-07
+pages = "5, 7"
+topics = ["deemed_income", "constitutionality"]
+source_url = "https://download1.fbr.gov.pk/Docs/202677107228384Appealno2721of2026.pdf"
+
+[[judgment]]
+file = "20267710719644FCA366TO370OF2026.pdf"
+title = "Shahzor Feeds and others v. Federation of Pakistan"
+court = "federal_constitutional_court"
+case_no = "F.C.P.L.A. 202/2026"
+decided_on = 2026-05-04
+pages = "3-9"
+topics = ["further_and_extra_tax", "registration"]
+source_url = "https://download1.fbr.gov.pk/Docs/20267710719644FCA366TO370OF2026.pdf"
+
+[[judgment]]
+file = "2024823188136639Order.pdf"
+title = "Quetta Chamber of Commerce and Industry v. Federation of Pakistan"
+court = "balochistan_high_court"
+case_no = "C.P. 2058/2022"
+decided_on = 2024-05-31
+pages = "1-11"
+topics = ["deemed_income", "constitutionality"]
+source_url = "https://download1.fbr.gov.pk/Docs/2024823188136639Order.pdf"
+
+[[judgment]]
+file = "202277157536588BalochistanHighCourtsOrder.pdf"
+title = "SKB-KNK Joint Venture and others v. Federation of Pakistan"
+court = "balochistan_high_court"
+case_no = "C.P. 959/2020"
+decided_on = 2022-06-27
+pages = "3, 7-12"
+topics = ["jurisdiction"]
+source_url = "https://download1.fbr.gov.pk/Docs/202277157536588BalochistanHighCourtsOrder.pdf"
+
+[[judgment]]
+file = "2024919129551889KarachiJugementCPNo3642.pdf"
+title = "Trading Corporation of Pakistan v. Federation of Pakistan"
+court = "sindh_high_court"
+case_no = "C.P. D-3642/2024"
+decided_on = 2024-09-05
+pages = "1-9"
+topics = ["recovery", "appeals"]
+source_url = "https://download1.fbr.gov.pk/Docs/2024919129551889KarachiJugementCPNo3642.pdf"
+
+[[judgment]]
+file = "20248221581132812CPNo.4669-2022.pdf"
+title = "Exemption certificates of provident and gratuity funds"
+court = "sindh_high_court"
+case_no = "C.P. D-4669/2022"
+decided_on = 2023-03-07
+pages = "1-5"
+topics = ["exemptions"]
+source_url = "https://download1.fbr.gov.pk/Docs/20248221581132812CPNo.4669-2022.pdf"
+
+[[judgment]]
+file = "2022112912112028649verdictSHCCP461420227Ecases.pdf"
+title = "Hakimsons (Impex) and others v. Federation of Pakistan"
+court = "sindh_high_court"
+case_no = "C.P. D-4614/2022"
+decided_on = 2022-10-28
+pages = "1-30"
+topics = ["deemed_income", "constitutionality"]
+note = "Overturned: on 7 May 2026 the Federal Constitutional Court struck down section 7E (C.P.L.A. 1442-K/2022)."
+source_url = "https://download1.fbr.gov.pk/Docs/2022112912112028649verdictSHCCP461420227Ecases.pdf"
+
+[[judgment]]
+file = "20159171791549399schuPHOLDSTAXINGBONUSSHARES.pdf"
+title = "Bonus shares tax cases v. Federation of Pakistan"
+court = "sindh_high_court"
+case_no = "Suit 1764/2014"
+decided_on = 2015-09-08
+pages = "4-30"
+topics = ["withholding", "constitutionality"]
+source_url = "https://download1.fbr.gov.pk/Docs/20159171791549399schuPHOLDSTAXINGBONUSSHARES.pdf"
+
+[[judgment]]
+file = "2013612116363386courtDecision.pdf"
+title = "Income Tax Reference 132/2011: minimum tax"
+court = "sindh_high_court"
+case_no = "I.T.R.A. 132/2011"
+decided_on = 2013-04-24
+pages = "1-8"
+topics = ["minimum_tax"]
+source_url = "https://download1.fbr.gov.pk/Docs/2013612116363386courtDecision.pdf"
+
+[[judgment]]
+file = "202492119255335JudgementIslamabadHighCourtIncomeTax.pdf"
+title = "Fauji Fertilizer Company v. Federation of Pakistan"
+court = "islamabad_high_court"
+case_no = "W.P. 4027/2022"
+pages = "1-34"
+topics = ["super_tax", "constitutionality"]
+source_url = "https://download1.fbr.gov.pk/Docs/202492119255335JudgementIslamabadHighCourtIncomeTax.pdf"
+
+[[judgment]]
+file = "20224161441959725ihcwp1768of2021telenorpakistanpvtltd64403.pdf"
+title = "Telenor Pakistan v. Federation of Pakistan"
+court = "islamabad_high_court"
+case_no = "W.P. 1768/2021"
+decided_on = 2022-02-21
+pages = "3-12"
+topics = ["recovery"]
+source_url = "https://download1.fbr.gov.pk/Docs/20224161441959725ihcwp1768of2021telenorpakistanpvtltd64403.pdf"
+
+[[judgment]]
+file = "20224271344318844ihcwp4600of2021ictadministration63795.pdf"
+title = "Chief Commissioner, Islamabad Capital Territory v. Federation of Pakistan"
+court = "islamabad_high_court"
+case_no = "W.P. 4600/2021"
+decided_on = 2022-03-15
+pages = "3-5"
+topics = ["recovery"]
+source_url = "https://download1.fbr.gov.pk/Docs/20224271344318844ihcwp4600of2021ictadministration63795.pdf"
+
+[[judgment]]
+file = "20136121163338717Highcourtdecision.pdf"
+title = "Pak Telecom Mobile Limited and others v. Federal Board of Revenue"
+court = "islamabad_high_court"
+case_no = "I.C.A. 183-W/2012"
+decided_on = 2013-05-16
+pages = "1-11"
+topics = ["assessment", "jurisdiction"]
+source_url = "https://download1.fbr.gov.pk/Docs/20136121163338717Highcourtdecision.pdf"
+
+[[judgment]]
+file = "201332212325155502.pdf"
+title = "OMV Pakistan Exploration v. Commissioner of Inland Revenue"
+court = "islamabad_high_court"
+case_no = "W.P. 139/2012"
+decided_on = 2013-03-12
+pages = "1-19"
+topics = ["audit"]
+source_url = "https://download1.fbr.gov.pk/Docs/201332212325155502.pdf"
+
+[[judgment]]
+file = "202176137529528wpno886of2015.pdf"
+title = "PKP Exploration Limited v. Federal Board of Revenue"
+court = "islamabad_high_court"
+case_no = "W.P. 886/2015"
+decided_on = 2021-06-18
+pages = "3-35"
+topics = ["appeals"]
+source_url = "https://download1.fbr.gov.pk/Docs/202176137529528wpno886of2015.pdf"
+
+[[judgment]]
+file = "20241071410232735W.Pno1343-2020.pdf"
+title = "AK Tariq Foundry v. Government of Pakistan"
+court = "peshawar_high_court"
+case_no = "W.P. 1343-P/2020"
+decided_on = 2022-12-02
+pages = "1-23"
+topics = ["exemptions", "constitutionality"]
+source_url = "https://download1.fbr.gov.pk/Docs/20241071410232735W.Pno1343-2020.pdf"
+
+[[judgment]]
+file = "20249101694840937Audit-Clause-105.pdf"
+title = "Commissioner Inland Revenue v. Regency Inn Hotel"
+court = "lahore_high_court"
+case_no = "I.C.A. 76447/2019"
+decided_on = 2024-05-21
+pages = "1-5"
+topics = ["audit"]
+source_url = "https://download1.fbr.gov.pk/Docs/20249101694840937Audit-Clause-105.pdf"
+
+[[judgment]]
+file = "202412614127156572023LHC7605kashffoundationnonprofitorganizationNPORule217ITRules2002.pdf"
+title = "Kashf Foundation v. Federation of Pakistan"
+court = "lahore_high_court"
+case_no = "W.P. 79632/2022"
+decided_on = 2023-12-27
+pages = "1-14"
+topics = ["exemptions"]
+source_url = "https://download1.fbr.gov.pk/Docs/202412614127156572023LHC7605kashffoundationnonprofitorganizationNPORule217ITRules2002.pdf"
+
+[[judgment]]
+file = "202277157542290W.PNo42254of2021LahoreHighCourt.pdf"
+title = "Commissioner Inland Revenue, Lahore v. Shazia Zafar"
+court = "lahore_high_court"
+case_no = "I.T.R. 59534/2021"
+decided_on = 2022-06-09
+pages = "2-10"
+topics = ["unexplained_income", "assessment"]
+source_url = "https://download1.fbr.gov.pk/Docs/202277157542290W.PNo42254of2021LahoreHighCourt.pdf"
+
+[[judgment]]
+file = "202176137832982wpno39256of2021.pdf"
+title = "Ramzan Sugar Mills Limited v. Federal Board of Revenue"
+court = "lahore_high_court"
+case_no = "W.P. 39256/2021"
+decided_on = 2021-06-21
+pages = "2-12"
+topics = ["assessment"]
+source_url = "https://download1.fbr.gov.pk/Docs/202176137832982wpno39256of2021.pdf"
+
+[[judgment]]
+file = "2021571253912885WP17135.pdf"
+title = "Medialogic Pakistan v. Federation of Pakistan"
+court = "lahore_high_court"
+case_no = "W.P. 17135/2021"
+decided_on = 2021-03-17
+pages = "1-2"
+topics = ["recovery"]
+source_url = "https://download1.fbr.gov.pk/Docs/2021571253912885WP17135.pdf"
+
+[[judgment]]
+file = "20156221363714682LHCIncomeTaxWPNo4691of2010.pdf"
+title = "Kohinoor Sugar Mills v. Federation of Pakistan"
+court = "lahore_high_court"
+case_no = "W.P. 4691/2010"
+decided_on = 2015-05-27
+pages = "3-41"
+topics = ["audit"]
+source_url = "https://download1.fbr.gov.pk/Docs/20156221363714682LHCIncomeTaxWPNo4691of2010.pdf"
+
+[[judgment]]
+file = "2022451144814849JudgementLahoreHighCourtW.PNo10432-22.pdf"
+title = "Waqar Flour Mills v. Federation of Pakistan"
+court = "lahore_high_court"
+case_no = "W.P. 10432/2022"
+decided_on = 2022-02-22
+pages = "2-5"
+topics = ["further_and_extra_tax"]
+source_url = "https://download1.fbr.gov.pk/Docs/2022451144814849JudgementLahoreHighCourtW.PNo10432-22.pdf"
+
+[[judgment]]
+file = "2020101311105149339ICA48.pdf"
+title = "Point of Sale machines of large retailers (Tier-1)"
+court = "lahore_high_court"
+case_no = "I.C.A. 48/2020"
+decided_on = 2020-09-08
+pages = "1-5"
+topics = ["registration", "constitutionality"]
+source_url = "https://download1.fbr.gov.pk/Docs/2020101311105149339ICA48.pdf"
+
+[[judgment]]
+file = "201672015775600W.P.NO16407of2016punjabbeverages.pdf"
+title = "Punjab Beverages Company v. Federation of Pakistan"
+court = "lahore_high_court"
+case_no = "W.P. 16407/2016"
+decided_on = 2016-05-16
+pages = "2-3"
+topics = ["assessment"]
+source_url = "https://download1.fbr.gov.pk/Docs/201672015775600W.P.NO16407of2016punjabbeverages.pdf"
+
+[[judgment]]
+file = "2013451545458791LegalWingImportantJudgment.pdf"
+title = "National Sugar Industries v. Federation of Pakistan"
+court = "lahore_high_court"
+case_no = "W.P. 4921/2013"
+decided_on = 2013-03-11
+pages = "1-4"
+topics = ["recovery"]
+source_url = "https://download1.fbr.gov.pk/Docs/2013451545458791LegalWingImportantJudgment.pdf"
+
+[[judgment]]
+file = "202372114756100ImportantDecisionLearnedATIR.pdf"
+title = "Naseer Ali Khan v. Commissioner Inland Revenue"
+court = "appellate_tribunal"
+case_no = "I.T.A. 1524/IB/2021"
+decided_on = 2022-11-07
+pages = "3-12"
+topics = ["international"]
+hide = [[3, 312, 198, 546, 215]]
+source_url = "https://download1.fbr.gov.pk/Docs/202372114756100ImportantDecisionLearnedATIR.pdf"
+
+[[judgment]]
+file = "20127301273736356JudgementofAppellate.pdf"
+title = "Commissioner Inland Revenue, Sialkot v. Muhammad Yasin"
+court = "appellate_tribunal"
+case_no = "I.T.A. 1057/LB/2010"
+decided_on = 2011-11-02
+pages = "1-6"
+topics = ["assessment"]
+hide = [[1, 172, 240, 501, 281]]
+source_url = "https://download1.fbr.gov.pk/Docs/20127301273736356JudgementofAppellate.pdf"
+
+[[judgment]]
+file = "20122911243989ITANO193.1998.pdf"
+title = "Commissioner of Income Tax, Faisalabad v. Kashmir Estate"
+court = "lahore_high_court"
+case_no = "I.T.A. 193/1998"
+decided_on = 2012-01-13
+pages = "2-7"
+topics = ["assessment"]
+source_url = "https://download1.fbr.gov.pk/Docs/20122911243989ITANO193.1998.pdf"

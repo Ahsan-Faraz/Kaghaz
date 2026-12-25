@@ -3,6 +3,7 @@
     uv run kaghaz-corpus ingest --manifest data/corpus.toml [--inline]
     uv run kaghaz-corpus index [--rebuild]
     uv run kaghaz-corpus versions --manifest data/corpus.toml
+    uv run kaghaz-corpus judgments --manifest data/judgments.toml [--rebuild]
     uv run kaghaz-corpus search "time limit to file an appeal in tax year 2026"
     uv run kaghaz-corpus ask "advance tax on buying property in tax year 2024"
     docker compose run --rm -v ./data/package:/package setup kaghaz-corpus export /package/<name>
@@ -36,6 +37,7 @@ from kaghaz.rag.hybrid import hybrid_search
 from kaghaz.rag.pipeline import AnswerOptions, answer_question
 from kaghaz.rag.schemas import SearchScope
 from kaghaz.rag.timefilter import amendment_notes, choose_tax_year
+from kaghaz_worker.judgments import load_judgments, publish_judgments
 from kaghaz_worker.runtime import WorkerRuntime, get_runtime
 from kaghaz_worker.setup import export
 
@@ -146,7 +148,11 @@ async def index_corpus(*, rebuild: bool) -> None:
     async with runtime.session_for(None) as session:
         stmt = (
             select(Document.id, Document.title)
-            .where(Document.tenant_id.is_(None), Document.status == DocumentStatus.READY.value)
+            .where(
+                Document.tenant_id.is_(None),
+                Document.status == DocumentStatus.READY.value,
+                Document.kind != DocumentKind.JUDGMENT.value,
+            )
             .order_by(Document.page_count)
         )
         documents = (await session.execute(stmt)).all()
@@ -272,6 +278,10 @@ def main() -> None:
     search.add_argument("--limit", type=int, default=5)
     question = sub.add_parser("ask", help="answer a question with checked citations")
     question.add_argument("question")
+    judgments = sub.add_parser("judgments", help="clean, store and index published judgments")
+    judgments.add_argument("--manifest", type=Path, default=Path("data/judgments.toml"))
+    judgments.add_argument("--rebuild", action="store_true", help="split and read them again")
+    judgments.add_argument("--part", default="1/1", help="2/3: the second of three equal parts")
     package = sub.add_parser("export", help="write the law package that newcomers download")
     package.add_argument("target", type=Path)
     args = parser.parse_args()
@@ -286,6 +296,11 @@ def main() -> None:
         loop.run_until_complete(read_corpus_tables(args.title))
     elif args.command == "versions":
         loop.run_until_complete(version_corpus(load_manifest(args.manifest)))
+    elif args.command == "judgments":
+        part, _, parts = args.part.partition("/")
+        entries = load_judgments(args.manifest)[int(part) - 1 :: int(parts)]
+        raw = args.manifest.parent / "raw" / "judgments"
+        loop.run_until_complete(publish_judgments(entries, raw, rebuild=args.rebuild))
     elif args.command == "ask":
         loop.run_until_complete(ask(args.question))
     elif args.command == "search":
