@@ -55,6 +55,8 @@ docker compose exec worker kaghaz-corpus search "advance tax on buying property 
 
 The **Judgments** page searches past tax cases by words, section, topic or court, and marks the matching paragraph on the printed page. A firm can add its own case files, which only that firm can find. Kaghaz shows the court's own words and never summarises a case.
 
+When a court has struck down a section that the law book still prints, the answer starts with a warning and a link to the court's order. This list is kept by hand and has one entry so far: section 7E of the Income Tax Ordinance.
+
 On 26 questions over 38 judgments a right case was among the first five for 25, **not checked by a lawyer** ([report](eval/reports/judgments-20261225T182540Z.md)). For a firm's own files the court, case number, date and topics are read automatically and must be checked: the date was right in only 26 of 38.
 
 The published judgments are not part of the download, so a new installation starts without them. Their links are in [data/SOURCES.md](data/SOURCES.md); put the files in `data/raw/judgments/` and run `docker compose exec worker kaghaz-corpus judgments --manifest /corpus/judgments.toml`.

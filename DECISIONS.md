@@ -463,3 +463,13 @@ Newest last. Never delete an entry; supersede it.
 - **Measured** (`eval/reports/judgments-20261225T182540Z.md`): a right case is in the first five for 25 of 26 questions and first for 22; 20 of 23 cases are listed under their section, and the other three never print it. Rules read the court right in 36 of 38 judgments, the case number in 30 and the date in 26, which is why a person must check them. The questions were written before the first search, but by the same author.
 - **Known miss:** "bank account attached before the first appeal was decided" finds its first right case at place 8.
 - **Revisit when:** the library has hundreds of cases, or a consultant's real searches are available.
+
+### D-073 · 2026-12-26 · accepted — A hand-written warning when a court has struck down a section
+- **Context:** the Federal Constitutional Court struck down section 7E of the Income Tax Ordinance on 7 May 2026 as void from the start. The older editions still print it, so an answer could quote the book correctly and still mislead.
+- **Options:** let the language model read judgments while answering; delete 7E from the law; a short hand-written list of rulings.
+- **Decision:** the list (`rag/rulings.py`). The warning stands above the answer in the user's language and links to the page of the court's order. It shows for every tax year, and also when Kaghaz finds no answer.
+- **When it shows:** the question or the answer names the section, or the answer cites it. "7E" of the Seventh Schedule (bank loans for housing) is another rule and gets no warning.
+- **Why:** saying that a law is void is too serious for a small model. The words were checked against the scanned order. Deleting 7E would hide what the law said and why.
+- **No judgments installed:** the link then goes to the official copy on FBR's website.
+- **Trade-off:** rulings are not found automatically. Someone has to add each one, and a later ruling or a new law must be added by hand too. Not checked by a lawyer.
+- **Revisit when:** the court's detailed reasons are published, 7E returns in another form, or the list passes about ten rulings (then move it to a table that an admin edits).
