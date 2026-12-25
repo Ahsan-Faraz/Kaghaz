@@ -53,6 +53,8 @@ def _pdf() -> bytes:
 
 def _reply(request: LLMRequest) -> str:
     wanted = request.schema["properties"]
+    if "planted" in wanted:
+        return json.dumps({"planted": False, "quote": None})
     if "notice_type" in wanted:
         return json.dumps(
             {
@@ -132,7 +134,7 @@ async def test_only_masked_text_reaches_the_model_and_the_table(
 
     sent = "".join(request.user for request in provider.requests)
     assert status is NoticeStatus.READY
-    assert len(provider.requests) == 3
+    assert len(provider.requests) == 4
     assert not any(secret in sent + stored[0][0] for secret in SECRETS)
     assert {row[0] for row in encrypted} == {"[NAME_1]", "[NAME_2]", "[CNIC_1]"}
     assert not any(b"Testa" in row[1] for row in encrypted)

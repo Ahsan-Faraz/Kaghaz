@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from celery import Task
 from sqlalchemy.exc import DBAPIError, OperationalError
 
+from kaghaz.ingest.hold import ensure_scanned
 from kaghaz.jobs.queue import NOTICE_TASK
 from kaghaz.modules.notices.processing import read_notice as run_reading
 from kaghaz_worker.celery_app import celery_app
@@ -18,6 +19,8 @@ _PAKISTAN = ZoneInfo("Asia/Karachi")
 async def _run(runtime: WorkerRuntime, document_id: UUID, tenant_id: UUID) -> str:
     today = datetime.now(_PAKISTAN).date()
     async with runtime.session_for(tenant_id) as session:
+        # Uploads from before the scan existed are scanned now.
+        await ensure_scanned(session, runtime.store, document_id)
         status = await run_reading(
             session,
             runtime.llm(),

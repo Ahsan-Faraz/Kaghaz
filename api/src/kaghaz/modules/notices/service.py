@@ -55,6 +55,8 @@ async def request_reading(
     document = await repository.get_document(session, data.document_id)
     if document is None:
         raise NotFoundError
+    if document.status == DocumentStatus.QUARANTINED.value:
+        raise ConflictError("This document is held until an admin has reviewed it.")
     if document.status != DocumentStatus.READY.value:
         raise ConflictError("The pages of this document have not been read yet.")
     notice = await repository.get_or_create(

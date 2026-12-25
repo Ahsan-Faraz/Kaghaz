@@ -9,10 +9,12 @@ from uuid import UUID
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kaghaz.core.enums import DocumentStatus, NoticeStatus
+from kaghaz.core.enums import DocumentStatus, NoticeStatus, ScanStatus
 from kaghaz.core.errors import UpstreamUnavailableError
 from kaghaz.core.types import FIRST_TAX_YEAR, TaxYear
-from kaghaz.db.models import Notice, PageLine
+from kaghaz.db.models import Document, Notice, PageLine
+from kaghaz.ingest.hold import HELD, get_scan, hold
+from kaghaz.ingest.screen import screen
 from kaghaz.llm.adapter import LLM
 from kaghaz.modules.notices import repository
 from kaghaz.modules.notices.extraction import (
@@ -73,7 +75,8 @@ async def read_notice(
         today: Current date, used when the notice has none.
 
     Returns:
-        ``READY`` or ``FAILED``; the reason of a failure is in ``error_code``.
+        ``READY`` or ``FAILED``; the reason of a failure is in ``error_code``. A document that
+        was not scanned, or was held, is never given to the model.
     """
     document = await repository.get_document(session, document_id)
     if (
@@ -83,6 +86,11 @@ async def read_notice(
     ):
         log.warning("notice_document_not_ready", document_id=str(document_id))
         return NoticeStatus.FAILED
+    scan = await get_scan(session, document_id)
+    if scan is None or scan.status not in {ScanStatus.CLEAN, ScanStatus.RELEASED}:
+        log.warning("notice_document_not_scanned", document_id=str(document_id))
+        return NoticeStatus.FAILED
+    trusted = scan.status == ScanStatus.RELEASED  # an admin has read it
     notice = await repository.get_or_create(
         session, tenant_id=document.tenant_id, document_id=document_id
     )
@@ -100,6 +108,8 @@ async def read_notice(
     language: Language = notice.language  # type: ignore[assignment]  # reason: database constraint
     await session.commit()
     try:
+        if not trusted and await _held_by_model(session, llm, masked.text, document):
+            return await _fail(session, notice, HELD)
         content = await _read(
             session, llm, masked.text, document_id, language=language, today=today
         )
@@ -111,6 +121,14 @@ async def read_notice(
     await session.commit()
     log.info("notice_ready", document_id=str(document_id), unconfirmed=content.fields.not_confirmed)
     return NoticeStatus.READY
+
+
+async def _held_by_model(session: AsyncSession, llm: LLM, masked: str, document: Document) -> bool:
+    """The second scan layer. It reads exactly the part the next model calls will read."""
+    findings, _ = await screen(llm, masked[:MAX_CHARS])
+    if findings:
+        await hold(session, document, findings)
+    return bool(findings)
 
 
 async def _read(
