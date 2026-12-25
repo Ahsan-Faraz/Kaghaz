@@ -76,23 +76,36 @@ class Row:
     page_height: float
 
 
+def printed_rows(lines: Iterable[SourceLine], *, min_confidence: float) -> list[Row]:
+    """Rows of a document that is not a statute: only page furniture and illegible text go.
+
+    The footnote rules of :func:`body_rows` would cut a judgment short, because a paragraph such
+    as "2. Section 7E was inserted by the Finance Act" looks like an amendment note.
+    """
+    return [row for rows in _without_furniture(lines, min_confidence) for row in rows]
+
+
 def body_rows(lines: Iterable[SourceLine], *, min_confidence: float) -> list[Row]:
     """Clean body rows of a document, in reading order."""
-    pages = [
-        _merge_rows([ln for ln in group if _is_legible(ln, min_confidence)])
-        for _, group in groupby(lines, key=lambda ln: ln.page_no)
-    ]
-    heads = _running_heads(pages)
-    cleaned = [
-        [r for r in rows if not (_at_edge(r) and _is_page_furniture(r.text, heads))]
-        for rows in pages
-    ]
+    cleaned = _without_furniture(lines, min_confidence)
     front = max(_FRONT_MATTER_MIN_PAGES, int(len(cleaned) * _FRONT_MATTER_SHARE))
     texts = [
         [] if index < front and _is_contents_page(rows) else rows
         for index, rows in enumerate(cleaned)
     ]
     return [row for rows in _drop_footnotes(texts) for row in rows]
+
+
+def _without_furniture(lines: Iterable[SourceLine], min_confidence: float) -> list[list[Row]]:
+    pages = [
+        _merge_rows([ln for ln in group if _is_legible(ln, min_confidence)])
+        for _, group in groupby(lines, key=lambda ln: ln.page_no)
+    ]
+    heads = _running_heads(pages)
+    return [
+        [r for r in rows if not (_at_edge(r) and _is_page_furniture(r.text, heads))]
+        for rows in pages
+    ]
 
 
 def strip_markers(text: str) -> str:

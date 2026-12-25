@@ -16,7 +16,7 @@ import structlog
 from sqlalchemy import bindparam, delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kaghaz.core.enums import DocumentStatus
+from kaghaz.core.enums import DocumentKind, DocumentStatus
 from kaghaz.core.types import TaxYear
 from kaghaz.db.models import Chunk, Document, Page, PageLine
 from kaghaz.ingest.chunk import Chunk as ChunkData
@@ -35,7 +35,7 @@ class IndexStatus(StrEnum):
 
     INDEXED = "indexed"
     PARTIAL = "partial"  # more chunks to embed: run again
-    SKIPPED = "skipped"  # not visible, not parsed yet, or a tenant upload (needs masking first)
+    SKIPPED = "skipped"  # not visible, not parsed yet, or not published law
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,9 +72,9 @@ async def index_document(
     document = await session.get(Document, document_id)
     if document is None or document.status != DocumentStatus.READY:
         return IndexStatus.SKIPPED
-    if document.tenant_id is not None:
-        # The injection scan (milestone 9) must run before uploads can be searched.
-        log.info("index_skipped_tenant_document", document_id=str(document_id))
+    if document.tenant_id is not None or document.kind == DocumentKind.JUDGMENT:
+        # Only published law may be quoted as law. Judgments have an index of their own.
+        log.info("index_skipped_not_law", document_id=str(document_id))
         return IndexStatus.SKIPPED
 
     if rebuild or not await _has_chunks(session, document_id):
@@ -107,7 +107,7 @@ async def _set_indexed(session: AsyncSession, document_id: UUID, *, done: bool) 
 async def _replace_chunks(
     session: AsyncSession, embedder: Embedder, document: Document, options: IndexOptions
 ) -> None:
-    lines = await _load_lines(session, document.id)
+    lines = await load_lines(session, document.id)
     tables = await _load_tables(session, document.id)
     info = DocumentInfo(title=document.title, kind=document.kind)
     chunks = await asyncio.to_thread(_build_chunks, lines, tables, info, embedder, options)
@@ -162,7 +162,8 @@ async def _load_tables(session: AsyncSession, document_id: UUID) -> dict[int, li
     }
 
 
-async def _load_lines(session: AsyncSession, document_id: UUID) -> list[SourceLine]:
+async def load_lines(session: AsyncSession, document_id: UUID) -> list[SourceLine]:
+    """The printed lines of a document, in reading order."""
     stmt = (
         select(
             PageLine.page_no,
