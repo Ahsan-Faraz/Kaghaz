@@ -15,6 +15,12 @@ export type Report = components["schemas"]["ReportRead"];
 export type ReportDetail = components["schemas"]["ReportDetail"];
 export type Correction = components["schemas"]["Correction"];
 export type FailedStage = components["schemas"]["FailedStage"];
+export type Judgment = components["schemas"]["CaseRead"];
+export type JudgmentPassage = components["schemas"]["CasePassageRead"];
+export type JudgmentFacts = components["schemas"]["CaseFactsUpdate"];
+export type Court = components["schemas"]["Court"];
+export type CaseTopic = components["schemas"]["CaseTopic"];
+export type LawCode = components["schemas"]["LawCode"];
 export type LawDocument = components["schemas"]["DocumentRead"];
 
 /** `fetch` with the access token. An expired token is renewed once. */

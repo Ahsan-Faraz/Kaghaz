@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 const PAGES = [
   ["/ask", "Ask"],
   ["/library", "Law library"],
+  ["/judgments", "Judgments"],
   ["/scores", "Test results"],
 ] as const;
 

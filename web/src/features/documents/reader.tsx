@@ -18,16 +18,17 @@ export function Reader({ id, startPage }: { id: string; startPage: number }) {
         {error.message}
       </p>
     );
+  const isJudgment = data?.kind === "judgment";
   const last = data?.page_count ?? page;
   const go = (to: number) => setPage(Math.min(Math.max(1, to), last));
   const button = "border-ink min-h-11 rounded-full border-2 px-4 font-bold disabled:opacity-40";
   return (
     <div className="gutter mx-auto max-w-5xl pt-6 pb-20">
       <Link
-        href="/library"
+        href={isJudgment ? "/judgments" : "/library"}
         className="inline-flex min-h-11 items-center underline underline-offset-4"
       >
-        Law library
+        {isJudgment ? "Court judgments" : "Law library"}
       </Link>
       <h1 className="text-3xl sm:text-4xl">{data?.title ?? "Opening…"}</h1>
       <div className="bg-desk sticky top-0 z-10 flex flex-wrap items-center gap-3 py-4">

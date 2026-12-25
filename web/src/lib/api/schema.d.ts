@@ -522,6 +522,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/judgments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search judgments
+     * @description Published judgments and the caller's own case files. Passages are the court's own words.
+     */
+    get: operations["find_judgments_api_v1_judgments_get"];
+    put?: never;
+    /**
+     * Upload a case file of your own (PDF)
+     * @description Only the caller's own organisation can find or open it. Poll the document for progress.
+     */
+    post: operations["upload_judgment_api_v1_judgments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/judgments/{document_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a judgment
+     * @description Facts of one judgment. A new upload appears once its pages have been read.
+     */
+    get: operations["get_judgment_api_v1_judgments__document_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Correct the facts of a case file
+     * @description For the caller's own case files; published judgments cannot be changed.
+     */
+    patch: operations["correct_judgment_api_v1_judgments__document_id__patch"];
+    trace?: never;
+  };
   "/api/v1/admin/held-documents": {
     parameters: {
       query?: never;
@@ -664,6 +712,123 @@ export interface components {
       /** Title */
       title?: string | null;
     };
+    /** Body_upload_judgment_api_v1_judgments_post */
+    Body_upload_judgment_api_v1_judgments_post: {
+      /**
+       * File
+       * Format: binary
+       * @description PDF, max size and pages per server limits
+       */
+      file: string;
+      /** Title */
+      title?: string | null;
+    };
+    /**
+     * CaseFactsUpdate
+     * @description What a person read from a case file. Replaces what the rules found.
+     */
+    CaseFactsUpdate: {
+      court: components["schemas"]["Court"] | null;
+      /** Case No */
+      case_no: string | null;
+      /** Decided On */
+      decided_on: string | null;
+      /** Topics */
+      topics: components["schemas"]["CaseTopic"][];
+    };
+    /**
+     * CasePassageRead
+     * @description The court's own words, and where they are printed.
+     */
+    CasePassageRead: {
+      /**
+       * Passage Id
+       * Format: uuid
+       */
+      passage_id: string;
+      /** Paragraph */
+      paragraph: string | null;
+      /** Text */
+      text: string;
+      /** Page Start */
+      page_start: number;
+      /** Page End */
+      page_end: number;
+      /** Line Boxes */
+      line_boxes: components["schemas"]["LineBox"][];
+    };
+    /**
+     * CaseRead
+     * @description A judgment, with matching passages when a question was asked.
+     */
+    CaseRead: {
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /** Title */
+      title: string;
+      court: components["schemas"]["Court"] | null;
+      /** Case No */
+      case_no: string | null;
+      /** Decided On */
+      decided_on: string | null;
+      /** Topics */
+      topics: components["schemas"]["CaseTopic"][];
+      /** Sections */
+      sections: components["schemas"]["CaseSection"][];
+      /** Note */
+      note: string | null;
+      /** Source Url */
+      source_url: string | null;
+      /** Page Count */
+      page_count: number;
+      /** First Page */
+      first_page: number;
+      /** Is Published */
+      is_published: boolean;
+      /** Facts Checked */
+      facts_checked: boolean;
+      /** Passages */
+      passages: components["schemas"]["CasePassageRead"][];
+    };
+    /**
+     * CaseSection
+     * @description A section the judgment mentions, and how often.
+     */
+    CaseSection: {
+      law: components["schemas"]["LawCode"] | null;
+      /** Number */
+      number: string;
+      /** Count */
+      count: number;
+    };
+    /**
+     * CaseTopic
+     * @description What a tax case is about. A case can have several.
+     * @enum {string}
+     */
+    CaseTopic:
+      | "assessment"
+      | "audit"
+      | "recovery"
+      | "unexplained_income"
+      | "penalties"
+      | "rectification"
+      | "appeals"
+      | "jurisdiction"
+      | "constitutionality"
+      | "exemptions"
+      | "deductions"
+      | "withholding"
+      | "minimum_tax"
+      | "super_tax"
+      | "deemed_income"
+      | "international"
+      | "input_tax"
+      | "further_and_extra_tax"
+      | "registration";
     /**
      * CauseRead
      * @description The stage that most likely failed, and why Kaghaz thinks so.
@@ -743,11 +908,25 @@ export interface components {
       tax_year: number;
     };
     /**
+     * Court
+     * @description Who decided a case. Most binding first within each kind of court.
+     * @enum {string}
+     */
+    Court:
+      | "federal_constitutional_court"
+      | "supreme_court"
+      | "islamabad_high_court"
+      | "lahore_high_court"
+      | "sindh_high_court"
+      | "peshawar_high_court"
+      | "balochistan_high_court"
+      | "appellate_tribunal";
+    /**
      * DocumentKind
      * @description What a document is (CLAUDE.md section 7).
      * @enum {string}
      */
-    DocumentKind: "law" | "sro" | "circular" | "finance_act" | "notice";
+    DocumentKind: "law" | "sro" | "circular" | "finance_act" | "notice" | "judgment";
     /**
      * DocumentRead
      * @description A document as shown in the library.
@@ -795,6 +974,11 @@ export interface components {
        * @description True for the shared law corpus.
        */
       readonly is_public: boolean;
+      /**
+       * Is Searchable
+       * @description True once a search can find it. Notices are never searched.
+       */
+      readonly is_searchable: boolean;
     };
     /**
      * DocumentStatus
@@ -915,6 +1099,22 @@ export interface components {
       held_at: string;
       /** Reviewed At */
       reviewed_at: string | null;
+    };
+    /**
+     * LawCode
+     * @description The law a section number belongs to.
+     * @enum {string}
+     */
+    LawCode: "income_tax" | "sales_tax" | "federal_excise" | "customs";
+    /**
+     * LineBox
+     * @description One line to highlight: page number and [x0, y0, x1, y1] in PDF points from the top left.
+     */
+    LineBox: {
+      /** Page */
+      page: number;
+      /** Bbox */
+      bbox: [number, number, number, number];
     };
     /**
      * LineBoxRead
@@ -1165,6 +1365,13 @@ export interface components {
     Page_AuditEntryRead_: {
       /** Items */
       items: components["schemas"]["AuditEntryRead"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[CaseRead] */
+    Page_CaseRead_: {
+      /** Items */
+      items: components["schemas"]["CaseRead"][];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -2623,6 +2830,173 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  find_judgments_api_v1_judgments_get: {
+    parameters: {
+      query?: {
+        /** @description What the case is about */
+        q?: string | null;
+        court?: components["schemas"]["Court"] | null;
+        topic?: components["schemas"]["CaseTopic"] | null;
+        section?: string | null;
+        scope?: "all" | "published" | "own";
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_CaseRead_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many searches */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No search model */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  upload_judgment_api_v1_judgments_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_judgment_api_v1_judgments_post"];
+      };
+    };
+    responses: {
+      /** @description Identical file already uploaded */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentRead"];
+        };
+      };
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DocumentRead"];
+        };
+      };
+      /** @description The file was uploaded before as a notice */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_judgment_api_v1_judgments__document_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseRead"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  correct_judgment_api_v1_judgments__document_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CaseFactsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseRead"];
+        };
       };
       /** @description Validation Error */
       422: {
