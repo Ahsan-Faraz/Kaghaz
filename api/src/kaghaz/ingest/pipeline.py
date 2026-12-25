@@ -1,7 +1,7 @@
 """Ingestion of one document: parse every page (OCR only scanned pages), layout, persist.
 
-Milestone 2 stages: text layer + bboxes, OCR, Docling layout, pages/lines persisted with progress.
-Later milestones insert PII masking (M8) and the injection scan (M9) before chunking (M3).
+Stages: text layer + bboxes, OCR, Docling layout, pages/lines persisted with progress. An upload
+is then scanned for planted instructions, and becomes ready only if none are found.
 
 Runs in the worker. The session passed in must already be scoped to the document's owner
 (tenant session, or the kaghaz_ingest role for the public corpus).
@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.enums import DocumentStatus
 from kaghaz.db.models import Document, Page, PageLine
+from kaghaz.ingest.hold import scan_upload
 from kaghaz.ingest.layout import LayoutAnalyzer
 from kaghaz.ingest.ocr import OcrUnavailableError, ocr_page
 from kaghaz.ingest.parse import extract_lines, merge_ocr_lines, scanned_regions
@@ -81,8 +82,8 @@ async def ingest_document(
     if document is None:
         log.warning("ingest_document_not_visible", document_id=str(document_id))
         return DocumentStatus.FAILED
-    if document.status == DocumentStatus.READY:
-        return DocumentStatus.READY
+    if document.status in {DocumentStatus.READY, DocumentStatus.QUARANTINED}:
+        return DocumentStatus(document.status)
 
     done = document.pages_processed if document.status == DocumentStatus.PROCESSING else 0
     await _set_status(session, document_id, DocumentStatus.PROCESSING, pages_processed=done)
@@ -110,6 +111,9 @@ async def ingest_document(
     if last < document.page_count:
         log.info("ingest_progress", document_id=str(document_id), pages_processed=last)
         return DocumentStatus.PROCESSING
+    if document.tenant_id is not None and not await scan_upload(session, store, document):
+        await session.commit()
+        return DocumentStatus.QUARANTINED
     await _set_status(session, document_id, DocumentStatus.READY, error_code=None)
     await session.commit()
     log.info("ingest_ready", document_id=str(document_id), pages=document.page_count)
