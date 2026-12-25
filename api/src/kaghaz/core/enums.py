@@ -30,6 +30,7 @@ class AuditAction(StrEnum):
     REPORT_PROMOTED = "answer_report.promoted"
     NOTICE_READ_REQUESTED = "notice.read_requested"
     NOTICE_REPLY_DRAFTED = "notice.reply_drafted"
+    CASE_FACTS_CORRECTED = "case.facts_corrected"
 
 
 class FailedStage(StrEnum):
@@ -58,6 +59,53 @@ class DocumentKind(StrEnum):
     CIRCULAR = "circular"
     FINANCE_ACT = "finance_act"
     NOTICE = "notice"
+    JUDGMENT = "judgment"  # published, or a firm's own case file
+
+
+class Court(StrEnum):
+    """Who decided a case. Most binding first within each kind of court."""
+
+    FEDERAL_CONSTITUTIONAL_COURT = "federal_constitutional_court"
+    SUPREME_COURT = "supreme_court"
+    ISLAMABAD_HIGH_COURT = "islamabad_high_court"
+    LAHORE_HIGH_COURT = "lahore_high_court"
+    SINDH_HIGH_COURT = "sindh_high_court"
+    PESHAWAR_HIGH_COURT = "peshawar_high_court"
+    BALOCHISTAN_HIGH_COURT = "balochistan_high_court"
+    APPELLATE_TRIBUNAL = "appellate_tribunal"
+
+
+class LawCode(StrEnum):
+    """The law a section number belongs to."""
+
+    INCOME_TAX = "income_tax"
+    SALES_TAX = "sales_tax"
+    FEDERAL_EXCISE = "federal_excise"
+    CUSTOMS = "customs"
+
+
+class CaseTopic(StrEnum):
+    """What a tax case is about. A case can have several."""
+
+    ASSESSMENT = "assessment"  # show cause, amended or new assessment
+    AUDIT = "audit"
+    RECOVERY = "recovery"  # attaching bank accounts, collecting before appeal
+    UNEXPLAINED_INCOME = "unexplained_income"
+    PENALTIES = "penalties"
+    RECTIFICATION = "rectification"
+    APPEALS = "appeals"  # which remedy to use, and when
+    JURISDICTION = "jurisdiction"  # whether the officer had the power
+    CONSTITUTIONALITY = "constitutionality"
+    EXEMPTIONS = "exemptions"
+    DEDUCTIONS = "deductions"
+    WITHHOLDING = "withholding"
+    MINIMUM_TAX = "minimum_tax"
+    SUPER_TAX = "super_tax"
+    DEEMED_INCOME = "deemed_income"  # section 7E: tax on holding property
+    INTERNATIONAL = "international"  # tax treaties, foreign income
+    INPUT_TAX = "input_tax"  # refunds and fake invoices
+    FURTHER_AND_EXTRA_TAX = "further_and_extra_tax"
+    REGISTRATION = "registration"  # registration and point-of-sale machines
 
 
 class DocumentStatus(StrEnum):

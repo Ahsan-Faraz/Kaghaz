@@ -6,6 +6,7 @@ from kaghaz.db.models.auth_token import RefreshToken
 from kaghaz.db.models.chunk import Chunk
 from kaghaz.db.models.document import Document, Page, PageLine
 from kaghaz.db.models.document_scan import DocumentScan
+from kaghaz.db.models.judgment import Judgment, JudgmentPassage
 from kaghaz.db.models.notice import Notice
 from kaghaz.db.models.pii_map import PiiMap
 from kaghaz.db.models.tenant import Tenant
@@ -17,6 +18,8 @@ __all__ = [
     "Chunk",
     "Document",
     "DocumentScan",
+    "Judgment",
+    "JudgmentPassage",
     "Notice",
     "Page",
     "PageLine",
