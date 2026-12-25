@@ -18,7 +18,7 @@ from kaghaz.llm.adapter import LLM
 from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import BGE_M3_REVISION, SentenceTransformerEmbedder
 from kaghaz.ml.name_finder import TransformerNameFinder
-from kaghaz.ml.reranker import BGE_RERANKER_REVISION, CrossEncoderReranker
+from kaghaz.ml.reranker import BGE_RERANKER_REVISION, PRECISION, CrossEncoderReranker
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag import generate, rewrite, verify
 from kaghaz.rag.pipeline import AnswerOptions, Models
@@ -145,7 +145,7 @@ async def _rank(cases: list[GoldenCase], cache_dir: Path, llm: LLM) -> RankedCas
             cache = RankCache(
                 cache_dir,
                 embedding_model,
-                f"{settings.reranker_model}@{BGE_RERANKER_REVISION[:8]}",
+                f"{settings.reranker_model}@{BGE_RERANKER_REVISION[:8]}{PRECISION}",
                 settings.rerank_candidates,
                 await index_version(session, embedding_model),
                 f"{llm.model_id} v{rewrite.PROMPT_VERSION}",

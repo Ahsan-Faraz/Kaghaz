@@ -13,6 +13,7 @@ from time import perf_counter
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from kaghaz.core.enums import DocumentKind
 from kaghaz.db.models import Chunk, Document
 from kaghaz.rag.hybrid import hybrid_search, search_candidates
 from kaghaz.rag.pipeline import Models
@@ -25,7 +26,7 @@ from kaghaz_eval.metrics.retrieval import RetrievalScores, summarise
 from kaghaz_eval.schemas import GoldenCase, Passage
 
 DEPTH = 50
-SHORTLIST = 20
+SHORTLIST = 25  # what the product reranks
 VERSION_DEPTH = 10
 AS_OF = date(2026, 12, 22)  # "now" for questions without a year; the golden set assumes it
 STRATEGIES = (
@@ -179,8 +180,13 @@ async def indexed_chunks(session: AsyncSession, model_id: str) -> int:
 
 
 async def index_version(session: AsyncSession, model_id: str) -> str:
-    """Names the state of the index: a rebuild can leave the same number of chunks."""
-    newest = await session.scalar(select(func.max(Document.indexed_at)))
+    """Names the state of the law's index: a rebuild can leave the same number of chunks.
+
+    Judgments do not count: they have an index of their own.
+    """
+    newest = await session.scalar(
+        select(func.max(Document.indexed_at)).where(Document.kind != DocumentKind.JUDGMENT.value)
+    )
     built = f", built {newest:%Y-%m-%dT%H:%M:%SZ}" if newest else ""
     return f"{await indexed_chunks(session, model_id)}{built}"
 
