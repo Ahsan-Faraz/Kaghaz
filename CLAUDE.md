@@ -319,7 +319,7 @@ class NoticeExtraction(BaseModel):
 | 5 | Roman Urdu and Urdu | 7 | done 2026-12-24 (right passage found for 11 of 12 Roman Urdu golden questions; on 24 new questions 19 of 20 found, 15 of 20 answered, D-052) |
 | 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | done 2026-12-24 (a reported mistake becomes a test case that CI guards, D-058 to D-060) |
 | 7 | Run it yourself: one-command setup, a README with screenshots and a recorded video. No hosted demo (D-061) | part of 15 | a stranger can start it from a clean copy |
-| 8 | Full PII masking, notices, injection defence | 8, 9 | milestone 8 done 2026-12-25 on made-up notices (held-out: all fields right in 25 of 25; 97.5% of personal details hidden in 10 hard letters, D-066); milestone 9: metrics measured |
+| 8 | Full PII masking, notices, injection defence | 8, 9 | milestone 8 done 2026-12-25 on made-up notices (held-out: all fields right in 25 of 25; 97.5% of personal details hidden in 10 hard letters, D-066); milestone 9 done 2026-12-25 (17 of 22 new attacks stopped, 0 of 39 honest letters held by mistake, D-069) |
 | 9 | Ask before answering (feature 21) | 16 | salary questions with a missing fact get the right question back |
 | 10 | Judgment library (feature 22) | 17 | a judgment is found by section, topic and court; a firm's files stay private |
 | 11 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |
