@@ -21,6 +21,9 @@ class AuditAction(StrEnum):
     REFRESH_REUSE_DETECTED = "auth.refresh_reuse_detected"
     USER_CREATED = "user.created"
     DOCUMENT_UPLOADED = "document.uploaded"
+    DOCUMENT_HELD = "document.held"
+    DOCUMENT_RELEASED = "document.released"
+    DOCUMENT_REJECTED = "document.rejected"
     ANSWER_REPORTED = "answer.reported"
     REPORT_CONFIRMED = "answer_report.confirmed"
     REPORT_REJECTED = "answer_report.rejected"
@@ -65,6 +68,15 @@ class DocumentStatus(StrEnum):
     READY = "ready"
     QUARANTINED = "quarantined"
     FAILED = "failed"
+
+
+class ScanStatus(StrEnum):
+    """Injection scan of an upload."""
+
+    CLEAN = "clean"
+    HELD = "held"  # waits for an admin; no model reads it
+    RELEASED = "released"  # an admin found it harmless
+    REJECTED = "rejected"
 
 
 class NoticeStatus(StrEnum):
