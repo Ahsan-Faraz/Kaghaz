@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from kaghaz.core.enums import DocumentKind
 from kaghaz.db.models import Document, Page, PageLine
 
 
@@ -33,7 +34,7 @@ async def list_page(
     kind: str | None,
     status: str | None,
 ) -> list[Document]:
-    """Newest first, filtered."""
+    """Newest first, filtered. Judgments have their own library, so they must be asked for."""
     stmt = select(Document).order_by(Document.id.desc()).limit(limit)
     if before is not None:
         stmt = stmt.where(Document.id < before)
@@ -41,7 +42,9 @@ async def list_page(
         stmt = stmt.where(Document.tenant_id.is_(None))
     elif scope == "tenant":
         stmt = stmt.where(Document.tenant_id.is_not(None))
-    if kind is not None:
+    if kind is None:
+        stmt = stmt.where(Document.kind != DocumentKind.JUDGMENT.value)
+    else:
         stmt = stmt.where(Document.kind == kind)
     if status is not None:
         stmt = stmt.where(Document.status == status)

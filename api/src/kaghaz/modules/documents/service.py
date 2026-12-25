@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
 from kaghaz.core.enums import AuditAction, DocumentKind, DocumentStatus
-from kaghaz.core.errors import NotFoundError
+from kaghaz.core.errors import ConflictError, NotFoundError
 from kaghaz.core.pagination import Page
 from kaghaz.core.principal import Principal
 from kaghaz.db.models import Document
@@ -43,8 +43,13 @@ async def upload(
     reader: AsyncReader,
     title: str | None,
     filename: str | None,
+    kind: DocumentKind = DocumentKind.NOTICE,
 ) -> UploadResult:
-    """Validate and store a tenant upload, then queue ingestion. Duplicates are returned as-is."""
+    """Validate and store a tenant upload, then queue ingestion. Duplicates are returned as-is.
+
+    Raises:
+        ConflictError: The same file was uploaded before as another kind of document.
+    """
     staged = await stage_stream(
         store,
         reader,
@@ -55,12 +60,12 @@ async def upload(
     sha = bytes.fromhex(staged.info.sha256_hex)
     existing = await repository.find_by_hash(session, principal.tenant_id, sha)
     if existing is not None:
-        return UploadResult(DocumentRead.model_validate(existing), created=False)
+        return _already_there(existing, kind)
 
     document = Document(
         tenant_id=principal.tenant_id,
         uploaded_by=principal.user_id,
-        kind=DocumentKind.NOTICE.value,
+        kind=kind.value,
         title=safe_title(title or filename),
         storage_key=staged.storage_key,
         sha256=sha,
@@ -76,7 +81,7 @@ async def upload(
         existing = await repository.find_by_hash(session, principal.tenant_id, sha)
         if existing is None:
             raise
-        return UploadResult(DocumentRead.model_validate(existing), created=False)
+        return _already_there(existing, kind)
     record(
         session,
         tenant_id=principal.tenant_id,
@@ -94,6 +99,12 @@ async def upload(
     except Exception:  # reason: broker outage must not fail a stored upload
         log.exception("enqueue_failed", document_id=str(document.id))
     return UploadResult(DocumentRead.model_validate(document), created=True)
+
+
+def _already_there(existing: Document, kind: DocumentKind) -> UploadResult:
+    if existing.kind != kind.value:
+        raise ConflictError(f"This file was already uploaded as a {existing.kind}.")
+    return UploadResult(DocumentRead.model_validate(existing), created=False)
 
 
 async def list_documents(

@@ -30,12 +30,19 @@ class DocumentRead(BaseModel):
     error_code: str | None
     created_at: datetime
     updated_at: datetime
+    indexed_at: datetime | None = Field(exclude=True)
 
     @computed_field  # type: ignore[prop-decorator]  # reason: pydantic computed_field on property
     @property
     def is_public(self) -> bool:
         """True for the shared law corpus."""
         return self.tenant_id is None
+
+    @computed_field  # type: ignore[prop-decorator]  # reason: pydantic computed_field on property
+    @property
+    def is_searchable(self) -> bool:
+        """True once a search can find it. Notices are never searched."""
+        return self.indexed_at is not None
 
 
 class PageRead(BaseModel):
