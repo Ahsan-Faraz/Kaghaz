@@ -62,6 +62,9 @@ async def test_package_restores_the_law_and_leaves_out_private_documents(
             kind="notice",
             tenant=uuid.UUID(owner.tenant_id),
         )
+    async with _session(None) as session:  # no PDF in the store: exporting it would fail
+        await _add(session, "Published case", [({}, "judgeword")], kind="judgment")
+        await session.commit()
 
     manifest = await export_package(dsn, store, target)
     assert (manifest.tables["documents"].rows, manifest.tables["chunks"].rows) == (1, 1)

@@ -25,6 +25,8 @@ from kaghaz.storage.files import FileStore, storage_key
 FORMAT = 1
 # In this order: rows point back at documents.
 TABLES = ("documents", "pages", "page_lines", "chunks")
+# Published judgments stay out: they are not law, and FBR's copying terms are not settled (D-071).
+_NOT_LAW = "(SELECT id FROM documents WHERE kind = 'judgment')"
 _MANIFEST = "manifest.json"
 _CHUNK = 1 << 20
 _TRIES = 20
@@ -77,7 +79,7 @@ async def export_package(dsn: str, store: FileStore, target: Path) -> PackageMan
                     tar.add(packed, f"tables/{packed.name}")
                 hashes = await connection.fetch(
                     "SELECT encode(sha256, 'hex') AS sha FROM documents"
-                    " WHERE tenant_id IS NULL ORDER BY sha"
+                    " WHERE tenant_id IS NULL AND kind <> 'judgment' ORDER BY sha"
                 )
             files = [row["sha"] for row in hashes]
             for sha in files:
@@ -104,7 +106,11 @@ async def _dump(connection: asyncpg.Connection, table: str, target: Path) -> Tab
     )
     columns = [row["column_name"] for row in rows]
     # Names come from the catalogue and the constant above, never from input.
-    query = f"SELECT {_names(columns)} FROM {table} WHERE tenant_id IS NULL"  # noqa: S608
+    key = "id" if table == "documents" else "document_id"
+    query = (
+        f"SELECT {_names(columns)} FROM {table}"  # noqa: S608
+        f" WHERE tenant_id IS NULL AND {key} NOT IN {_NOT_LAW}"
+    )
     with gzip.open(target, "wb") as file:
         status = await connection.copy_from_query(query, output=file, format="binary")
     return TableInfo(columns=columns, rows=int(status.split()[-1]))
@@ -116,7 +122,8 @@ async def has_law(dsn: str) -> bool:
     try:
         return bool(
             await connection.fetchval(
-                "SELECT EXISTS (SELECT 1 FROM documents WHERE tenant_id IS NULL)"
+                "SELECT EXISTS (SELECT 1 FROM documents"
+                " WHERE tenant_id IS NULL AND kind <> 'judgment')"
             )
         )
     finally:
