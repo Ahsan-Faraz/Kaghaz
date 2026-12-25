@@ -24,6 +24,7 @@ LOGIN_PER_ACCOUNT = Limit(max_hits=10, window_seconds=900)
 REGISTER_PER_IP = Limit(max_hits=5, window_seconds=3600)
 REFRESH_PER_IP = Limit(max_hits=60, window_seconds=900)
 CHAT_PER_USER = Limit(max_hits=20, window_seconds=600)
+NOTICES_PER_USER = Limit(max_hits=20, window_seconds=3600)
 REPORTS_PER_USER = Limit(max_hits=30, window_seconds=3600)
 
 

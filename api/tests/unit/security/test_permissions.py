@@ -31,6 +31,9 @@ def test_every_role_has_an_explicit_entry() -> None:
         (Role.VIEWER, Permission.CHAT_ASK, True),
         (Role.CONSULTANT, Permission.CHAT_ASK, True),
         (Role.VIEWER, Permission.USERS_READ, False),
+        (Role.VIEWER, Permission.NOTICES_READ, True),
+        (Role.VIEWER, Permission.NOTICES_WRITE, False),
+        (Role.CONSULTANT, Permission.NOTICES_WRITE, True),
     ],
 )
 def test_permission_matrix(role: Role, permission: Permission, allowed: bool) -> None:

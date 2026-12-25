@@ -11,6 +11,7 @@ from celery import Celery
 
 INGEST_TASK = "kaghaz_worker.tasks.ingest.ingest_document"
 INGEST_QUEUE = "ingest"
+NOTICE_TASK = "kaghaz_worker.tasks.notice.read_notice"
 INDEX_TASK = "kaghaz_worker.tasks.index.index_document"
 EMBED_QUEUE = "embed"
 
@@ -20,6 +21,10 @@ class JobQueue(Protocol):
 
     async def enqueue_ingest(self, document_id: UUID, tenant_id: UUID | None) -> None:
         """Ask the worker to ingest a document."""
+        ...
+
+    async def enqueue_notice(self, document_id: UUID, tenant_id: UUID) -> None:
+        """Ask the worker to read a notice."""
         ...
 
 
@@ -34,8 +39,16 @@ class CeleryJobQueue:
         )
 
     async def enqueue_ingest(self, document_id: UUID, tenant_id: UUID | None) -> None:
-        """Send the ingest task (blocking broker I/O runs off the event loop)."""
+        """Send the ingest task."""
+        await self._send(INGEST_TASK, document_id, tenant_id)
+
+    async def enqueue_notice(self, document_id: UUID, tenant_id: UUID) -> None:
+        """Send the notice task."""
+        await self._send(NOTICE_TASK, document_id, tenant_id)
+
+    async def _send(self, task: str, document_id: UUID, tenant_id: UUID | None) -> None:
+        """Send off the event loop: the broker client blocks."""
         args = [str(document_id), str(tenant_id) if tenant_id else None]
         await anyio.to_thread.run_sync(
-            lambda: self._app.send_task(INGEST_TASK, args=args, queue=INGEST_QUEUE)
+            lambda: self._app.send_task(task, args=args, queue=INGEST_QUEUE)
         )
