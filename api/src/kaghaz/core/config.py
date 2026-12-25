@@ -1,9 +1,9 @@
 """Application settings. The only place that reads environment variables."""
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, PostgresDsn, RedisDsn, SecretStr
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -89,6 +89,19 @@ class Settings(BaseSettings):
     # Agent caps
     agent_max_steps: int = Field(default=8, ge=1, le=8)
     agent_max_cost_usd: float = Field(default=0.05, ge=0)
+
+    # Tracing: all three or none. There is no default address, so nothing leaves by accident.
+    langfuse_base_url: str | None = None
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def _tracing_is_complete(self) -> Self:
+        secret = self.langfuse_secret_key and self.langfuse_secret_key.get_secret_value()
+        given = [bool(self.langfuse_base_url), bool(self.langfuse_public_key), bool(secret)]
+        if any(given) and not all(given):
+            raise ValueError("set all of KAGHAZ_LANGFUSE_BASE_URL, _PUBLIC_KEY and _SECRET_KEY")
+        return self
 
 
 @lru_cache(maxsize=1)

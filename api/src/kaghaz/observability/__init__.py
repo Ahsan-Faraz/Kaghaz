@@ -1,1 +1,1 @@
-"""Tracing and accounting."""
+"""Sends the record of a request to Langfuse."""
