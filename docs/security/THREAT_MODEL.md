@@ -14,8 +14,8 @@ Tenant notices and their PII · `pii_maps` (encrypted originals) · credentials 
 |---|---|---|---|---|
 | T1 | Tenant A reads tenant B's notices | I | Service authz + Postgres RLS with FORCE, app role without BYPASSRLS (`db/rls.py`, migrations) | cross-tenant integration suite |
 | T2 | Tenant writes into public law corpus | T | RLS `WITH CHECK` excludes NULL tenant; only `kaghaz_ingest` writes public rows | RLS tests |
-| T3 | Prompt injection via uploaded notice | T/E | Delimiters, injection scanner + quarantine, code-enforced tool allowlist, approval for write tools | `tests/security/test_injection.py` (≥30) |
-| T4 | PII leaks to LLM / logs / traces | I | Local masking before LLM; log redaction processor; masked Langfuse input. Until masking of uploads exists, chat searches public law only (`rag/pipeline.py`) | PII precision/recall eval, log tests, `test_chat.py` |
+| T3 | Prompt injection via uploaded notice | T/E | Delimiters, form-only replies with every figure checked against the page (`modules/notices/extraction.py`); injection scanner + quarantine come with milestone 9; code-enforced tool allowlist, approval for write tools | `tests/security/test_injection.py` (≥30) |
+| T4 | PII leaks to LLM / logs / traces | I | Uploads masked locally before any model call (`privacy/`), originals encrypted in `pii_maps`, stored readings hold placeholders only; log redaction processor; chat searches public law only (`rag/pipeline.py`). Known gap: some names in running text, mostly Urdu or in capitals, are missed (D-066), so notices must stay on the local model | `kaghaz-eval notices`, `test_names.py`, `test_notices.py`, log tests, `test_chat.py` |
 | T5 | Credential stuffing / brute force | S | Argon2id, rate limits on login, lockout/backoff, generic errors | auth tests |
 | T6 | Stolen refresh token reuse | S | Rotation + family reuse detection, HttpOnly SameSite=Strict cookie | auth tests |
 | T7 | Malicious PDF (bomb, parser exploit) | D/E | Magic-byte check, size/page caps, worker isolation with mem/time limits, non-root read-only container | upload validation tests |

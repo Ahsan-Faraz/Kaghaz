@@ -49,6 +49,8 @@
 18. **Background jobs** — ingestion/OCR/embedding run in Celery workers with progress status.
 19. **Production frontend** — Next.js app: chat with citations, PDF viewer with highlights, notice upload + extracted card, documents library, eval dashboard, admin (tenants, users, audit log).
 20. **Every mistake becomes a test** — a "Wrong answer" button saves the masked question, the retrieved passages and the answer; Kaghaz suggests which stage failed (source data, search, tax year, or writing); a human confirms the cause and the correct answer; the case joins a permanent regression set that CI runs on every change (§15).
+21. **Ask before answering** — when the answer depends on facts the user has not given (for a salary: medical allowance, medical cover from the employer), Kaghaz asks for them first, one short question at a time, and says which fact changed the answer. Starts with salary questions.
+22. **Judgment library** — search past court and tribunal judgments by section, topic or court, with the same citations and page highlights. Published judgments are shared; each firm's own case files stay private to it (RLS, PII masking and the injection scan come first).
 
 **Headline features** (finish these before anything else): right law for the right tax year (3), proof on the original PDF page (8), every mistake becomes a test (20).
 
@@ -303,6 +305,8 @@ class NoticeExtraction(BaseModel):
 | 13 | Next.js frontend: chat, PDF viewer highlights, notices, library, eval dashboard, admin | full flow demo works |
 | 14 | Full golden set (100+), CI eval gate, GitHub Actions | CI green with gate |
 | 15 | Docs: README (architecture diagram, setup, results table), DECISIONS.md, demo video script | publishable |
+| 16 | Ask before answering: missing facts are asked for before a figure is given | share of right questions asked, measured on cases with and without the fact |
+| 17 | Judgment library: published judgments and each firm's own case files | judgments found by section, topic and court; cross-tenant tests |
 
 **Build order** (D-031). Milestone numbers stay fixed because code and decisions refer to them.
 
@@ -315,9 +319,11 @@ class NoticeExtraction(BaseModel):
 | 5 | Roman Urdu and Urdu | 7 | done 2026-12-24 (right passage found for 11 of 12 Roman Urdu golden questions; on 24 new questions 19 of 20 found, 15 of 20 answered, D-052) |
 | 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | done 2026-12-24 (a reported mistake becomes a test case that CI guards, D-058 to D-060) |
 | 7 | Run it yourself: one-command setup, a README with screenshots and a recorded video. No hosted demo (D-061) | part of 15 | a stranger can start it from a clean copy |
-| 8 | Full PII masking, notices, injection defence | 8, 9 | metrics measured |
-| 9 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |
-| 10 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable |
+| 8 | Full PII masking, notices, injection defence | 8, 9 | milestone 8 done 2026-12-25 on made-up notices (held-out: all fields right in 25 of 25; 97.5% of personal details hidden in 10 hard letters, D-066); milestone 9: metrics measured |
+| 9 | Ask before answering (feature 21) | 16 | salary questions with a missing fact get the right question back |
+| 10 | Judgment library (feature 22) | 17 | a judgment is found by section, topic and court; a firm's files stay private |
+| 11 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |
+| 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable |
 
 ---
 

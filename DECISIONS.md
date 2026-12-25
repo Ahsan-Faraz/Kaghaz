@@ -391,3 +391,32 @@ Newest last. Never delete an entry; supersede it.
 - **Decision:** plain code drops a limit that names only another tax year when the checker's quote does not contain that year, or when another cited passage gives the claim's figures without it. Otherwise the limit stays, because some rules really are for one year.
 - **Effect:** only the note changes. Which claims are shown and when Kaghaz refuses stay the same, since a claim with a limit already counted as standing.
 - **Trade-off:** a rule limited to one year, with the same figure in a passage without a year, would lose its note. Rates are still checked against the year by `quote_check`.
+
+### D-065 · 2026-12-25 · accepted — Two features from a tax firm: ask before answering, and a judgment library
+- **Context:** the head of a tax firm described their work. Finding the reference takes real time, but the answer also depends on the client's situation (medical allowance, medical cover), and past judgments are collected in files that are hard to search.
+- **Decision:** both became features 21 and 22 (milestones 16 and 17), built after notices and injection defence, before the agent.
+- **Order:** a firm's case files hold client details, so the library needs masking (milestone 8) and the injection scan (milestone 9) first.
+- **Open:** where published judgments may be taken from, and under which terms. To be asked of the firm.
+
+### D-066 · 2026-12-25 · accepted — Names and addresses are masked by rules first, then by a small local model
+- **Context:** letters put most names in predictable places, but a person, firm or place mentioned in running text has no label. Rules alone hid 78.7% of the details in the ten `hard` letters.
+- **Options:** rules only; `Davlan/distilbert-base-multilingual-cased-ner-hrl` (539 MB, AFL-3.0); `Davlan/xlm-roberta-base-wikiann-ner` (1.1 GB, trained on Urdu, no licence stated); `urchade/gliner_multi-v2.1` (1.2 GB, Apache-2.0, needs another package); `Babelscape/wikineural-multilingual-ner` (non-commercial licence).
+- **Decision:** `privacy/names.py` applies the rules, then the distilbert model (`ml/name_finder.py`, pinned revision, safetensors) reads what is left, in large pieces and line by line. Code drops the letter's own vocabulary from its findings and completes names it cuts short. Every later mention of a name is masked too. The original values are encrypted in `pii_maps`; a name shortened in the letter comes back in full.
+- **Why this one:** smallest, clear licence, no new package, about 0.3 s per letter, loaded only in the worker.
+- **Measured:** `eval/reports/notices-20261225T121409Z.md`. `hard_holdout` was written before the model was tried and scored once.
+- **Known gaps:** two of the three Urdu names in running text were missed, and names in capitals inside a sentence and some firms can be missed too. The polite word "Sahib" is masked with the name, which is harmless. It was left as it is, so the held-out score stays honest.
+- **Consequence:** masking is not complete, so notices stay on the local language model (Ollama). Do not switch them to a hosted one.
+- **Scope:** questions typed in the chat are still masked by pattern only.
+- **Revisit when:** real letters with the personal details removed are available, or a small model trained on Urdu with a clear licence appears.
+
+### D-067 · 2026-12-25 · accepted — The model fills in a form, code decides what to believe
+- **Decision:** a notice is read with two writing calls and one checking call: the fields, a plain explanation, and the citation check that answers already use. A date, amount, tax year or section is kept only if it is printed in the notice; otherwise it is dropped and named in `not_confirmed`.
+- **By code, not by the model:** the deadline when only a number of days is printed (counted from the notice date and marked as such, since the law may count from receipt), the days left, the risk level (recovery or at least Rs. 1 million is high; a request without money is low) and the draft reply, which is a template with blanks. Every draft starts and ends with a warning and is never stored or sent.
+- **Which edition of the law:** the one in force on the date of the notice, not of the tax year it is about. The sections named give the office its powers, and those are the ones it had when it wrote.
+- **`notice_type` is a fixed list,** not free text as in the spec's draft, so it can be measured and translated.
+- **Trade-off:** only the first 9,000 characters are read (`truncated` says so).
+
+### D-068 · 2026-12-25 · accepted — Uploads are read as notices, still not searchable
+- **Decision:** when the pages of an upload are ready, the worker reads it as a notice. `POST /api/v1/notices` reads it again, for example in Urdu. Uploads stay out of the chat search (D-027, D-045) until the injection scan exists.
+- **Risk until milestone 9:** an upload with hidden instructions reaches the model. It can at worst spoil the reading of that one notice: the model has no tools, its reply must fit the form, and every figure is checked against the page.
+- **Measured on 70 made-up notices:** see `eval/reports/notices-*.md`. The same author wrote the notices and the rules, so real notices will score lower.
