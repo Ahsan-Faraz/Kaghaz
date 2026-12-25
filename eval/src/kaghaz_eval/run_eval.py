@@ -17,6 +17,7 @@ from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.llm.adapter import LLM
 from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import BGE_M3_REVISION, SentenceTransformerEmbedder
+from kaghaz.ml.name_finder import TransformerNameFinder
 from kaghaz.ml.reranker import BGE_RERANKER_REVISION, CrossEncoderReranker
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag import generate, rewrite, verify
@@ -28,6 +29,13 @@ from kaghaz_eval.answer_run import (
     answer_case,
     rank_sources,
     write_answer_report,
+)
+from kaghaz_eval.notice_run import read_notices, write_notice_report
+from kaghaz_eval.notices import (
+    load_notices,
+    make_hard_holdout_notices,
+    make_hard_notices,
+    make_notices,
 )
 from kaghaz_eval.regressions import (
     RegressionResults,
@@ -198,6 +206,36 @@ def answers(
     cases = [case for case in load_golden(golden) if only in case.id]
     results, config = asyncio.run(_answer_all(cases, cache_dir))
     path = write_answer_report(out_dir, results, config={"git_sha": git_sha} | config)
+    typer.echo(path.read_text(encoding="utf-8"))
+    typer.echo(f"report: {path}")
+
+
+_NOTICES = Path("data/synthetic_notices/notices.jsonl")
+
+
+@app.command()
+def make_synthetic_notices(
+    out: Annotated[Path, typer.Option(help="File to write.")] = _NOTICES,
+) -> None:
+    """Write the made-up notices again. The same every time."""
+    cases = [*make_notices(), *make_hard_notices(), *make_hard_holdout_notices()]
+    out.write_text("".join(c.model_dump_json() + "\n" for c in cases), encoding="utf-8")
+    typer.echo(f"{len(cases)} notices")
+
+
+@app.command()
+def notices(
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    cases_file: Annotated[Path, typer.Option(help="Made-up notices.")] = _NOTICES,
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+    only: Annotated[str, typer.Option(help="Only cases whose id contains this.")] = "",
+) -> None:
+    """Measure masking and field extraction on the made-up notices."""
+    cases = [case for case in load_notices(cases_file) if only in case.id]
+    settings = get_settings()
+    llm, names = create_llm(settings), TransformerNameFinder(settings.name_model)
+    results = asyncio.run(read_notices(cases, llm, names, typer.echo))
+    path = write_notice_report(out_dir, results, git_sha=git_sha, model=llm.model_id)
     typer.echo(path.read_text(encoding="utf-8"))
     typer.echo(f"report: {path}")
 
