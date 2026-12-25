@@ -12,6 +12,7 @@ from kaghaz.rag.retrieve import EVERYTHING, keyword_search, section_search, vect
 from kaghaz.rag.schemas import RetrievedChunk, SearchScope, SearchText
 
 RRF_K = 60
+SEARCH_DEPTH = 50
 
 
 def fuse(
@@ -46,7 +47,7 @@ async def hybrid_search(
     *,
     model_id: str,
     limit: int = 50,
-    candidates: int = 50,
+    candidates: int = SEARCH_DEPTH,
     scope: SearchScope = EVERYTHING,
 ) -> list[RetrievedChunk]:
     """Vector, keyword and named-section search over the same visible chunks, fused by rank."""
@@ -68,17 +69,20 @@ async def search_candidates(
     *,
     limit: int = 50,
     scope: SearchScope = EVERYTHING,
+    depth: int = SEARCH_DEPTH,
 ) -> list[RetrievedChunk]:
     """Hybrid search with the question as asked and, if there is one, its English version.
 
-    The original stays in the search because a rewrite can lose a word that matters.
+    The original stays in the search because a rewrite can lose a word that matters. Every ranking
+    is read to ``depth`` however few results are wanted: a passage that several rankings put at
+    place 40 can still belong in the best 25.
     """
     texts = [t for t in (search.original, search.english) if t]
     vectors = await asyncio.to_thread(embedder.embed, texts)
     rankings: list[Sequence[RetrievedChunk]] = []
     for text, vector in zip(texts, vectors, strict=True):
         rankings += await _rankings(
-            session, text, vector, model_id=embedder.model_id, candidates=limit, scope=scope
+            session, text, vector, model_id=embedder.model_id, candidates=depth, scope=scope
         )
     return fuse(rankings, limit=limit)
 

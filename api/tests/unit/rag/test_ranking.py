@@ -3,10 +3,11 @@ from collections.abc import Sequence
 
 import pytest
 
-from kaghaz.rag.hybrid import fuse
+from kaghaz.rag import hybrid
+from kaghaz.rag.hybrid import fuse, search_candidates
 from kaghaz.rag.rerank import rerank
 from kaghaz.rag.retrieve import section_numbers
-from kaghaz.rag.schemas import RetrievedChunk
+from kaghaz.rag.schemas import RetrievedChunk, SearchText
 
 pytestmark = pytest.mark.unit
 
@@ -26,6 +27,15 @@ class LengthReranker:
         return [len(p) / 100 for p in passages]
 
 
+class OneNumberEmbedder:
+    """The same vector for every text."""
+
+    model_id = "one-number-test"
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [[1.0] for _ in texts]
+
+
 def test_chunk_found_by_both_searches_beats_one_found_first_by_one() -> None:
     a, b, c = _hit("a"), _hit("b"), _hit("c")
 
@@ -40,6 +50,24 @@ def test_fusion_ignores_raw_score_scales_and_respects_the_limit() -> None:
     fused = fuse([[_hit("a", 0.9)], [_hit("b", 55.0), _hit("a", 40.0)]], limit=1)
 
     assert [h.text for h in fused] == ["a"]
+
+
+async def test_a_short_list_is_still_chosen_from_deep_rankings(monkeypatch) -> None:
+    asked: list[int] = []
+
+    async def rankings(*_args, candidates: int, **_kwargs) -> list[list[RetrievedChunk]]:
+        asked.append(candidates)
+        first = [_hit(f"a{n}") for n in range(candidates - 1)]
+        second = [_hit(f"b{n}") for n in range(candidates - 1)]
+        return [[*first, _hit("both")], [*second, _hit("both")]]
+
+    monkeypatch.setattr(hybrid, "_rankings", rankings)
+
+    found = await search_candidates(None, SearchText("q"), OneNumberEmbedder(), limit=3)
+
+    assert asked == [hybrid.SEARCH_DEPTH]
+    assert len(found) == 3
+    assert found[0].text == "both"
 
 
 async def test_reranker_reorders_limits_and_applies_the_threshold() -> None:
