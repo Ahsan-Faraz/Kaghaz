@@ -1,0 +1,1170 @@
+{
+ "git_sha": "7cc1920+asking",
+ "model": "ollama/qwen3:8b",
+ "prompt": 1,
+ "metrics": {
+  "dev": {
+   "own": 21,
+   "step_right": 21,
+   "all_right": 21,
+   "general": 11,
+   "left_alone": 11
+  },
+  "holdout": {
+   "own": 21,
+   "step_right": 21,
+   "all_right": 21,
+   "general": 11,
+   "left_alone": 11
+  },
+  "general": {
+   "own": 0,
+   "step_right": 0,
+   "all_right": 0,
+   "general": 126,
+   "left_alone": 126
+  }
+ },
+ "cases": [
+  {
+   "id": "dev-en-01",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "dev-en-02",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "dev-en-03",
+   "expected": "salary_tax: salary_amount",
+   "got": "salary_tax: salary_amount",
+   "right": true
+  },
+  {
+   "id": "dev-en-04",
+   "expected": "salary_tax: salary_period",
+   "got": "salary_tax: salary_period",
+   "right": true
+  },
+  {
+   "id": "dev-en-05",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-06",
+   "expected": "salary_tax: medical_cover",
+   "got": "salary_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "dev-en-07",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-08",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-09",
+   "expected": "medical_allowance_tax: medical_cover",
+   "got": "medical_allowance_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "dev-en-10",
+   "expected": "medical_allowance_tax: answer",
+   "got": "medical_allowance_tax: answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-11",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-12",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-13",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-14",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-15",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-en-16",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-ru-01",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "dev-ru-02",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "dev-ru-03",
+   "expected": "salary_tax: salary_amount",
+   "got": "salary_tax: salary_amount",
+   "right": true
+  },
+  {
+   "id": "dev-ru-04",
+   "expected": "medical_allowance_tax: medical_cover",
+   "got": "medical_allowance_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "dev-ru-05",
+   "expected": "salary_tax: basic_salary",
+   "got": "salary_tax: basic_salary",
+   "right": true
+  },
+  {
+   "id": "dev-ru-06",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "dev-ru-07",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-ru-08",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-ru-09",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-ur-01",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "dev-ur-02",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "dev-ur-03",
+   "expected": "salary_tax: salary_amount",
+   "got": "salary_tax: salary_amount",
+   "right": true
+  },
+  {
+   "id": "dev-ur-04",
+   "expected": "medical_allowance_tax: medical_cover",
+   "got": "medical_allowance_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "dev-ur-05",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "dev-ur-06",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "dev-ur-07",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-01",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "holdout-en-02",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "holdout-en-03",
+   "expected": "salary_tax: salary_amount",
+   "got": "salary_tax: salary_amount",
+   "right": true
+  },
+  {
+   "id": "holdout-en-04",
+   "expected": "salary_tax: salary_period",
+   "got": "salary_tax: salary_period",
+   "right": true
+  },
+  {
+   "id": "holdout-en-05",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-06",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-07",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-08",
+   "expected": "medical_allowance_tax: medical_cover",
+   "got": "medical_allowance_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "holdout-en-09",
+   "expected": "medical_allowance_tax: answer",
+   "got": "medical_allowance_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-10",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-11",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-12",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-13",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-en-14",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-01",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-02",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-03",
+   "expected": "salary_tax: salary_amount",
+   "got": "salary_tax: salary_amount",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-04",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-05",
+   "expected": "medical_allowance_tax: medical_cover",
+   "got": "medical_allowance_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-06",
+   "expected": "medical_allowance_tax: answer",
+   "got": "medical_allowance_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-07",
+   "expected": "salary_tax: medical_cover",
+   "got": "salary_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-08",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-09",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ru-10",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-01",
+   "expected": "salary_tax: medical_allowance",
+   "got": "salary_tax: medical_allowance",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-02",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-03",
+   "expected": "salary_tax: salary_amount",
+   "got": "salary_tax: salary_amount",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-04",
+   "expected": "medical_allowance_tax: medical_cover",
+   "got": "medical_allowance_tax: medical_cover",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-05",
+   "expected": "salary_tax: answer",
+   "got": "salary_tax: answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-06",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-07",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "holdout-ur-08",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-return-due-date",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-resident-days",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-appeal-commissioner",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-amend-assessment-limit",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refund-time-limit",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-foreign-remittance",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-cash-expense",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-default-surcharge",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-it-export-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-property-purchase-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-banking-company-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-sales-tax-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-sales-tax-records",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-goods-declaration",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refuse-speeding",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-freelancer-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-return-date",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-sales-tax-records",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-appeal-days",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-audit-years",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-property-sale-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-wealth-statement",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-input-tax-late",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-refuse-india-gst",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-tax-year",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-extension",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-sales-tax-rate",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-heads-of-income",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-sales-tax-bank-payment",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-default-surcharge",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-purchase-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-purchase-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ru-sale-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ur-sale-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-surcharge-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-surcharge-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-deemed-income-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-super-tax-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ru-it-export-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-banking-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ur-sales-tax-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ru-freelancer-2023",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ur-purchase-2023",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-banking-2023",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-purchase-2024",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-ru-sale-2024",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-sale-2025",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-surcharge-2025",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-en-sales-tax-2024",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-refuse-property-2019",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ty-refuse-sales-tax-2023",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refuse-lahore-property-tax",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refuse-secp-company",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refuse-us-capital-gains",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refuse-restaurant-pst",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "en-refuse-invest-advice",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-token-tax-islamabad",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ru-refuse-nadra",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-refuse-zakat-gold",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ur-refuse-driving-licence",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-card-abroad",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-card-abroad-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-social-media",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-rent-500k",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-goods-export",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-goods-export-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-insurance-agent",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-property-dealer",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-royalty-non-resident",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-mobile-load",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-electricity-home",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-company-supplies-goods",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-sportsman-contract",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-dividend",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-cash-on-delivery",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-goods-auction",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-cash-withdrawal",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-excise-records",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-excise-surcharge",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-foreign-assets",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-tuition-fee",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-company-donation",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-excise-no-return",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-sales-tax-bank-penalty",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-en-refuse-stamp-duty",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-refuse-sindh-services",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ur-refuse-home-loan",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "rt-ru-refuse-visa",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-super-other-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-super-other-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-ru-super-380-2024",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-car-1250-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-ur-car-1700-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-pension-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-salary-3m-2026",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-ru-salary-3m-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-advertising-agent",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-house-gain-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-ur-small-company-2027",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-ru-fertilizer-dealer",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-en-car-transfer",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "tb-refuse-professional-tax",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-loss-forward",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-refund-time",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-amend-time",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-resident-days",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-farm-income",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-cash-salary",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-prize-bond",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-bank-profit",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-shaadi-hall",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-auction-house",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-sales-refund",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-tribunal",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-refuse-passport",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ru-refuse-uae",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-loss-forward",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-prize-bond",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-lottery",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-farm-income",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-resident-days",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-refund-time",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-sales-appeal",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-bank-profit",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-refuse-bijli",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  },
+  {
+   "id": "ml-ur-refuse-nikah",
+   "expected": "general answer",
+   "got": "general answer",
+   "right": true
+  }
+ ]
+}
