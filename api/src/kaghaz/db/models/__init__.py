@@ -5,6 +5,8 @@ from kaghaz.db.models.audit_log import AuditLog
 from kaghaz.db.models.auth_token import RefreshToken
 from kaghaz.db.models.chunk import Chunk
 from kaghaz.db.models.document import Document, Page, PageLine
+from kaghaz.db.models.notice import Notice
+from kaghaz.db.models.pii_map import PiiMap
 from kaghaz.db.models.tenant import Tenant
 from kaghaz.db.models.user import User
 
@@ -13,8 +15,10 @@ __all__ = [
     "AuditLog",
     "Chunk",
     "Document",
+    "Notice",
     "Page",
     "PageLine",
+    "PiiMap",
     "RefreshToken",
     "Tenant",
     "User",

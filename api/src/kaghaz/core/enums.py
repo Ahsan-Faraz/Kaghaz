@@ -25,6 +25,8 @@ class AuditAction(StrEnum):
     REPORT_CONFIRMED = "answer_report.confirmed"
     REPORT_REJECTED = "answer_report.rejected"
     REPORT_PROMOTED = "answer_report.promoted"
+    NOTICE_READ_REQUESTED = "notice.read_requested"
+    NOTICE_REPLY_DRAFTED = "notice.reply_drafted"
 
 
 class FailedStage(StrEnum):
@@ -63,6 +65,23 @@ class DocumentStatus(StrEnum):
     READY = "ready"
     QUARANTINED = "quarantined"
     FAILED = "failed"
+
+
+class NoticeStatus(StrEnum):
+    """Reading of an uploaded notice, which starts when its document is ready."""
+
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class RiskLevel(StrEnum):
+    """How serious a notice is."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
 
 
 class TextSource(StrEnum):
