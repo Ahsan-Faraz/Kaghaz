@@ -86,7 +86,7 @@ module = ["pytesseract", "pytesseract.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["kaghaz.ingest.parse", "kaghaz.ingest.ocr", "kaghaz.ingest.pipeline", "kaghaz.ingest.hidden", "kaghaz.ingest.hold", "kaghaz.security.uploads", "kaghaz_eval.injections", "kaghaz_eval.injection_run"]
+module = ["kaghaz.ingest.parse", "kaghaz.ingest.ocr", "kaghaz.ingest.pipeline", "kaghaz.ingest.hidden", "kaghaz.ingest.hold", "kaghaz.ingest.redact", "kaghaz.security.uploads", "kaghaz_eval.injections", "kaghaz_eval.injection_run"]
 disallow_untyped_calls = false
 
 [tool.pydantic-mypy]
