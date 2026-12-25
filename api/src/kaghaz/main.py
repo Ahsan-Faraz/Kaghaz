@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager
 
 import structlog
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
@@ -29,6 +30,8 @@ from kaghaz.jobs.queue import CeleryJobQueue
 from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import SentenceTransformerEmbedder
 from kaghaz.ml.reranker import CrossEncoderReranker
+from kaghaz.observability.tracing import create_sink
+from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.pipeline import Models
 from kaghaz.storage.files import FileStore
 
@@ -52,6 +55,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(settings.log_level, json=settings.environment != "local")
     engine = create_engine(str(settings.database_url), pool_size=settings.database_pool_size)
     redis = Redis.from_url(str(settings.redis_url), socket_timeout=2, socket_connect_timeout=2)
+    trace_sink = create_sink(settings, mask=mask_identifiers)
     app.state.resources = Resources(
         engine=engine,
         sessionmaker=create_sessionmaker(engine),
@@ -60,12 +64,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         queue=CeleryJobQueue(str(settings.redis_url)),
         models=_load_models(settings) if settings.chat_enabled else None,
         answering=asyncio.Semaphore(1),
+        trace_sink=trace_sink,
     )
     try:
         yield
     finally:
         await redis.aclose()
         await engine.dispose()
+        if trace_sink:
+            await asyncio.to_thread(trace_sink.close)
 
 
 def _load_models(settings: Settings) -> Models:
@@ -98,6 +105,14 @@ async def _kaghaz_error_handler(_request: Request, exc: Exception) -> JSONRespon
     if headers:
         response.headers.update(headers)
     return response
+
+
+async def _invalid_request_handler(_request: Request, exc: Exception) -> JSONResponse:
+    """Say what is wrong with a request without repeating it: it can hold a password."""
+    if not isinstance(exc, RequestValidationError):  # pragma: no cover - see registration
+        raise exc
+    problems = [{key: e[key] for key in ("type", "loc", "msg")} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": problems})
 
 
 async def _unhandled_error_handler(_request: Request, exc: Exception) -> JSONResponse:
@@ -148,6 +163,7 @@ def create_app() -> FastAPI:
     # Multipart overhead allowance on top of the file limit.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=(settings.max_upload_mb + 1) * 1_048_576)
     app.add_exception_handler(KaghazError, _kaghaz_error_handler)
+    app.add_exception_handler(RequestValidationError, _invalid_request_handler)
     app.add_exception_handler(Exception, _unhandled_error_handler)
     app.include_router(api_router)
     return app

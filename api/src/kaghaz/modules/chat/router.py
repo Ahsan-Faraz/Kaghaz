@@ -44,6 +44,12 @@ async def ask(
     Kept for a day so it can be reported as wrong; stored for good only if it is.
     """
     await service.check_rate(limiter, principal)
-    async with resources.answering:
-        answer = await service.answer(session, body, models, settings=settings)
-    return await service.present(session, answer, RecentAnswers(resources.redis), principal)
+    return await service.reply(
+        session,
+        body,
+        principal,
+        desk=service.Desk(
+            models, resources.answering, RecentAnswers(resources.redis), resources.trace_sink
+        ),
+        settings=settings,
+    )

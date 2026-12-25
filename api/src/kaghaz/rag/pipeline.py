@@ -8,6 +8,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
+from kaghaz.core.trace import step
 from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.ml.embedder import Embedder
 from kaghaz.ml.reranker import Reranker
@@ -71,15 +72,20 @@ async def find_sources(
     # Uploads may hold personal data and hidden instructions. Until they are masked and
     # scanned (milestones 8 and 9), no answer may put their text in front of a model.
     scope = SearchScope(tax_year=year.year, public_only=True)
-    candidates = await search_candidates(
-        session, search, models.embedder, limit=options.candidates, scope=scope
-    )
+    with step("search", tax_year=year.year.value) as searching:
+        candidates = await search_candidates(
+            session, search, models.embedder, limit=options.candidates, scope=scope
+        )
+        searching.note(found=len(candidates))
     # Reranking and writing can take longer than the database lets a transaction sit idle.
     await session.rollback()
     if not candidates:
         return [], RefusalReason.NO_LAW_FOR_YEAR
-    ranked = await rerank(search.best, candidates, models.reranker, limit=options.candidates)
-    sources = await choose_sources(session, ranked, scope=scope, options=options)
+    with step("rerank", passages=len(candidates)):
+        ranked = await rerank(search.best, candidates, models.reranker, limit=options.candidates)
+    with step("choose") as choosing:
+        sources = await choose_sources(session, ranked, scope=scope, options=options)
+        choosing.note(sources=[f"{s.chunk_id} {s.score:.3f}" for s in sources])
     await session.rollback()  # the writer is slow too
     return sources, None if sources else RefusalReason.NOTHING_RELEVANT
 
@@ -126,7 +132,8 @@ async def answer_question(
     salary, reading = await _salary_answer(session, question, models.llm, year=year, facts=facts)
     if salary:
         return salary
-    search, cost = await rewrite_question(models.llm, question)
+    with step("rewrite"):
+        search, cost = await rewrite_question(models.llm, question)
     cost += reading
     sources, refusal = await find_sources(session, search, models, year=year, options=options)
     if refusal:
@@ -148,7 +155,8 @@ async def _salary_answer(
     if len(year.mentioned) > 1:
         return None, usage  # a comparison of years
     if facts is None:
-        facts, usage = await read_facts(llm, question)
+        with step("read_facts"):
+            facts, usage = await read_facts(llm, question)
     if facts is None or not can_work_out(facts):
         return None, usage
     law = await find_salary_law(session, year.year)
@@ -205,14 +213,15 @@ async def _attempt(
     rejected: Sequence[CheckedClaim] = (),
 ) -> GroundedAnswer:
     """One draft and its check."""
-    draft, usage = await generate_answer(
-        llm,
-        question,
-        sources,
-        language=detect_language(question),
-        tax_year=year.year,
-        rejected=rejected,
-    )
+    with step("write", second_try=bool(rejected)):
+        draft, usage = await generate_answer(
+            llm,
+            question,
+            sources,
+            language=detect_language(question),
+            tax_year=year.year,
+            rejected=rejected,
+        )
     if draft.insufficient_evidence or not draft.claims:
         return _finish(
             question,
@@ -222,9 +231,11 @@ async def _attempt(
             ask=draft.clarifying_question,
             usage=usage,
         )
-    checked, cost = await verify_claims(
-        llm, draft.claims, sources, search=search, tax_year=year.year
-    )
+    with step("check", claims=len(draft.claims)) as checking:
+        checked, cost = await verify_claims(
+            llm, draft.claims, sources, search=search, tax_year=year.year
+        )
+        checking.note(verdicts=[c.verdict.value for c in checked])
     refusal = None if enough_support(checked) else RefusalReason.NOT_SUPPORTED
     return _finish(question, year, sources, checked, refusal=refusal, usage=usage + cost)
 

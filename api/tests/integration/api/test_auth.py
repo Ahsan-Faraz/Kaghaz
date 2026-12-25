@@ -143,3 +143,13 @@ def test_responses_carry_security_headers_and_request_id(client: TestClient) -> 
 
 def test_readyz_reports_dependencies_ok(client: TestClient) -> None:
     assert client.get("/readyz").json() == {"status": "ok"}
+
+
+def test_a_rejected_request_is_not_repeated_back(client: TestClient) -> None:
+    sent = {"email": "someone@example.com", "password": "sample-password-only"}  # no tenant_name
+
+    response = client.post("/api/v1/auth/register", json=sent)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "tenant_name"]
+    assert "sample-password-only" not in response.text

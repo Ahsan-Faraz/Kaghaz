@@ -3,6 +3,7 @@
 import json
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -10,6 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, update
 
 from kaghaz.core.errors import UpstreamUnavailableError
+from kaghaz.core.trace import Recording
 from kaghaz.db.models import Document
 from kaghaz.http.deps import get_models
 from kaghaz.llm.adapter import LLM, LLMRequest
@@ -88,6 +90,28 @@ def test_answer_cites_the_edition_of_the_year_asked_about(
     assert body["later_amendments"] == [{"act_title": "Finance Act, 2026", "from_tax_year": 2027}]
     assert body["court_rulings"] == []
     assert "Not legal or tax advice" in body["disclaimer"]
+
+
+def test_every_question_leaves_a_masked_record_with_the_id_of_its_answer(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+) -> None:
+    kept: list[Recording] = []
+    resources = client.app.state.resources
+    client.app.state.resources = replace(resources, trace_sink=kept.append)
+    asked = {"question": f"{QUESTION} My CNIC is 00000-0000000-0."}
+    try:
+        body = client.post(URL, json=asked, headers=make_account().headers).json()
+    finally:
+        client.app.state.resources = resources
+
+    (trace,) = kept
+    assert str(trace.trace_id) == body["answer_id"]
+    assert set(trace.timings()) >= {"wait", "search", "rerank", "choose", "write", "check"}
+    assert trace.output == "The levy rate is nine percent."
+    assert "00000-0000000-0" not in repr(trace)
+    write = next(s for s in trace.steps if s.name == "write")
+    assert write.steps[0].facts["model"] == "fake/scripted"
+    assert "nine percent" in write.steps[0].input  # the passages the model was given
 
 
 def test_question_the_law_does_not_cover_is_refused(

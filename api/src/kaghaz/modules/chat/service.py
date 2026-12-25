@@ -1,6 +1,8 @@
 """Business logic and authorisation for chat."""
 
+import asyncio
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -8,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
 from kaghaz.core.principal import Principal
+from kaghaz.core.trace import Sink, record, step
 from kaghaz.modules.chat.recent import RecentAnswer, RecentAnswers, SeenPassage
 from kaghaz.modules.chat.schemas import (
     AmendmentRead,
@@ -28,9 +31,48 @@ from kaghaz.security.ratelimit import CHAT_PER_USER, RateLimiter
 _PAKISTAN = ZoneInfo("Asia/Karachi")  # tax years start at midnight local time
 
 
+@dataclass(frozen=True, slots=True)
+class Desk:
+    """What it takes to answer: shared by all requests of the process."""
+
+    models: Models
+    turn: asyncio.Semaphore  # one question at a time
+    recent: RecentAnswers
+    trace_sink: Sink | None
+
+
 async def check_rate(limiter: RateLimiter, principal: Principal) -> None:
     """Count the question against the user's limit."""
     await limiter.hit("chat", str(principal.user_id), CHAT_PER_USER)
+
+
+async def reply(
+    session: AsyncSession,
+    asked: QuestionCreate,
+    principal: Principal,
+    *,
+    desk: Desk,
+    settings: Settings,
+) -> AnswerRead:
+    """Wait for a turn, answer, and record how it went. The answer and its record share an id."""
+    answer_id = uuid.uuid7()
+    with record("question", answer_id, sink=desk.trace_sink) as trace:
+        trace.note(tenant_id=str(principal.tenant_id), user_id=str(principal.user_id))
+        with step("wait"):
+            await desk.turn.acquire()
+        try:
+            found = await answer(session, asked, desk.models, settings=settings)
+        finally:
+            desk.turn.release()
+        trace.keep(input=found.question, output=_plain(found))
+        trace.note(
+            language=found.language,
+            tax_year=found.tax_year.value,
+            refusal=found.refusal.value if found.refusal else None,
+            asked_for=found.needs.fact.value if found.needs else None,
+        )
+        with step("present"):
+            return await present(session, found, desk.recent, principal, answer_id=answer_id)
 
 
 async def answer(
@@ -48,23 +90,31 @@ async def answer(
 
 
 async def present(
-    session: AsyncSession, answer: GroundedAnswer, recent: RecentAnswers, principal: Principal
+    session: AsyncSession,
+    answer: GroundedAnswer,
+    recent: RecentAnswers,
+    principal: Principal,
+    *,
+    answer_id: uuid.UUID,
 ) -> AnswerRead:
     """The answer as the user sees it. A masked copy is kept for a day, for reporting."""
     cited = sorted({n for claim in answer.claims for n in claim.citations})
     passages = [answer.sources[n - 1] for n in cited]
     notes = await amendment_notes(session, passages)
     rulings = await ruling_notes(session, answer, passages)
-    answer_id = uuid.uuid7()
     await recent.keep(principal, answer_id, _snapshot(answer, cited))
     return _to_read(answer_id, answer, cited, notes=notes, rulings=rulings)
+
+
+def _plain(answer: GroundedAnswer) -> str:
+    return mask_identifiers("\n".join(c.text for c in answer.claims))
 
 
 def _snapshot(answer: GroundedAnswer, cited: list[int]) -> RecentAnswer:
     """What a report needs. The passages are published law, so only the texts are masked."""
     return RecentAnswer(
         question=answer.question,
-        answer=mask_identifiers("\n".join(c.text for c in answer.claims)),
+        answer=_plain(answer),
         language=answer.language,
         tax_year=answer.tax_year.value,
         refusal=answer.refusal,

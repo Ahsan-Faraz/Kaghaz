@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from kaghaz.core.config import Settings, get_settings
 from kaghaz.core.errors import UnauthenticatedError, UpstreamUnavailableError
 from kaghaz.core.principal import Principal
+from kaghaz.core.trace import Sink
 from kaghaz.db.rls import bind_tenant
 from kaghaz.jobs.queue import JobQueue
 from kaghaz.ml.embedder import Embedder
@@ -34,6 +35,7 @@ class Resources:
     queue: JobQueue
     models: Models | None  # None when KAGHAZ_CHAT_ENABLED is false
     answering: asyncio.Semaphore  # one question at a time: the models are not shared
+    trace_sink: Sink | None = None  # None: timings go to the log only
 
 
 def get_resources(request: Request) -> Resources:
