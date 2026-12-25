@@ -99,10 +99,15 @@ class RecordingQueue:
     def __init__(self) -> None:
         """Start empty."""
         self.ingest_calls: list[tuple[uuid.UUID, uuid.UUID | None]] = []
+        self.notice_calls: list[tuple[uuid.UUID, uuid.UUID]] = []
 
     async def enqueue_ingest(self, document_id: uuid.UUID, tenant_id: uuid.UUID | None) -> None:
         """Record instead of sending."""
         self.ingest_calls.append((document_id, tenant_id))
+
+    async def enqueue_notice(self, document_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+        """Record instead of sending."""
+        self.notice_calls.append((document_id, tenant_id))
 
 
 @pytest.fixture
