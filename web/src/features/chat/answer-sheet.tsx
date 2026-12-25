@@ -2,15 +2,19 @@ import type { ReactNode } from "react";
 
 import { CiteButton } from "@/components/ui/cite-key";
 import { Stamp } from "@/components/ui/stamp";
-import type { Answer } from "@/lib/api/client";
+import type { Answer, Facts } from "@/lib/api/client";
 import { isUrdu, textLanguage } from "@/lib/text";
 import { cn } from "@/lib/utils";
+
+import { FactQuestion } from "./fact-question";
 
 type Props = {
   question: string;
   answer: Answer;
   open: number | null;
   onOpen: (source: number) => void;
+  onReply: (facts: Facts) => void;
+  busy: boolean;
   children?: ReactNode;
 };
 
@@ -21,8 +25,8 @@ const REFUSALS: Record<NonNullable<Answer["refusal"]>, string> = {
   no_law_for_year: "The law library has no edition for that tax year.",
 };
 
-/** One question and its checked answer, typed on a sheet. */
-export function AnswerSheet({ question, answer, open, onOpen, children }: Props) {
+/** One question with its checked answer, or with the fact Kaghaz needs first. */
+export function AnswerSheet({ question, answer, open, onOpen, onReply, busy, children }: Props) {
   return (
     <article className="sheet px-5 py-8 sm:px-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -36,10 +40,12 @@ export function AnswerSheet({ question, answer, open, onOpen, children }: Props)
           {question}
         </h2>
         <Stamp className={answer.refusal ? "" : "text-carbon border-carbon"}>
-          {answer.refusal ? "No answer" : `Tax year ${answer.tax_year}`}
+          {stampText(answer)}
         </Stamp>
       </div>
-      {answer.refusal ? (
+      {answer.needs ? (
+        <FactQuestion key={answer.needs.fact} needs={answer.needs} busy={busy} onReply={onReply} />
+      ) : answer.refusal ? (
         <div className="mt-6 grid gap-3 text-lg">
           <p>{REFUSALS[answer.refusal]}</p>
           {answer.clarifying_question && (
@@ -67,7 +73,7 @@ export function AnswerSheet({ question, answer, open, onOpen, children }: Props)
           ))}
         </ul>
       )}
-      {answer.tax_year_assumed && !answer.refusal && (
+      {answer.tax_year_assumed && !answer.refusal && !answer.needs && (
         <p className="text-soft mt-6 text-sm">
           You didn&apos;t name a tax year, so this uses the current one, {answer.tax_year}. Name a
           year to get the law for it.
@@ -81,4 +87,9 @@ export function AnswerSheet({ question, answer, open, onOpen, children }: Props)
       {children}
     </article>
   );
+}
+
+function stampText(answer: Answer): string {
+  if (answer.needs) return "One question first";
+  return answer.refusal ? "No answer" : `Tax year ${answer.tax_year}`;
 }

@@ -22,12 +22,15 @@ const answer: Answer = {
   later_amendments: [],
   refusal: null,
   clarifying_question: null,
+  needs: null,
   disclaimer: "",
 };
 
+const still = { busy: false, onReply: vi.fn() };
+
 test("shows the claim as plain text with its limit, and opens the source", () => {
   const onOpen = vi.fn();
-  render(<AnswerSheet question="levy?" answer={answer} open={null} onOpen={onOpen} />);
+  render(<AnswerSheet question="levy?" answer={answer} open={null} onOpen={onOpen} {...still} />);
   expect(screen.getByText(/The levy is <b>9%<\/b>\./)).toBeInTheDocument(); // never rendered as HTML
   expect(screen.getByText(/only for shops/)).toBeInTheDocument();
   expect(screen.getByText(/didn't name a tax year/)).toBeInTheDocument();
@@ -42,7 +45,15 @@ test("a refusal says why and asks back", () => {
     refusal: "no_law_for_year",
     clarifying_question: "Which year?",
   };
-  render(<AnswerSheet question="levy in 1950?" answer={refused} open={null} onOpen={vi.fn()} />);
+  render(
+    <AnswerSheet
+      question="levy in 1950?"
+      answer={refused}
+      open={null}
+      onOpen={vi.fn()}
+      {...still}
+    />,
+  );
   expect(screen.getByText("No answer")).toBeInTheDocument();
   expect(screen.getByText(/no edition for that tax year/)).toBeInTheDocument();
   expect(screen.getByText("Which year?")).toBeInTheDocument();

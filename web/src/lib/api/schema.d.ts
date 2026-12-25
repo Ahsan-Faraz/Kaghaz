@@ -458,6 +458,130 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/notices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List notices
+     * @description Newest first.
+     */
+    get: operations["list_notices_api_v1_notices_get"];
+    put?: never;
+    /**
+     * Read an uploaded notice again
+     * @description Uploads are read once automatically, in English. Use this for another language or a retry.
+     */
+    post: operations["request_reading_api_v1_notices_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/notices/{notice_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One notice: fields, explanation, days left
+     * @description Personal details are shown to the tenant that uploaded the notice only.
+     */
+    get: operations["get_notice_api_v1_notices__notice_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/notices/{notice_id}/draft-reply": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft a reply to review before sending
+     * @description Returns text with blanks to fill in. Nothing is stored or sent.
+     */
+    post: operations["create_draft_api_v1_notices__notice_id__draft_reply_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/held-documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uploads held for review
+     * @description Newest first, with the suspicious text of each.
+     */
+    get: operations["list_held_api_v1_admin_held_documents_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/held-documents/{document_id}/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Release a held upload
+     * @description It was harmless. It is now read as a notice.
+     */
+    post: operations["release_api_v1_admin_held_documents__document_id__release_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/held-documents/{document_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reject a held upload
+     * @description It is never read. The file is kept.
+     */
+    post: operations["reject_api_v1_admin_held_documents__document_id__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -474,7 +598,7 @@ export interface components {
     };
     /**
      * AnswerRead
-     * @description A checked answer, or a refusal with a question back to the user.
+     * @description A checked answer, a question for a missing fact, or a refusal.
      */
     AnswerRead: {
       /**
@@ -500,6 +624,7 @@ export interface components {
       refusal: components["schemas"]["RefusalReason"] | null;
       /** Clarifying Question */
       clarifying_question: string | null;
+      needs: components["schemas"]["FactNeeded"] | null;
       /**
        * Disclaimer
        * @default General information only. Not legal or tax advice. Verify with a qualified tax advisor.
@@ -549,6 +674,16 @@ export interface components {
       reason: string;
       /** Found In */
       found_in: string[];
+    };
+    /**
+     * Choice
+     * @description One button under a question.
+     */
+    Choice: {
+      /** Label */
+      label: string;
+      /** Value */
+      value: boolean | ("month" | "year");
     };
     /**
      * ClaimRead
@@ -668,11 +803,79 @@ export interface components {
      */
     DocumentStatus: "queued" | "processing" | "ready" | "quarantined" | "failed";
     /**
+     * DraftReply
+     * @description A reply to complete and check by hand. Kaghaz never sends it.
+     */
+    DraftReply: {
+      /**
+       * Status
+       * @default draft
+       * @constant
+       */
+      status: "draft";
+      /** Text */
+      text: string;
+    };
+    /**
+     * ExplanationClaim
+     * @description One checked sentence of the explanation.
+     */
+    ExplanationClaim: {
+      /** Text */
+      text: string;
+      /** Citations */
+      citations: number[];
+      /** Condition */
+      condition: string | null;
+    };
+    /**
+     * Fact
+     * @description A fact that can be asked for. The values are the field names of :class:`SalaryFacts`.
+     * @enum {string}
+     */
+    Fact:
+      | "salary_amount"
+      | "salary_period"
+      | "medical_allowance"
+      | "medical_cover"
+      | "medical_amount"
+      | "basic_salary";
+    /**
+     * FactNeeded
+     * @description One short question to the user, asked before any figure is given.
+     */
+    FactNeeded: {
+      fact: components["schemas"]["Fact"];
+      /** Question */
+      question: string;
+      /** Why */
+      why: string;
+      /**
+       * Choices
+       * @description Empty: the reply is an amount in rupees
+       */
+      choices: components["schemas"]["Choice"][];
+      /** @description Send these back with the reply filled in */
+      facts: components["schemas"]["SalaryFacts-Output"];
+    };
+    /**
      * FailedStage
      * @description Which stage made an answer wrong (CLAUDE.md section 15).
      * @enum {string}
      */
     FailedStage: "source_data" | "search" | "tax_year" | "writing";
+    /**
+     * FindingRead
+     * @description Text that looks planted. ``excerpt`` is untrusted: show it as plain text.
+     */
+    FindingRead: {
+      /** Rule */
+      rule: string;
+      /** Page No */
+      page_no: number;
+      /** Excerpt */
+      excerpt: string;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -688,6 +891,30 @@ export interface components {
        * @enum {string}
        */
       status: "ok" | "unavailable";
+    };
+    /**
+     * HeldDocument
+     * @description An upload that was stopped, and why.
+     */
+    HeldDocument: {
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /** Title */
+      title: string;
+      document_status: components["schemas"]["DocumentStatus"];
+      scan_status: components["schemas"]["ScanStatus"];
+      /** Findings */
+      findings: components["schemas"]["FindingRead"][];
+      /**
+       * Held At
+       * Format: date-time
+       */
+      held_at: string;
+      /** Reviewed At */
+      reviewed_at: string | null;
     };
     /**
      * LineBoxRead
@@ -735,6 +962,188 @@ export interface components {
       password: string;
     };
     /**
+     * NoticeContent
+     * @description What is stored for a notice, with placeholders instead of personal details.
+     */
+    NoticeContent: {
+      fields: components["schemas"]["NoticeFields"];
+      /** Explanation */
+      explanation: components["schemas"]["ExplanationClaim"][];
+      /** Sources */
+      sources: components["schemas"]["NoticeSource"][];
+      /** Law Tax Year */
+      law_tax_year: number;
+      /** Truncated */
+      truncated: boolean;
+    };
+    /**
+     * NoticeCreate
+     * @description Read an uploaded document as a notice (again).
+     */
+    NoticeCreate: {
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /**
+       * Language
+       * @description Language of the explanation
+       * @default en
+       * @enum {string}
+       */
+      language: "en" | "ur" | "roman_ur";
+    };
+    /**
+     * NoticeFields
+     * @description Checked fields: every date, amount, year and section really is printed in the notice.
+     */
+    NoticeFields: {
+      notice_type: components["schemas"]["NoticeType"];
+      /**
+       * Law
+       * @enum {string}
+       */
+      law: "income_tax" | "sales_tax" | "federal_excise" | "customs" | "other";
+      /** Issuing Office */
+      issuing_office: string | null;
+      /** Section Invoked */
+      section_invoked: string[];
+      /** Tax Year */
+      tax_year: number | null;
+      /** Issue Date */
+      issue_date: string | null;
+      /** Deadline */
+      deadline: string | null;
+      /** Deadline Counted */
+      deadline_counted: boolean;
+      /** Amount Demanded Pkr */
+      amount_demanded_pkr: string | null;
+      /** Required Actions */
+      required_actions: string[];
+      /** Documents Requested */
+      documents_requested: string[];
+      /** Not Confirmed */
+      not_confirmed: string[];
+    };
+    /**
+     * NoticeLineBox
+     * @description Where a cited line is printed, in PDF points.
+     */
+    NoticeLineBox: {
+      /** Page */
+      page: number;
+      /** Bbox */
+      bbox: [number, number, number, number];
+    };
+    /**
+     * NoticeRead
+     * @description A notice for the tenant that owns it, with the original personal details.
+     */
+    NoticeRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      status: components["schemas"]["NoticeStatus"];
+      /**
+       * Language
+       * @enum {string}
+       */
+      language: "en" | "ur" | "roman_ur";
+      risk_level: components["schemas"]["RiskLevel"] | null;
+      /** Error Code */
+      error_code: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      content: components["schemas"]["NoticeContent"] | null;
+      /** Days Left */
+      days_left: number | null;
+    };
+    /**
+     * NoticeSource
+     * @description A cited section of law, or the notice itself (``is_notice``).
+     */
+    NoticeSource: {
+      /** Number */
+      number: number;
+      /** Is Notice */
+      is_notice: boolean;
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /** Title */
+      title: string | null;
+      /** Section */
+      section: string | null;
+      /** Page */
+      page: number;
+      /** Line Boxes */
+      line_boxes: components["schemas"]["NoticeLineBox"][];
+    };
+    /**
+     * NoticeStatus
+     * @description Reading of an uploaded notice, which starts when its document is ready.
+     * @enum {string}
+     */
+    NoticeStatus: "queued" | "processing" | "ready" | "failed";
+    /**
+     * NoticeSummary
+     * @description A notice in a list. Holds no personal details.
+     */
+    NoticeSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      status: components["schemas"]["NoticeStatus"];
+      /**
+       * Language
+       * @enum {string}
+       */
+      language: "en" | "ur" | "roman_ur";
+      risk_level: components["schemas"]["RiskLevel"] | null;
+      /** Error Code */
+      error_code: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * NoticeType
+     * @description What a notice is for.
+     * @enum {string}
+     */
+    NoticeType:
+      | "return_not_filed"
+      | "amendment_show_cause"
+      | "information_request"
+      | "audit"
+      | "recovery"
+      | "penalty"
+      | "withholding_default"
+      | "sales_tax_assessment"
+      | "other";
+    /**
      * PageRead
      * @description Page geometry (PDF points) and layout regions.
      */
@@ -766,6 +1175,20 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** Page[HeldDocument] */
+    Page_HeldDocument_: {
+      /** Items */
+      items: components["schemas"]["HeldDocument"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** Page[NoticeSummary] */
+    Page_NoticeSummary_: {
+      /** Items */
+      items: components["schemas"]["NoticeSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
     /** Page[ReportRead] */
     Page_ReportRead_: {
       /** Items */
@@ -787,6 +1210,7 @@ export interface components {
     QuestionCreate: {
       /** Question */
       question: string;
+      facts?: components["schemas"]["SalaryFacts-Input"] | null;
     };
     /**
      * RefusalReason
@@ -922,11 +1346,79 @@ export interface components {
      */
     ReportStatus: "new" | "confirmed" | "rejected" | "promoted";
     /**
+     * RiskLevel
+     * @description How serious a notice is.
+     * @enum {string}
+     */
+    RiskLevel: "low" | "medium" | "high";
+    /**
      * Role
      * @description User role inside a tenant (CLAUDE.md section 7).
      * @enum {string}
      */
     Role: "admin" | "consultant" | "viewer";
+    /**
+     * SalaryFacts
+     * @description Facts the user has given. ``None`` means not given yet.
+     *
+     *     All amounts are for the same period: ``salary_period``, or a month if only the allowance is
+     *     asked about. The browser sends them back with each reply, so nothing is stored.
+     */
+    "SalaryFacts-Input": {
+      topic: components["schemas"]["Topic"];
+      /** Salary Amount */
+      salary_amount?: number | string | null;
+      /** Salary Period */
+      salary_period?: ("month" | "year") | null;
+      /**
+       * Medical Allowance
+       * @description Part of the salary?
+       */
+      medical_allowance?: boolean | null;
+      /**
+       * Medical Cover
+       * @description Employer gives free treatment or repays medical bills?
+       */
+      medical_cover?: boolean | null;
+      /** Medical Amount */
+      medical_amount?: number | string | null;
+      /** Basic Salary */
+      basic_salary?: number | string | null;
+    };
+    /**
+     * SalaryFacts
+     * @description Facts the user has given. ``None`` means not given yet.
+     *
+     *     All amounts are for the same period: ``salary_period``, or a month if only the allowance is
+     *     asked about. The browser sends them back with each reply, so nothing is stored.
+     */
+    "SalaryFacts-Output": {
+      topic: components["schemas"]["Topic"];
+      /** Salary Amount */
+      salary_amount?: string | null;
+      /** Salary Period */
+      salary_period?: ("month" | "year") | null;
+      /**
+       * Medical Allowance
+       * @description Part of the salary?
+       */
+      medical_allowance?: boolean | null;
+      /**
+       * Medical Cover
+       * @description Employer gives free treatment or repays medical bills?
+       */
+      medical_cover?: boolean | null;
+      /** Medical Amount */
+      medical_amount?: string | null;
+      /** Basic Salary */
+      basic_salary?: string | null;
+    };
+    /**
+     * ScanStatus
+     * @description Injection scan of an upload.
+     * @enum {string}
+     */
+    ScanStatus: "clean" | "held" | "released" | "rejected";
     /**
      * SeenPassage
      * @description A passage the model was given, copied because chunk ids change when law is re-indexed.
@@ -1035,6 +1527,12 @@ export interface components {
       /** Expires In */
       expires_in: number;
     };
+    /**
+     * Topic
+     * @description The two questions whose answer depends on the asker's own situation.
+     * @enum {string}
+     */
+    Topic: "salary_tax" | "medical_allowance_tax";
     /**
      * UserCreate
      * @description Admin creates a user in their own tenant.
@@ -1951,6 +2449,297 @@ export interface operations {
         content?: never;
       };
       /** @description Not confirmed yet */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_notices_api_v1_notices_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_NoticeSummary_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  request_reading_api_v1_notices_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoticeCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoticeSummary"];
+        };
+      };
+      /** @description No such upload */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not ready, or being read */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_notice_api_v1_notices__notice_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notice_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoticeRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_draft_api_v1_notices__notice_id__draft_reply_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notice_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftReply"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not read yet */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_held_api_v1_admin_held_documents_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_HeldDocument_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  release_api_v1_admin_held_documents__document_id__release_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HeldDocument"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not held */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reject_api_v1_admin_held_documents__document_id__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        document_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HeldDocument"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not held */
       409: {
         headers: {
           [name: string]: unknown;

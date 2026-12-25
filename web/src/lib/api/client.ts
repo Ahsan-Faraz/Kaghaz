@@ -8,6 +8,8 @@ import type { components, paths } from "./schema";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type Answer = components["schemas"]["AnswerRead"];
+export type FactNeeded = components["schemas"]["FactNeeded"];
+export type Facts = components["schemas"]["SalaryFacts-Input"];
 export type Source = components["schemas"]["SourceRead"];
 export type Report = components["schemas"]["ReportRead"];
 export type ReportDetail = components["schemas"]["ReportDetail"];

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ReportAnswer } from "@/features/mistakes/report-answer";
 import { SourcePanel } from "@/features/citations/source-panel";
-import { api, RequestFailed, type Answer } from "@/lib/api/client";
+import { api, RequestFailed, type Answer, type Facts } from "@/lib/api/client";
 import { textLanguage } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
@@ -18,15 +18,20 @@ const STARTERS = [
   "ٹیکس سال کب ختم ہوتا ہے؟",
 ];
 
+const FACT_ERRORS = {
+  422: "Those amounts don't fit together. Basic salary and medical allowance can't be more than the whole salary.",
+};
+
+type Asked = { question: string; facts?: Facts; turn?: number };
 type Turn = { id: number; question: string; answer: Answer };
 
-async function askQuestion(question: string): Promise<Answer> {
+async function askQuestion({ question, facts }: Asked): Promise<Answer> {
   const { data, response } = await api
-    .POST("/api/v1/chat/answers", { body: { question } })
+    .POST("/api/v1/chat/answers", { body: { question, facts: facts ?? null } })
     .catch(() => {
       throw new Error("Kaghaz can't be reached. Check that the app is running, then ask again.");
     });
-  if (!data) throw new RequestFailed(response.status);
+  if (!data) throw new RequestFailed(response.status, facts && FACT_ERRORS);
   return data as Answer; // openapi-fetch widens the four box coordinates to number[]
 }
 
@@ -39,7 +44,12 @@ export function AskDesk() {
   const ask = useMutation({
     mutationFn: askQuestion,
     onSuccess: (answer, asked) => {
-      setTurns((old) => [{ id: old.length, question: asked, answer }, ...old]);
+      if (asked.turn !== undefined) {
+        // A reply to our own question: the answer takes the place of that question.
+        setTurns((old) => old.map((t) => (t.id === asked.turn ? { ...t, answer } : t)));
+        return;
+      }
+      setTurns((old) => [{ id: old.length, question: asked.question, answer }, ...old]);
       setQuestion("");
     },
   });
@@ -55,7 +65,7 @@ export function AskDesk() {
     const asked = question.trim();
     if (asked.length < 3 || ask.isPending) return;
     setOpen(null);
-    ask.mutate(asked);
+    ask.mutate({ question: asked });
   }
 
   const source = turns
@@ -143,8 +153,10 @@ export function AskDesk() {
               answer={turn.answer}
               open={open?.turn === turn.id ? open.source : null}
               onOpen={(n) => setOpen({ turn: turn.id, source: n })}
+              busy={ask.isPending}
+              onReply={(facts) => ask.mutate({ question: turn.question, facts, turn: turn.id })}
             >
-              <ReportAnswer answerId={turn.answer.answer_id} />
+              {!turn.answer.needs && <ReportAnswer answerId={turn.answer.answer_id} />}
             </AnswerSheet>
           ))}
         </div>
