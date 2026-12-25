@@ -430,3 +430,16 @@ Newest last. Never delete an entry; supersede it.
 - **Trade-off:** about 2 to 3 seconds more per letter, and an admin must look at every held file.
 - **Still open:** the page for held files comes with the rest of the website. Uploads stay out of the chat search until they need to be in it.
 - **Revisit when:** real held letters show what attackers and honest offices write, or a larger model is used.
+
+### D-070 · 2026-12-25 · accepted — Salary questions: the model reads, code asks and works out the figure
+- **Decision:** when someone asks about the tax on their own salary or medical allowance, the local model only notes which facts the question states. Code decides which fact is missing, asks one short question at a time in the user's language, and works out the tax from the rate table of the edition in force.
+- **What is asked:** the amount and period of the salary, whether it includes a medical allowance, whether the employer also pays for treatment, and then the size of the allowance and of the basic salary. A fact is asked for only if it can change the answer: below the tax-free limit nothing is asked, and with medical cover the size of the allowance does not matter (Second Schedule, Part I, clause (139)).
+- **Why no model writes the figure:** a language model makes arithmetic mistakes, and the citation checker can only confirm figures that are printed in the law. The table is used only if its rows add up (each fixed amount equals the tax at the top of the row before), and the medical rule only if its exact wording is found. Otherwise the question goes the normal way.
+- **Checks on the reading:** an amount must be copied from the question, and a month or year must really be named there. Anything else is dropped and asked for.
+- **Proof:** the stored passage with the medical rule starts with unrelated clauses, so only the four printed lines of the rule are highlighted.
+- **Nothing is stored:** the browser sends the known facts back with each reply. Replies never go to a model.
+- **Measured** (`eval/reports/asking-*.md`): right next step and all facts read right for 21 of 21 new questions; 11 of 11 new general questions and all 126 questions of the other test sets left alone. The first full run interrupted 2 of those 126 (both about taxable income in general); the rule that fixed it was added after seeing them. The new questions were right in both runs. All questions were written by the same author as the feature.
+- **Limits, said in the answer:** other income, other tax-free allowances and tax credits are not counted. Above Rs. 10 million a year a surcharge can apply, so those questions go the normal way.
+- **Not decided by a professional:** that an allowance above 10% of basic salary is taxed only on the part above it is our reading of clause (139). A tax professional should confirm it.
+- **Trade-off:** each new topic (rent, property, freelancing) needs its own facts and rules in code.
+- **Revisit when:** a consultant names the questions clients ask most and what has to be known first.
