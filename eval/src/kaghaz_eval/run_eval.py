@@ -30,6 +30,7 @@ from kaghaz_eval.answer_run import (
     rank_sources,
     write_answer_report,
 )
+from kaghaz_eval.asking_run import AskingResult, load_asking, run_asking, write_asking_report
 from kaghaz_eval.injection_run import (
     LawResult,
     run_injections,
@@ -285,6 +286,50 @@ def injections(
     path = write_injection_report(out_dir, results, published, git_sha=git_sha, model=llm.model_id)
     typer.echo(path.read_text(encoding="utf-8"))
     typer.echo(f"report: {path}")
+
+
+_ASKING = Path("eval/asking.jsonl")
+_GENERAL_SETS = (
+    "golden.jsonl",
+    "holdout-rates.jsonl",
+    "holdout-tables.jsonl",
+    "holdout-multilingual.jsonl",
+)
+
+
+@app.command()
+def asking(
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    split: Annotated[str, typer.Option(help="dev, or all for a report.")] = "dev",
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+) -> None:
+    """Measure whether the right missing fact is asked for, and only when needed."""
+    settings = get_settings()
+    llm = create_llm(settings)
+    cases = [c for c in load_asking(_ASKING) if split in {"all", c.split}]
+    general = (
+        [c for name in _GENERAL_SETS for c in load_golden(Path("eval") / name)]
+        if split == "all"
+        else []
+    )
+
+    async def run() -> list[AskingResult]:
+        engine = create_engine(str(settings.database_url), pool_size=1)
+        try:
+            async with create_sessionmaker(engine)() as session:
+                return await run_asking(session, llm, cases, general, today=AS_OF)
+        finally:
+            await engine.dispose()
+
+    results = asyncio.run(run())
+    if split != "all":
+        for r in results:
+            if not r.right:
+                typer.echo(f"{r.case_id}: {r.question}\n  expected {r.expected}, got {r.got}")
+        typer.echo(f"{sum(r.right for r in results)} of {len(results)} right")
+        return
+    path = write_asking_report(out_dir, results, git_sha=git_sha, model=llm.model_id)
+    typer.echo(path.read_text(encoding="utf-8"))
 
 
 Regressions = Annotated[Path, typer.Option(help="Confirmed mistakes.")]
