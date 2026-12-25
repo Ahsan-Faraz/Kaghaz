@@ -12,6 +12,7 @@ from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.ml.embedder import Embedder
 from kaghaz.ml.reranker import Reranker
 from kaghaz.privacy.pii import mask_identifiers
+from kaghaz.rag.facts import FactNeeded, SalaryFacts
 from kaghaz.rag.generate import generate_answer
 from kaghaz.rag.hybrid import search_candidates
 from kaghaz.rag.language import detect_language
@@ -19,6 +20,8 @@ from kaghaz.rag.links import add_rate_tables
 from kaghaz.rag.refuse import clarifying_question
 from kaghaz.rag.rerank import rerank
 from kaghaz.rag.rewrite import rewrite_question
+from kaghaz.rag.salary import can_work_out, decide, read_facts, sources_of
+from kaghaz.rag.salary_law import find_salary_law
 from kaghaz.rag.schemas import (
     CheckedClaim,
     GroundedAnswer,
@@ -100,6 +103,7 @@ async def answer_question(
     *,
     today: date,
     options: AnswerOptions,
+    facts: SalaryFacts | None = None,
 ) -> GroundedAnswer:
     """Answer from the law in force for the year asked about, or refuse.
 
@@ -109,21 +113,55 @@ async def answer_question(
         models: Loaded models.
         today: Local date in Pakistan, for the current tax year.
         options: Candidate and source limits.
+        facts: Salary facts from an earlier round of the same question, with the user's reply.
 
     Returns:
-        Supported claims with citations, or a refusal with a question back to the user.
+        Supported claims with citations, a question for a missing fact, or a refusal.
 
     Raises:
         UpstreamUnavailableError: The language model failed; never answered without it.
     """
     question = mask_identifiers(question)
     year = choose_tax_year(question, today=today)
+    salary, reading = await _salary_answer(session, question, models.llm, year=year, facts=facts)
+    if salary:
+        return salary
     search, cost = await rewrite_question(models.llm, question)
+    cost += reading
     sources, refusal = await find_sources(session, search, models, year=year, options=options)
     if refusal:
         return refuse(question, year, refusal)
     answer = await answer_from_sources(models.llm, question, sources, year=year, search=search)
     return replace(answer, usage=answer.usage + cost)
+
+
+async def _salary_answer(
+    session: AsyncSession,
+    question: str,
+    llm: LLM,
+    *,
+    year: TaxYearChoice,
+    facts: SalaryFacts | None,
+) -> tuple[GroundedAnswer | None, Usage]:
+    """The next question or the figure, if this is about the asker's own salary."""
+    usage = Usage()
+    if len(year.mentioned) > 1:
+        return None, usage  # a comparison of years
+    if facts is None:
+        facts, usage = await read_facts(llm, question)
+    if facts is None or not can_work_out(facts):
+        return None, usage
+    law = await find_salary_law(session, year.year)
+    if law is None:
+        return None, usage
+    language = detect_language(question)
+    outcome = decide(facts, law, language=language, year=str(year.year))
+    if isinstance(outcome, FactNeeded):
+        log.info("fact_asked_for", fact=outcome.fact.value)
+        waiting = _finish(question, year, [], refusal=None, usage=usage)
+        return replace(waiting, needs=outcome), usage
+    sources = sources_of(facts, law)
+    return _finish(question, year, sources, outcome, refusal=None, usage=usage), usage
 
 
 async def answer_from_sources(

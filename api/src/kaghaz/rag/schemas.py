@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from kaghaz.core.types import TaxYear
 from kaghaz.llm.adapter import Usage
+from kaghaz.rag.facts import FactNeeded
 from kaghaz.rag.language import Language
 
 
@@ -115,7 +116,7 @@ class RefusalReason(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class GroundedAnswer:
-    """A checked answer, or a refusal with a question back to the user."""
+    """A checked answer, a question for a missing fact, or a refusal."""
 
     question: str  # identifiers masked
     language: Language
@@ -126,4 +127,5 @@ class GroundedAnswer:
     removed: tuple[CheckedClaim, ...]  # failed the check: for evaluation, never shown
     refusal: RefusalReason | None = None
     clarifying_question: str | None = None
+    needs: FactNeeded | None = None  # a fact to ask for; then there are no claims yet
     usage: Usage = field(default_factory=Usage)

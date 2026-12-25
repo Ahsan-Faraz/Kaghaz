@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from kaghaz.rag.facts import FactNeeded, SalaryFacts
 from kaghaz.rag.language import Language
 from kaghaz.rag.schemas import RefusalReason
 
@@ -21,6 +22,8 @@ class QuestionCreate(BaseModel):
     question: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)
     ]
+    # When answering a question Kaghaz asked: ``needs.facts`` with the reply filled in.
+    facts: SalaryFacts | None = None
 
 
 class ClaimRead(BaseModel):
@@ -70,7 +73,7 @@ class AmendmentRead(BaseModel):
 
 
 class AnswerRead(BaseModel):
-    """A checked answer, or a refusal with a question back to the user."""
+    """A checked answer, a question for a missing fact, or a refusal."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -83,4 +86,5 @@ class AnswerRead(BaseModel):
     later_amendments: list[AmendmentRead]
     refusal: RefusalReason | None
     clarifying_question: str | None
+    needs: FactNeeded | None  # one missing fact to ask the user for; there is no answer yet
     disclaimer: str = DISCLAIMER

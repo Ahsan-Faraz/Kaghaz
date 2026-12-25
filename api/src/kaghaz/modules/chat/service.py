@@ -14,6 +14,7 @@ from kaghaz.modules.chat.schemas import (
     AnswerRead,
     ClaimRead,
     LineBoxRead,
+    QuestionCreate,
     SourceRead,
 )
 from kaghaz.privacy.pii import mask_identifiers
@@ -31,15 +32,16 @@ async def check_rate(limiter: RateLimiter, principal: Principal) -> None:
 
 
 async def answer(
-    session: AsyncSession, question: str, models: Models, *, settings: Settings
+    session: AsyncSession, asked: QuestionCreate, models: Models, *, settings: Settings
 ) -> GroundedAnswer:
     """Answer a question for the tenant the session is bound to."""
     return await answer_question(
         session,
-        question,
+        asked.question,
         models,
         today=datetime.now(_PAKISTAN).date(),
         options=AnswerOptions.from_settings(settings),
+        facts=asked.facts,
     )
 
 
@@ -117,4 +119,5 @@ def _to_read(
         ],
         refusal=answer.refusal,
         clarifying_question=answer.clarifying_question,
+        needs=answer.needs,
     )

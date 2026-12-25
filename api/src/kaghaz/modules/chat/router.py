@@ -45,5 +45,5 @@ async def ask(
     """
     await service.check_rate(limiter, principal)
     async with resources.answering:
-        answer = await service.answer(session, body.question, models, settings=settings)
+        answer = await service.answer(session, body, models, settings=settings)
     return await service.present(session, answer, RecentAnswers(resources.redis), principal)

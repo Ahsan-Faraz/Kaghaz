@@ -233,6 +233,8 @@ async def ask(question: str) -> None:
         cited = {n for claim in answer.claims for n in claim.citations}
         notes = await amendment_notes(session, [answer.sources[n - 1] for n in sorted(cited)])
     print(f"tax year {answer.tax_year}{' (assumed)' if answer.tax_year_assumed else ''}")  # noqa: T201
+    if answer.needs:
+        print(f"needs a fact: {answer.needs.question} ({answer.needs.why})")  # noqa: T201
     if answer.refusal:
         print(f"no answer ({answer.refusal.value}): {answer.clarifying_question}")  # noqa: T201
     for claim in answer.claims:
