@@ -15,10 +15,12 @@ from kaghaz.modules.chat.schemas import (
     ClaimRead,
     LineBoxRead,
     QuestionCreate,
+    RulingRead,
     SourceRead,
 )
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.pipeline import AnswerOptions, Models, answer_question
+from kaghaz.rag.rulings import RulingNote, ruling_notes
 from kaghaz.rag.schemas import GroundedAnswer
 from kaghaz.rag.timefilter import AmendmentNote, amendment_notes
 from kaghaz.security.ratelimit import CHAT_PER_USER, RateLimiter
@@ -50,10 +52,12 @@ async def present(
 ) -> AnswerRead:
     """The answer as the user sees it. A masked copy is kept for a day, for reporting."""
     cited = sorted({n for claim in answer.claims for n in claim.citations})
-    notes = await amendment_notes(session, [answer.sources[n - 1] for n in cited]) if cited else []
+    passages = [answer.sources[n - 1] for n in cited]
+    notes = await amendment_notes(session, passages)
+    rulings = await ruling_notes(session, answer, passages)
     answer_id = uuid.uuid7()
     await recent.keep(principal, answer_id, _snapshot(answer, cited))
-    return _to_read(answer_id, answer, cited, notes)
+    return _to_read(answer_id, answer, cited, notes=notes, rulings=rulings)
 
 
 def _snapshot(answer: GroundedAnswer, cited: list[int]) -> RecentAnswer:
@@ -79,7 +83,12 @@ def _snapshot(answer: GroundedAnswer, cited: list[int]) -> RecentAnswer:
 
 
 def _to_read(
-    answer_id: uuid.UUID, answer: GroundedAnswer, cited: list[int], notes: list[AmendmentNote]
+    answer_id: uuid.UUID,
+    answer: GroundedAnswer,
+    cited: list[int],
+    *,
+    notes: list[AmendmentNote],
+    rulings: list[RulingNote],
 ) -> AnswerRead:
     """Only cited passages are returned; removed claims never leave the server."""
     return AnswerRead(
@@ -117,6 +126,7 @@ def _to_read(
         later_amendments=[
             AmendmentRead(act_title=n.act_title, from_tax_year=n.from_tax_year.value) for n in notes
         ],
+        court_rulings=[RulingRead.model_validate(r) for r in rulings],
         refusal=answer.refusal,
         clarifying_question=answer.clarifying_question,
         needs=answer.needs,

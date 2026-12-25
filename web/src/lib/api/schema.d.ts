@@ -689,6 +689,8 @@ export interface components {
       sources: components["schemas"]["SourceRead"][];
       /** Later Amendments */
       later_amendments: components["schemas"]["AmendmentRead"][];
+      /** Court Rulings */
+      court_rulings: components["schemas"]["RulingRead"][];
       refusal: components["schemas"]["RefusalReason"] | null;
       /** Clarifying Question */
       clarifying_question: string | null;
@@ -1607,6 +1609,25 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "consultant" | "viewer";
+    /**
+     * RulingRead
+     * @description A court struck down a provision the question or the answer is about.
+     */
+    RulingRead: {
+      /** Text */
+      text: string;
+      /**
+       * Decided On
+       * Format: date
+       */
+      decided_on: string;
+      /** Source Url */
+      source_url: string;
+      /** Page */
+      page: number;
+      /** Document Id */
+      document_id: string | null;
+    };
     /**
      * SalaryFacts
      * @description Facts the user has given. ``None`` means not given yet.

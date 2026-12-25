@@ -1,5 +1,6 @@
 """Pydantic request and response models for chat."""
 
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -72,6 +73,18 @@ class AmendmentRead(BaseModel):
     from_tax_year: int
 
 
+class RulingRead(BaseModel):
+    """A court struck down a provision the question or the answer is about."""
+
+    model_config = ConfigDict(from_attributes=True, frozen=True)
+
+    text: str  # in the language of the question
+    decided_on: date
+    source_url: str  # the official copy
+    page: int
+    document_id: UUID | None  # the judgment in the library, if it is installed
+
+
 class AnswerRead(BaseModel):
     """A checked answer, a question for a missing fact, or a refusal."""
 
@@ -84,6 +97,7 @@ class AnswerRead(BaseModel):
     claims: list[ClaimRead]
     sources: list[SourceRead]
     later_amendments: list[AmendmentRead]
+    court_rulings: list[RulingRead]  # to be read before the answer
     refusal: RefusalReason | None
     clarifying_question: str | None
     needs: FactNeeded | None  # one missing fact to ask the user for; there is no answer yet

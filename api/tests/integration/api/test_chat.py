@@ -7,12 +7,15 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import delete, update
 
 from kaghaz.core.errors import UpstreamUnavailableError
+from kaghaz.db.models import Document
 from kaghaz.http.deps import get_models
 from kaghaz.llm.adapter import LLM, LLMRequest
 from kaghaz.llm.providers.fake import FakeProvider
 from kaghaz.rag.pipeline import Models
+from kaghaz.rag.rulings import RULINGS
 from kaghaz.security.ratelimit import CHAT_PER_USER
 from tests.integration.conftest import Account
 from tests.integration.ingest.test_index import HashingEmbedder, _session
@@ -83,6 +86,7 @@ def test_answer_cites_the_edition_of_the_year_asked_about(
     assert all({"page", "bbox"} == set(b) for s in body["sources"] for b in s["line_boxes"])
     assert body["sources"][0]["line_boxes"]  # the website highlights these lines
     assert body["later_amendments"] == [{"act_title": "Finance Act, 2026", "from_tax_year": 2027}]
+    assert body["court_rulings"] == []
     assert "Not legal or tax advice" in body["disclaimer"]
 
 
@@ -96,6 +100,28 @@ def test_question_the_law_does_not_cover_is_refused(
     assert body["refusal"] == "not_in_sources"
     assert body["claims"] == body["sources"] == []
     assert body["clarifying_question"]
+
+
+async def test_struck_down_section_is_warned_about_and_links_to_the_published_order(
+    client: TestClient, provider: FakeProvider, make_account: Callable[..., Account], editions
+) -> None:
+    account, url = make_account(), RULINGS[0].source_url
+    ask = {"question": "levy under section 7E in tax year 2027?"}
+
+    before = client.post(URL, json=ask, headers=account.headers).json()
+    async with _session(None) as session:
+        order = await _add(session, "Order", [({}, "order")], kind="judgment")
+        await session.execute(update(Document).where(Document.id == order).values(source_url=url))
+        await session.commit()
+        after = client.post(URL, json=ask, headers=account.headers).json()
+        await session.execute(delete(Document).where(Document.id == order))
+        await session.commit()
+
+    assert before["refusal"] == "not_in_sources"
+    assert "struck down section 7E" in before["court_rulings"][0]["text"]
+    assert before["court_rulings"][0]["document_id"] is None  # judgments are not in the download
+    assert before["court_rulings"][0]["source_url"] == url
+    assert after["court_rulings"][0]["document_id"] == str(order)
 
 
 async def test_model_never_sees_uploaded_documents(
