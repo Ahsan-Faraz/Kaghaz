@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
 
 import type { Answer } from "@/lib/api/client";
 
@@ -20,11 +20,14 @@ const answer: Answer = {
   ],
   sources: [],
   later_amendments: [],
+  court_rulings: [],
   refusal: null,
   clarifying_question: null,
   needs: null,
   disclaimer: "",
 };
+
+afterEach(cleanup);
 
 const still = { busy: false, onReply: vi.fn() };
 
@@ -57,4 +60,30 @@ test("a refusal says why and asks back", () => {
   expect(screen.getByText("No answer")).toBeInTheDocument();
   expect(screen.getByText(/no edition for that tax year/)).toBeInTheDocument();
   expect(screen.getByText("Which year?")).toBeInTheDocument();
+});
+
+test("a court ruling is shown before the answer and links to the order", () => {
+  const ruling = {
+    text: "The court struck down section 7E.",
+    decided_on: "2026-05-07",
+    source_url: "https://download1.fbr.gov.pk/order.pdf",
+    page: 5,
+    document_id: "abc",
+  };
+  const sheet = (document_id: string | null) => (
+    <AnswerSheet
+      question="7E?"
+      answer={{ ...answer, court_rulings: [{ ...ruling, document_id }] }}
+      open={null}
+      onOpen={vi.fn()}
+      {...still}
+    />
+  );
+  const { rerender } = render(sheet("abc"));
+  const warning = screen.getByText(ruling.text);
+  const claim = screen.getByText(/The levy is/);
+  expect(warning.compareDocumentPosition(claim)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/library/abc?page=5");
+  rerender(sheet(null)); // judgments are not part of the download
+  expect(screen.getByRole("link")).toHaveAttribute("href", ruling.source_url);
 });
