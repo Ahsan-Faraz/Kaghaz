@@ -118,6 +118,11 @@ async def _process(account, document_id: str, model: _Embedder):
 
 
 def _search(client: TestClient, account, **params: str) -> list[dict]:
+    if question := params.pop("q", None):
+        body = {"question": question} | params
+        response = client.post(f"{PATH}/search", headers=account.headers, json=body)
+        assert response.status_code == 200, response.text
+        return response.json()
     response = client.get(PATH, headers=account.headers, params=params)
     assert response.status_code == 200, response.text
     return response.json()["items"]

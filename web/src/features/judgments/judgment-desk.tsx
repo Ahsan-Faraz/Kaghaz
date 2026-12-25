@@ -57,7 +57,7 @@ export function JudgmentDesk() {
             <input
               name="q"
               maxLength={300}
-              placeholder="bank account attached before the appeal was decided"
+              placeholder="chosen for a tax audit without any reason"
               className={cn(field, "text-lg")}
             />
           </label>

@@ -19,8 +19,7 @@ from kaghaz.http.deps import (
 )
 from kaghaz.modules.documents.schemas import DocumentRead
 from kaghaz.modules.judgments import service
-from kaghaz.modules.judgments.schemas import CaseFactsUpdate, CaseRead, CaseScope
-from kaghaz.rag.judgments import CaseFilter
+from kaghaz.modules.judgments.schemas import CaseFactsUpdate, CaseRead, CaseScope, CaseSearch
 from kaghaz.security.permissions import Permission
 
 router = APIRouter(prefix="/judgments", tags=["judgments"])
@@ -28,19 +27,11 @@ Reader = Annotated[Principal, Depends(require(Permission.DOCUMENTS_READ))]
 Writer = Annotated[Principal, Depends(require(Permission.DOCUMENTS_WRITE))]
 
 
-@router.get(
-    "",
-    response_model=Page[CaseRead],
-    summary="Search judgments",
-    responses={429: {"description": "Too many searches"}, 503: {"description": "No search model"}},
-)
-async def find_judgments(
+@router.get("", response_model=Page[CaseRead], summary="List judgments")
+async def list_judgments(
     *,
     session: TenantSession,
-    principal: Reader,
-    embedder: EmbedderDep,
-    limiter: RateLimiterDep,
-    q: Annotated[str | None, Query(max_length=300, description="What the case is about")] = None,
+    _principal: Reader,
     court: Court | None = None,
     topic: CaseTopic | None = None,
     section: Annotated[str | None, Query(max_length=20, examples=["122(9)", "7E"])] = None,
@@ -48,24 +39,26 @@ async def find_judgments(
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
     cursor: UUID | None = None,
 ) -> Page[CaseRead]:
-    """Published judgments and the caller's own case files. Passages are the court's own words."""
-    chosen = CaseFilter(
-        court=court,
-        topic=topic,
-        section=service.base_section(section),
-        own_only=scope == "own",
-        published_only=scope == "published",
-    )
-    return await service.find(
-        session,
-        principal,
-        question=q.strip() if q else None,
-        chosen=chosen,
-        limit=limit,
-        cursor=cursor,
-        embedder=embedder,
-        limiter=limiter,
-    )
+    """Published judgments and the caller's own case files, newest first."""
+    chosen = service.case_filter(court, topic, section, scope)
+    return await service.browse(session, chosen, limit=limit, cursor=cursor)
+
+
+@router.post(
+    "/search",
+    response_model=list[CaseRead],
+    summary="Search judgments with a question",
+    responses={429: {"description": "Too many searches"}, 503: {"description": "No search model"}},
+)
+async def search_judgments(
+    body: CaseSearch,
+    session: TenantSession,
+    principal: Reader,
+    embedder: EmbedderDep,
+    limiter: RateLimiterDep,
+) -> list[CaseRead]:
+    """Best match first. Passages are the court's own words, never a summary."""
+    return await service.search(session, principal, body, embedder=embedder, limiter=limiter)
 
 
 @router.get("/{document_id}", response_model=CaseRead, summary="Get a judgment")

@@ -31,22 +31,35 @@ const MESSAGES = {
   503: "The search model isn't running, so only the filters work. Clear the question and try again.",
 };
 
+type Chosen = Pick<Search, "scope"> & {
+  court: Court | null;
+  topic: CaseTopic | null;
+  section: string | null;
+};
+
+/** A question goes in the body, not in the address: addresses are written to server logs. */
+async function askQuestion(question: string, chosen: Chosen): Promise<Judgment[]> {
+  const { data, response } = await api.POST("/api/v1/judgments/search", {
+    body: { question, limit: 20, ...chosen },
+  });
+  if (!data) throw new RequestFailed(response.status, MESSAGES);
+  return data as Judgment[]; // openapi-fetch widens the four box coordinates to number[]
+}
+
 export const judgmentsQuery = (search: Search) =>
   infiniteQueryOptions({
     queryKey: ["judgments", "found", search],
     initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam }) => {
+    queryFn: async ({ pageParam }): Promise<JudgmentPage> => {
+      const chosen = {
+        scope: search.scope,
+        court: search.court || null,
+        topic: search.topic || null,
+        section: search.section || null,
+      };
+      if (search.q) return { items: await askQuestion(search.q, chosen), next_cursor: null };
       const { data, response } = await api.GET("/api/v1/judgments", {
-        params: {
-          query: {
-            scope: search.scope,
-            q: search.q || null,
-            court: search.court || null,
-            topic: search.topic || null,
-            section: search.section || null,
-            cursor: pageParam ?? null,
-          },
-        },
+        params: { query: { ...chosen, cursor: pageParam ?? null } },
       });
       if (!data) throw new RequestFailed(response.status, MESSAGES);
       return data as JudgmentPage; // openapi-fetch widens the four box coordinates to number[]

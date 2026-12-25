@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
-from kaghaz.core.enums import AuditAction, DocumentKind
+from kaghaz.core.enums import AuditAction, CaseTopic, Court, DocumentKind
 from kaghaz.core.errors import (
     ForbiddenError,
     NotFoundError,
@@ -24,6 +24,8 @@ from kaghaz.modules.judgments.schemas import (
     CaseFactsUpdate,
     CasePassageRead,
     CaseRead,
+    CaseScope,
+    CaseSearch,
     CaseSection,
 )
 from kaghaz.privacy.pii import mask_identifiers
@@ -35,32 +37,49 @@ from kaghaz.storage.files import FileStore
 _SECTION = re.compile(r"(\d{1,3})\s?-?\s?(?:\(([A-Z])\)|([A-Za-z]{0,3})\b)")
 
 
-async def find(
+async def browse(
+    session: AsyncSession, chosen: CaseFilter, *, limit: int, cursor: UUID | None
+) -> Page[CaseRead]:
+    """Judgments that pass the filter, newest first."""
+    hits = await list_cases(session, chosen, limit=limit + 1, after=cursor)
+    items = [_read(hit) for hit in hits[:limit]]
+    more = len(hits) > limit
+    return Page[CaseRead](items=items, next_cursor=items[-1].document_id if more else None)
+
+
+async def search(
     session: AsyncSession,
     principal: Principal,
+    asked: CaseSearch,
     *,
-    question: str | None,
-    chosen: CaseFilter,
-    limit: int,
-    cursor: UUID | None,
     embedder: Embedder | None,
     limiter: RateLimiter,
-) -> Page[CaseRead]:
-    """Judgments for a question, best first; without a question, newest first.
+) -> list[CaseRead]:
+    """Judgments for a question, best first, with the passages that match.
 
     Raises:
-        UpstreamUnavailableError: A question was asked, but this server has no search model.
+        UpstreamUnavailableError: This server runs without a search model.
     """
-    if not question:
-        hits = await list_cases(session, chosen, limit=limit + 1, after=cursor)
-        items = [_read(hit) for hit in hits[:limit]]
-        more = len(hits) > limit
-        return Page[CaseRead](items=items, next_cursor=items[-1].document_id if more else None)
     await limiter.hit("case-search", str(principal.user_id), CASE_SEARCHES_PER_USER)
     if embedder is None:
         raise UpstreamUnavailableError
-    hits = await search_cases(session, mask_identifiers(question), embedder, chosen, limit=limit)
-    return Page[CaseRead](items=[_read(hit) for hit in hits], next_cursor=None)
+    chosen = case_filter(asked.court, asked.topic, asked.section, asked.scope)
+    question = mask_identifiers(asked.question)
+    hits = await search_cases(session, question, embedder, chosen, limit=asked.limit)
+    return [_read(hit) for hit in hits]
+
+
+def case_filter(
+    court: Court | None, topic: CaseTopic | None, section: str | None, scope: CaseScope
+) -> CaseFilter:
+    """The filter for what a person chose."""
+    return CaseFilter(
+        court=court,
+        topic=topic,
+        section=base_section(section),
+        own_only=scope == "own",
+        published_only=scope == "published",
+    )
 
 
 def base_section(text: str | None) -> str | None:

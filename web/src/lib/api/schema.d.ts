@@ -530,16 +530,36 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Search judgments
-     * @description Published judgments and the caller's own case files. Passages are the court's own words.
+     * List judgments
+     * @description Published judgments and the caller's own case files, newest first.
      */
-    get: operations["find_judgments_api_v1_judgments_get"];
+    get: operations["list_judgments_api_v1_judgments_get"];
     put?: never;
     /**
      * Upload a case file of your own (PDF)
      * @description Only the caller's own organisation can find or open it. Poll the document for progress.
      */
     post: operations["upload_judgment_api_v1_judgments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/judgments/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Search judgments with a question
+     * @description Best match first. Passages are the court's own words, never a summary.
+     */
+    post: operations["search_judgments_api_v1_judgments_search_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -792,6 +812,29 @@ export interface components {
       facts_checked: boolean;
       /** Passages */
       passages: components["schemas"]["CasePassageRead"][];
+    };
+    /**
+     * CaseSearch
+     * @description A question about past cases. Sent as a body: addresses end up in server logs.
+     */
+    CaseSearch: {
+      /** Question */
+      question: string;
+      court?: components["schemas"]["Court"] | null;
+      topic?: components["schemas"]["CaseTopic"] | null;
+      /** Section */
+      section?: string | null;
+      /**
+       * Scope
+       * @default all
+       * @enum {string}
+       */
+      scope: "all" | "published" | "own";
+      /**
+       * Limit
+       * @default 20
+       */
+      limit: number;
     };
     /**
      * CaseSection
@@ -2842,11 +2885,9 @@ export interface operations {
       };
     };
   };
-  find_judgments_api_v1_judgments_get: {
+  list_judgments_api_v1_judgments_get: {
     parameters: {
       query?: {
-        /** @description What the case is about */
-        q?: string | null;
         court?: components["schemas"]["Court"] | null;
         topic?: components["schemas"]["CaseTopic"] | null;
         section?: string | null;
@@ -2877,20 +2918,6 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
-      };
-      /** @description Too many searches */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No search model */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
@@ -2940,6 +2967,53 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  search_judgments_api_v1_judgments_search_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CaseSearch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseRead"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many searches */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No search model */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

@@ -64,6 +64,19 @@ class CaseRead(BaseModel):
     passages: list[CasePassageRead]
 
 
+class CaseSearch(BaseModel):
+    """A question about past cases. Sent as a body: addresses end up in server logs."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    question: str = Field(min_length=2, max_length=300)
+    court: Court | None = None
+    topic: CaseTopic | None = None
+    section: str | None = Field(default=None, max_length=20)
+    scope: CaseScope = "all"
+    limit: int = Field(default=20, ge=1, le=50)
+
+
 class CaseFactsUpdate(BaseModel):
     """What a person read from a case file. Replaces what the rules found."""
 

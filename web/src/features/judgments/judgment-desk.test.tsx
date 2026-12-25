@@ -73,11 +73,27 @@ test("sends the words and the filters that were chosen", async () => {
   await waitFor(() =>
     expect(get).toHaveBeenCalledWith("/api/v1/judgments", {
       params: {
-        query: expect.objectContaining({ section: "122(9)", topic: "audit", q: null }),
+        query: expect.objectContaining({ section: "122(9)", topic: "audit" }),
       },
     }),
   );
   expect(await screen.findByText(/No judgment matches/)).toBeInTheDocument();
+});
+
+test("a question is sent in the body, never in the address", async () => {
+  answers("viewer", []);
+  const post = vi
+    .spyOn(api, "POST")
+    .mockResolvedValue({ response: new Response(), data: [judgment] } as never);
+  show();
+  fireEvent.change(screen.getByLabelText("What is the case about?"), {
+    target: { value: "attached bank account" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  expect(await screen.findByText("Best matches first")).toBeInTheDocument();
+  expect(post).toHaveBeenCalledWith("/api/v1/judgments/search", {
+    body: expect.objectContaining({ question: "attached bank account" }),
+  });
 });
 
 test("only people who may add files see the upload and the correction form", async () => {
