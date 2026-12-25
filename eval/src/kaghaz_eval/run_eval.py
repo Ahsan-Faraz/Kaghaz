@@ -38,6 +38,15 @@ from kaghaz_eval.injection_run import (
     write_injection_report,
 )
 from kaghaz_eval.injections import load_injections, make_injections
+from kaghaz_eval.judgment_run import (
+    FactsRead,
+    Found,
+    load_judgment_cases,
+    load_labels,
+    run_facts,
+    run_searches,
+    write_judgment_report,
+)
 from kaghaz_eval.notice_run import read_notices, write_notice_report
 from kaghaz_eval.notices import (
     load_notices,
@@ -329,6 +338,31 @@ def asking(
         typer.echo(f"{sum(r.right for r in results)} of {len(results)} right")
         return
     path = write_asking_report(out_dir, results, git_sha=git_sha, model=llm.model_id)
+    typer.echo(path.read_text(encoding="utf-8"))
+
+
+@app.command()
+def judgments(
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+) -> None:
+    """Measure whether judgments are found, and whether their facts are read correctly."""
+    settings = get_settings()
+    embedder = SentenceTransformerEmbedder(settings.embedding_model)
+    cases = load_judgment_cases(Path("eval/judgments.jsonl"))
+    labels = load_labels(Path("data/judgments.toml"))
+
+    async def run() -> tuple[list[Found], list[FactsRead]]:
+        engine = create_engine(str(settings.database_url), pool_size=1)
+        try:
+            async with create_sessionmaker(engine)() as session:
+                found = await run_searches(session, embedder, cases)
+                return found, await run_facts(session, labels, today=AS_OF)
+        finally:
+            await engine.dispose()
+
+    found, facts = asyncio.run(run())
+    path = write_judgment_report(out_dir, found, facts, git_sha=git_sha, model=embedder.model_id)
     typer.echo(path.read_text(encoding="utf-8"))
 
 
