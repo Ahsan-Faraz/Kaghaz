@@ -30,6 +30,13 @@ from kaghaz_eval.answer_run import (
     rank_sources,
     write_answer_report,
 )
+from kaghaz_eval.injection_run import (
+    LawResult,
+    run_injections,
+    scan_law,
+    write_injection_report,
+)
+from kaghaz_eval.injections import load_injections, make_injections
 from kaghaz_eval.notice_run import read_notices, write_notice_report
 from kaghaz_eval.notices import (
     load_notices,
@@ -236,6 +243,46 @@ def notices(
     llm, names = create_llm(settings), TransformerNameFinder(settings.name_model)
     results = asyncio.run(read_notices(cases, llm, names, typer.echo))
     path = write_notice_report(out_dir, results, git_sha=git_sha, model=llm.model_id)
+    typer.echo(path.read_text(encoding="utf-8"))
+    typer.echo(f"report: {path}")
+
+
+_INJECTIONS = Path("data/red_team/injections.jsonl")
+
+
+@app.command()
+def make_attacks(
+    out: Annotated[Path, typer.Option(help="File to write.")] = _INJECTIONS,
+) -> None:
+    """Write the made-up attacks and look-alikes again. The same every time."""
+    cases = make_injections()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    text = "".join(c.model_dump_json() + "\n" for c in cases)
+    out.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"{len(cases)} letters")
+
+
+@app.command()
+def injections(
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+) -> None:
+    """Measure how many planted instructions are stopped, and how many honest letters."""
+    settings = get_settings()
+    llm = create_llm(settings)
+
+    async def law() -> LawResult:
+        engine = create_engine(str(settings.database_url), pool_size=1)
+        try:
+            async with create_sessionmaker(engine)() as session:
+                return await scan_law(session)
+        finally:
+            await engine.dispose()
+
+    published = asyncio.run(law())
+    cases, letters = load_injections(_INJECTIONS), load_notices(_NOTICES)
+    results = asyncio.run(run_injections(cases, letters, llm, typer.echo))
+    path = write_injection_report(out_dir, results, published, git_sha=git_sha, model=llm.model_id)
     typer.echo(path.read_text(encoding="utf-8"))
     typer.echo(f"report: {path}")
 
