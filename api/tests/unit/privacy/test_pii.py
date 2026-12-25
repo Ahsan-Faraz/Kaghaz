@@ -21,6 +21,9 @@ pytestmark = pytest.mark.unit
         ("my account number is 000000000000", "my account number is [ACCOUNT_1]"),
         ("bank account 0000-0000000", "bank account [ACCOUNT_1]"),
         ("passport AA0000000", "passport [PASSPORT_1]"),
+        ("NTN.0000000-0", "NTN.[NTN_1]"),
+        ("NTN No. 0000000 - 0", "NTN No. [NTN_1]"),
+        ("write to some.one @ example. com. pk today", "write to [EMAIL_1] today"),
         ("mera NTN number 0000000 hai", "mera NTN number [NTN_1] hai"),
     ],
 )
@@ -41,6 +44,7 @@ def test_the_same_value_keeps_its_placeholder() -> None:
         "SRO 1330(I)/2017 dated 30.12.2017",
         "income of 1200000 rupees, rate 1.25%",
         "tax on account of 1200000 rupees",
+        "further tax @ 3. Common stock and 50 @ 17.5",
         "S.R.O. 586(I)/91 and form IT-2 for 2025-2026",
     ],
 )

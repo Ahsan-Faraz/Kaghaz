@@ -19,6 +19,15 @@ from kaghaz.privacy.names import (
 
 _IDENTIFIERS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]*\w")),
+    # Text recognition puts spaces into an address: "name @ mail. com".
+    (
+        "EMAIL",
+        re.compile(
+            r"[\w.+-]*[A-Za-z][\w.+-]*\s?@\s?[\w-]+(?:\s?\.\s?[\w-]+)*?"
+            r"\s?\.\s?(?:com|net|org|edu|gov|pk)(?:\s?\.\s?pk)?\b",
+            re.I,
+        ),
+    ),
     ("IBAN", re.compile(r"\bPK\d{2}\s?[A-Z]{4}(?:\s?\d{4}){4}\b", re.IGNORECASE)),
     ("CNIC", re.compile(r"(?<![\d-])\d{5}[- ]?\d{7}[- ]?\d(?![\d-])")),
     ("PHONE", re.compile(r"(?<!\d)(?:\+?92|0092|0)[- ]?3\d{2}[- ]?\d{7}(?!\d)")),
@@ -34,7 +43,12 @@ _IDENTIFIERS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("PASSPORT", re.compile(r"(?<![\w-])[A-Z]{2}\d{7}(?![\w-])")),
     ("STRN", re.compile(r"(?<![\d-])\d{2}-\d{2}-\d{4}-\d{3}-\d{2}(?![\d-])")),
     ("NTN", re.compile(r"(?<![\d,.-])\d{7}-\d(?![\d-])")),
-    ("NTN", re.compile(r"(?<=ntn)(?P<gap>\W{0,3}(?:no\.?|number|is|hai)?\W{0,3})\d{7,8}\b", re.I)),
+    (
+        "NTN",
+        re.compile(
+            r"(?<=ntn)(?P<gap>\W{0,3}(?:no\.?|number|is|hai)?\W{0,3})\d{7,8}(?:\s?-\s?\d)?\b", re.I
+        ),
+    ),
 )
 
 
@@ -105,6 +119,16 @@ def mask_identifiers(text: str) -> str:
         The text without identifiers, safe to send to a model.
     """
     return _Masker().identifiers(text)
+
+
+def identifier_spans(text: str) -> list[tuple[int, int]]:
+    """Where identifiers are printed in a line, for hiding them on a page image."""
+    spans = []
+    for _, pattern in _IDENTIFIERS:
+        for match in pattern.finditer(text):
+            gap = match.groupdict().get("gap") or ""
+            spans.append((match.start() + len(gap), match.end()))
+    return sorted(spans)
 
 
 def mask_document(text: str, model: NameModel | None = None) -> MaskedText:
