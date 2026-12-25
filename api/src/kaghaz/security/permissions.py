@@ -19,6 +19,7 @@ class Permission(StrEnum):
     AUDIT_READ = "audit:read"
     DOCUMENTS_READ = "documents:read"
     DOCUMENTS_WRITE = "documents:write"
+    DOCUMENTS_REVIEW = "documents:review"  # release or reject a held upload
     CHAT_ASK = "chat:ask"
     FEEDBACK_REPORT = "feedback:report"
     FEEDBACK_REVIEW = "feedback:review"

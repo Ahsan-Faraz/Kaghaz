@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from kaghaz.modules.admin.router import router as admin_router
 from kaghaz.modules.audit.router import router as audit_router
 from kaghaz.modules.auth.router import router as auth_router
 from kaghaz.modules.chat.router import router as chat_router
@@ -25,6 +26,7 @@ for feature_router in (
     chat_router,
     feedback_router,
     notices_router,
+    admin_router,
 ):
     v1.include_router(feature_router)
 api_router.include_router(v1)
