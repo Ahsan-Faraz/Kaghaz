@@ -19,7 +19,10 @@ from kaghaz.ingest.pipeline import IngestOptions
 from kaghaz.llm.adapter import LLM
 from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import Embedder, SentenceTransformerEmbedder
+from kaghaz.ml.name_finder import TransformerNameFinder
 from kaghaz.ml.reranker import CrossEncoderReranker, Reranker
+from kaghaz.privacy.crypto import PiiCipher
+from kaghaz.privacy.names import NameModel
 from kaghaz.rag.pipeline import Models
 from kaghaz.storage.files import FileStore
 
@@ -37,6 +40,7 @@ class WorkerRuntime:
     _embedder: Embedder | None = field(default=None, init=False)
     _reranker: Reranker | None = field(default=None, init=False)
     _llm: LLM | None = field(default=None, init=False)
+    _names: NameModel | None = field(default=None, init=False)
 
     @property
     def options(self) -> IngestOptions:
@@ -69,9 +73,23 @@ class WorkerRuntime:
         """Everything needed to answer a question, loaded on first use and then reused."""
         if self._reranker is None:
             self._reranker = CrossEncoderReranker(self.settings.reranker_model)
+        return Models(self.embedder(), self._reranker, self.llm())
+
+    def llm(self) -> LLM:
+        """The language model client. It runs in Ollama, so this loads nothing here."""
         if self._llm is None:
             self._llm = create_llm(self.settings)
-        return Models(self.embedder(), self._reranker, self._llm)
+        return self._llm
+
+    def cipher(self) -> PiiCipher:
+        """Encrypts the personal details found in uploads."""
+        return PiiCipher(self.settings.pii_encryption_keys.get_secret_value())
+
+    def names(self) -> NameModel:
+        """Name-finding model for masking uploads, loaded on first use and then reused."""
+        if self._names is None:
+            self._names = TransformerNameFinder(self.settings.name_model)
+        return self._names
 
     def layout(self) -> LayoutAnalyzer | None:
         """Docling analyzer, created on first use and then reused (models load once)."""
