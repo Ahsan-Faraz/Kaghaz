@@ -73,7 +73,7 @@ async def index_document(
     if document is None or document.status != DocumentStatus.READY:
         return IndexStatus.SKIPPED
     if document.tenant_id is not None:
-        # Masking (milestone 8) and the injection scan (milestone 9) must run before this.
+        # The injection scan (milestone 9) must run before uploads can be searched.
         log.info("index_skipped_tenant_document", document_id=str(document_id))
         return IndexStatus.SKIPPED
 
