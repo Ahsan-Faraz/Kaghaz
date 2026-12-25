@@ -11,6 +11,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from kaghaz.core.config import Settings, get_settings
+from kaghaz.core.trace import Sink
 from kaghaz.db.rls import bind_tenant
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.embed import IndexOptions
@@ -21,8 +22,10 @@ from kaghaz.llm.factory import create_llm
 from kaghaz.ml.embedder import Embedder, SentenceTransformerEmbedder
 from kaghaz.ml.name_finder import TransformerNameFinder
 from kaghaz.ml.reranker import CrossEncoderReranker, Reranker
+from kaghaz.observability.tracing import create_sink
 from kaghaz.privacy.crypto import PiiCipher
 from kaghaz.privacy.names import NameModel
+from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.pipeline import Models
 from kaghaz.storage.files import FileStore
 
@@ -36,6 +39,7 @@ class WorkerRuntime:
     tenant_sessions: async_sessionmaker[AsyncSession]
     public_sessions: async_sessionmaker[AsyncSession] | None
     store: FileStore
+    trace_sink: Sink | None = None  # None: timings go to the log only
     _layout: LayoutAnalyzer | None = field(default=None, init=False)
     _embedder: Embedder | None = field(default=None, init=False)
     _reranker: Reranker | None = field(default=None, init=False)
@@ -133,5 +137,6 @@ def get_runtime() -> WorkerRuntime:
             ),
             public_sessions=public,
             store=FileStore(settings.storage_dir),
+            trace_sink=create_sink(settings, mask=mask_identifiers),
         )
     return _runtime

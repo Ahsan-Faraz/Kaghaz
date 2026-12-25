@@ -1,12 +1,13 @@
 """Read an uploaded notice: mask it, fill in its fields, explain it."""
 
 from datetime import datetime
-from uuid import UUID
+from uuid import UUID, uuid7
 from zoneinfo import ZoneInfo
 
 from celery import Task
 from sqlalchemy.exc import DBAPIError, OperationalError
 
+from kaghaz.core.trace import record
 from kaghaz.ingest.hold import ensure_scanned
 from kaghaz.jobs.queue import NOTICE_TASK
 from kaghaz.modules.notices.processing import read_notice as run_reading
@@ -21,14 +22,18 @@ async def _run(runtime: WorkerRuntime, document_id: UUID, tenant_id: UUID) -> st
     async with runtime.session_for(tenant_id) as session:
         # Uploads from before the scan existed are scanned now.
         await ensure_scanned(session, runtime.store, document_id)
-        status = await run_reading(
-            session,
-            runtime.llm(),
-            runtime.cipher(),
-            document_id,
-            names=runtime.names(),
-            today=today,
-        )
+        # A client's letter: times and counts only, not even the masked text.
+        with record("notice", uuid7(), sink=runtime.trace_sink, keeps_text=False) as trace:
+            trace.note(document_id=str(document_id), tenant_id=str(tenant_id))
+            status = await run_reading(
+                session,
+                runtime.llm(),
+                runtime.cipher(),
+                document_id,
+                names=runtime.names(),
+                today=today,
+            )
+            trace.note(status=status.value)
     return status.value
 
 
