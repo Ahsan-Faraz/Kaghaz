@@ -1,0 +1,630 @@
+{
+ "git_sha": "4a3979d",
+ "embedding_model": "BAAI/bge-m3@5617a9f6",
+ "metrics": {
+  "questions": {
+   "all": {
+    "questions": 26,
+    "first": 22,
+    "top_5": 25,
+    "mrr": 0.899
+   },
+   "en": {
+    "questions": 19,
+    "first": 17,
+    "top_5": 18,
+    "mrr": 0.928
+   },
+   "roman_ur": {
+    "questions": 5,
+    "first": 4,
+    "top_5": 5,
+    "mrr": 0.85
+   },
+   "ur": {
+    "questions": 2,
+    "first": 1,
+    "top_5": 2,
+    "mrr": 0.75
+   }
+  },
+  "sections": {
+   "wanted": 23,
+   "found": 20
+  },
+  "median_seconds": 0.11,
+  "facts": {
+   "tuning": {
+    "judgments": 19,
+    "court": 19,
+    "court_blank": 0,
+    "case_no": 16,
+    "case_no_blank": 2,
+    "decided_on": 12,
+    "decided_on_blank": 3,
+    "topics_right": 20,
+    "topics_given": 29,
+    "topics_wanted": 25
+   },
+   "holdout": {
+    "judgments": 19,
+    "court": 17,
+    "court_blank": 1,
+    "case_no": 14,
+    "case_no_blank": 1,
+    "decided_on": 14,
+    "decided_on_blank": 4,
+    "topics_right": 19,
+    "topics_given": 24,
+    "topics_wanted": 24
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "case-01",
+   "text": "Can the tax office pick a company for audit under section 177 without giving reasons?",
+   "rank": 1,
+   "found": [
+    "W.P. 139/2012",
+    "W.P. 4691/2010",
+    "I.C.A. 76447/2019",
+    "C.P. 2498-L/2019",
+    "W.P. 1768/2021",
+    "W.P. 39256/2021",
+    "I.C.A. 183-W/2012",
+    "I.T.R. 59534/2021",
+    "W.P. 4027/2022",
+    "W.P. 886/2015"
+   ]
+  },
+  {
+   "id": "case-02",
+   "text": "bank account attached before the first appeal was decided",
+   "rank": 8,
+   "found": [
+    "W.P. 4921/2013",
+    "C.P. 312/2025",
+    "C.P. 2498-L/2019",
+    "W.P. 886/2015",
+    "I.T.A. 1524/IB/2021",
+    "C.A. 1032/2012",
+    "I.T.A. 1057/LB/2010",
+    "W.P. 17135/2021",
+    "C.A. 939/2018",
+    "W.P. 4027/2022"
+   ]
+  },
+  {
+   "id": "case-03",
+   "text": "Is the tax on deemed income from property valid?",
+   "rank": 1,
+   "found": [
+    "C.P. D-4614/2022",
+    "C.P. 2058/2022",
+    "I.T.A. 1524/IB/2021",
+    "Suit 1764/2014",
+    "I.C.A. 183-W/2012",
+    "I.T.R. 59534/2021",
+    "W.P. 1343-P/2020",
+    "C.A. 939/2018",
+    "C.A. 1443/2018",
+    "C.P. 2006/2022"
+   ]
+  },
+  {
+   "id": "case-04",
+   "text": "tax on bonus shares issued by a company",
+   "rank": 1,
+   "found": [
+    "Suit 1764/2014",
+    "W.P. 79632/2022",
+    "W.P. 16407/2016",
+    "W.P. 4027/2022",
+    "I.T.R.A. 132/2011",
+    "W.P. 10432/2022",
+    "I.T.A. 1524/IB/2021",
+    "W.P. 139/2012",
+    "F.C.P.L.A. 202/2026",
+    "W.P. 1343-P/2020"
+   ]
+  },
+  {
+   "id": "case-05",
+   "text": "super tax on high earning persons",
+   "rank": 1,
+   "found": [
+    "W.P. 4027/2022",
+    "Suit 1764/2014",
+    "I.T.R. 59534/2021",
+    "C.P. 2058/2022",
+    "C.P. D-4614/2022",
+    "W.P. 1343-P/2020",
+    "C.P.L.A. 1442-K/2022",
+    "W.P. 10432/2022",
+    "W.P. 886/2015",
+    "C.P. 2727/2019"
+   ]
+  },
+  {
+   "id": "case-06",
+   "text": "rental income from a flat abroad and the tax treaty",
+   "rank": 1,
+   "found": [
+    "I.T.A. 1524/IB/2021",
+    "C.P. D-4614/2022",
+    "W.P. 4027/2022",
+    "C.P. 2058/2022",
+    "W.P. 79632/2022",
+    "C.A. 1443/2018",
+    "I.T.R.A. 132/2011",
+    "I.T.R. 59534/2021",
+    "W.P. 1343-P/2020",
+    "Suit 1764/2014"
+   ]
+  },
+  {
+   "id": "case-07",
+   "text": "input tax on goods not used directly in making taxable supplies",
+   "rank": 1,
+   "found": [
+    "C.A. 939/2018",
+    "F.C.P.L.A. 202/2026",
+    "I.T.A. 1524/IB/2021",
+    "W.P. 1343-P/2020",
+    "C.P. 2058/2022",
+    "W.P. 16407/2016",
+    "W.P. 10432/2022",
+    "W.P. 886/2015",
+    "W.P. 4027/2022",
+    "C.P. D-4614/2022"
+   ]
+  },
+  {
+   "id": "case-08",
+   "text": "further tax on sales to unregistered persons",
+   "rank": 1,
+   "found": [
+    "F.C.P.L.A. 202/2026",
+    "C.P. 2727/2019",
+    "W.P. 10432/2022",
+    "W.P. 1343-P/2020",
+    "I.T.R. 59534/2021",
+    "W.P. 16407/2016",
+    "C.P. D-3642/2024",
+    "W.P. 39256/2021",
+    "I.C.A. 48/2020",
+    "C.A. 939/2018"
+   ]
+  },
+  {
+   "id": "case-09",
+   "text": "payments to an unapproved gratuity fund as a business expense",
+   "rank": 1,
+   "found": [
+    "C.P. 2006/2022",
+    "C.P. D-4669/2022",
+    "W.P. 4027/2022",
+    "W.P. 4921/2013",
+    "F.C.P.L.A. 202/2026",
+    "C.A. 1443/2018",
+    "W.P. 79632/2022",
+    "Suit 1764/2014",
+    "W.P. 16407/2016",
+    "I.C.A. 183-W/2012"
+   ]
+  },
+  {
+   "id": "case-10",
+   "text": "point of sale machines in big shops",
+   "rank": 1,
+   "found": [
+    "I.C.A. 48/2020",
+    "C.P. 2727/2019",
+    "W.P. 1343-P/2020",
+    "C.A. 939/2018",
+    "F.C.P.L.A. 202/2026",
+    "C.P. D-3642/2024",
+    "W.P. 10432/2022",
+    "W.P. 16407/2016",
+    "C.P. 312/2025",
+    "W.P. 139/2012"
+   ]
+  },
+  {
+   "id": "case-11",
+   "text": "non-profit organisation that gives small loans, approval refused",
+   "rank": 1,
+   "found": [
+    "W.P. 79632/2022",
+    "C.P. 2006/2022",
+    "C.P. D-4669/2022",
+    "C.P. 3272-L/2016",
+    "F.C.P.L.A. 202/2026",
+    "Suit 1764/2014",
+    "C.P. 165-L/2015",
+    "W.P. 4027/2022",
+    "C.P. 2498-L/2019",
+    "I.T.A. 1524/IB/2021"
+   ]
+  },
+  {
+   "id": "case-12",
+   "text": "can a mistake be rectified when the point is open to debate",
+   "rank": 1,
+   "found": [
+    "C.A. 1443/2018",
+    "C.P. 312/2025",
+    "I.T.A. 193/1998",
+    "W.P. 4691/2010",
+    "W.P. 4027/2022",
+    "W.P. 4921/2013",
+    "C.P. D-4614/2022",
+    "C.A. 939/2018",
+    "W.P. 39256/2021",
+    "C.P. D-3642/2024"
+   ]
+  },
+  {
+   "id": "case-13",
+   "text": "minimum tax on turnover when the company made a loss",
+   "rank": 1,
+   "found": [
+    "I.T.R.A. 132/2011",
+    "W.P. 4027/2022",
+    "C.P. D-3642/2024",
+    "W.P. 16407/2016",
+    "W.P. 4921/2013",
+    "C.A. 1443/2018",
+    "W.P. 1768/2021",
+    "I.T.A. 1524/IB/2021",
+    "C.P. D-4614/2022",
+    "W.P. 79632/2022"
+   ]
+  },
+  {
+   "id": "case-14",
+   "text": "penalty for filing the return late",
+   "rank": 1,
+   "found": [
+    "C.P. 2498-L/2019",
+    "W.P. 4921/2013",
+    "W.P. 16407/2016",
+    "W.P. 4691/2010",
+    "W.P. 4027/2022",
+    "I.T.A. 1524/IB/2021",
+    "W.P. 1768/2021",
+    "W.P. 39256/2021",
+    "I.C.A. 183-W/2012",
+    "W.P. 139/2012"
+   ]
+  },
+  {
+   "id": "case-15",
+   "text": "unexplained money added to income without a separate notice",
+   "rank": 1,
+   "found": [
+    "I.T.R. 59534/2021",
+    "W.P. 39256/2021",
+    "I.C.A. 183-W/2012",
+    "I.T.A. 1524/IB/2021",
+    "C.P. D-4614/2022",
+    "W.P. 4691/2010",
+    "F.C.P.L.A. 202/2026",
+    "W.P. 4921/2013",
+    "W.P. 139/2012",
+    "Suit 1764/2014"
+   ]
+  },
+  {
+   "id": "case-16",
+   "text": "writ petition not allowed because an appeal is available",
+   "rank": 2,
+   "found": [
+    "I.C.A. 183-W/2012",
+    "W.P. 886/2015",
+    "W.P. 39256/2021",
+    "F.C.P.L.A. 202/2026",
+    "C.P. D-4669/2022",
+    "C.P. 2498-L/2019",
+    "C.A. 1032/2012",
+    "W.P. 4027/2022",
+    "C.P. 165-L/2015",
+    "W.P. 4600/2021"
+   ]
+  },
+  {
+   "id": "case-17",
+   "text": "exemption certificate for provident fund profit on debt",
+   "rank": 1,
+   "found": [
+    "C.P. D-4669/2022",
+    "W.P. 4027/2022",
+    "C.P. 2006/2022",
+    "W.P. 1343-P/2020",
+    "W.P. 886/2015",
+    "W.P. 79632/2022",
+    "Suit 1764/2014",
+    "W.P. 17135/2021",
+    "W.P. 4921/2013",
+    "W.P. 4600/2021"
+   ]
+  },
+  {
+   "id": "case-18",
+   "text": "sales tax exemption for industry in tribal areas",
+   "rank": 1,
+   "found": [
+    "W.P. 1343-P/2020",
+    "C.A. 939/2018",
+    "F.C.P.L.A. 202/2026",
+    "W.P. 10432/2022",
+    "C.P. 2058/2022",
+    "C.P. D-4614/2022",
+    "I.T.A. 1524/IB/2021",
+    "I.C.A. 48/2020",
+    "Suit 1764/2014",
+    "C.P. 2727/2019"
+   ]
+  },
+  {
+   "id": "case-19",
+   "text": "amended assessment made by an officer who had no authority",
+   "rank": 1,
+   "found": [
+    "I.C.A. 183-W/2012",
+    "I.T.A. 1057/LB/2010",
+    "W.P. 139/2012",
+    "I.T.A. 193/1998",
+    "I.T.R. 59534/2021",
+    "I.T.R.A. 132/2011",
+    "C.A. 1443/2018",
+    "W.P. 39256/2021",
+    "W.P. 4691/2010",
+    "W.P. 1768/2021"
+   ]
+  },
+  {
+   "id": "case-20",
+   "text": "audit ke liye select karne ki wajah batana zaroori hai?",
+   "rank": 1,
+   "found": [
+    "W.P. 4691/2010",
+    "W.P. 139/2012",
+    "I.C.A. 76447/2019",
+    "C.P. 2498-L/2019",
+    "W.P. 39256/2021",
+    "I.T.A. 1524/IB/2021",
+    "W.P. 4027/2022",
+    "C.A. 939/2018",
+    "W.P. 16407/2016",
+    "C.P. D-4614/2022"
+   ]
+  },
+  {
+   "id": "case-21",
+   "text": "appeal ka faisla hone se pehle bank account se tax nikal liya",
+   "rank": 4,
+   "found": [
+    "W.P. 4921/2013",
+    "W.P. 4027/2022",
+    "I.T.A. 1524/IB/2021",
+    "W.P. 4600/2021",
+    "W.P. 1768/2021",
+    "W.P. 79632/2022",
+    "C.P. 959/2020",
+    "W.P. 17135/2021",
+    "C.A. 939/2018",
+    "I.C.A. 183-W/2012"
+   ]
+  },
+  {
+   "id": "case-22",
+   "text": "property par 7E wala tax khatam ho gaya?",
+   "rank": 1,
+   "found": [
+    "C.P. 2058/2022",
+    "C.P. D-4614/2022",
+    "C.P.L.A. 1442-K/2022",
+    "I.T.A. 1524/IB/2021",
+    "I.T.A. 1057/LB/2010",
+    "W.P. 4027/2022",
+    "F.C.P.L.A. 202/2026",
+    "C.A. 939/2018",
+    "Suit 1764/2014",
+    "W.P. 1768/2021"
+   ]
+  },
+  {
+   "id": "case-23",
+   "text": "bonus shares par tax",
+   "rank": 1,
+   "found": [
+    "Suit 1764/2014",
+    "W.P. 79632/2022",
+    "W.P. 4027/2022",
+    "W.P. 16407/2016",
+    "W.P. 10432/2022",
+    "F.C.P.L.A. 202/2026"
+   ]
+  },
+  {
+   "id": "case-24",
+   "text": "return late jama karne par jurmana",
+   "rank": 1,
+   "found": [
+    "C.P. 2498-L/2019",
+    "W.P. 4691/2010",
+    "C.P. 3272-L/2016",
+    "W.P. 1343-P/2020",
+    "W.P. 1768/2021",
+    "W.P. 4921/2013",
+    "W.P. 4600/2021",
+    "Suit 1764/2014",
+    "W.P. 4027/2022",
+    "C.P. D-4669/2022"
+   ]
+  },
+  {
+   "id": "case-25",
+   "text": "بینک اکاؤنٹ منجمد کر کے ٹیکس کی وصولی",
+   "rank": 2,
+   "found": [
+    "C.A. 939/2018",
+    "W.P. 1768/2021",
+    "F.C.P.L.A. 202/2026",
+    "W.P. 4027/2022",
+    "W.P. 16407/2016",
+    "C.P. D-4614/2022",
+    "W.P. 39256/2021",
+    "I.T.R.A. 132/2011",
+    "C.P. 2006/2022",
+    "W.P. 4921/2013"
+   ]
+  },
+  {
+   "id": "case-26",
+   "text": "غیر رجسٹرڈ افراد کو فروخت پر مزید ٹیکس",
+   "rank": 1,
+   "found": [
+    "F.C.P.L.A. 202/2026",
+    "W.P. 10432/2022",
+    "C.P. 2727/2019",
+    "C.P. 2058/2022",
+    "W.P. 1343-P/2020",
+    "I.T.R. 59534/2021",
+    "C.P. D-3642/2024",
+    "W.P. 4027/2022",
+    "C.A. 939/2018",
+    "I.C.A. 48/2020"
+   ]
+  },
+  {
+   "id": "section-7e",
+   "text": "7E",
+   "rank": 1,
+   "found": [
+    "C.P.L.A. 1442-K/2022",
+    "C.P. 2058/2022",
+    "C.P. D-4614/2022",
+    "W.P. 4027/2022"
+   ]
+  },
+  {
+   "id": "section-177",
+   "text": "177",
+   "rank": 1,
+   "found": [
+    "I.C.A. 76447/2019",
+    "C.P. 2498-L/2019",
+    "I.T.A. 1524/IB/2021",
+    "W.P. 39256/2021",
+    "W.P. 4691/2010",
+    "W.P. 139/2012",
+    "C.A. 1032/2012"
+   ]
+  },
+  {
+   "id": "section-221",
+   "text": "221",
+   "rank": 1,
+   "found": [
+    "C.A. 1443/2018"
+   ]
+  },
+  {
+   "id": "section-4c",
+   "text": "4C",
+   "rank": 1,
+   "found": [
+    "W.P. 4027/2022"
+   ]
+  },
+  {
+   "id": "section-113",
+   "text": "113",
+   "rank": 3,
+   "found": [
+    "W.P. 1768/2021",
+    "Suit 1764/2014",
+    "I.T.R.A. 132/2011"
+   ]
+  },
+  {
+   "id": "section-236m",
+   "text": "236M",
+   "rank": 1,
+   "found": [
+    "Suit 1764/2014"
+   ]
+  },
+  {
+   "id": "section-111",
+   "text": "111",
+   "rank": 1,
+   "found": [
+    "I.T.R. 59534/2021",
+    "W.P. 39256/2021",
+    "I.T.A. 1057/LB/2010"
+   ]
+  },
+  {
+   "id": "section-140",
+   "text": "140",
+   "rank": 1,
+   "found": [
+    "W.P. 4600/2021",
+    "W.P. 17135/2021"
+   ]
+  },
+  {
+   "id": "section-3-1a",
+   "text": "3(1A)",
+   "rank": 3,
+   "found": [
+    "C.A. 939/2018",
+    "F.C.P.L.A. 202/2026",
+    "W.P. 10432/2022",
+    "W.P. 886/2015",
+    "I.C.A. 48/2020",
+    "C.P. 2727/2019",
+    "I.C.A. 183-W/2012"
+   ]
+  },
+  {
+   "id": "section-57",
+   "text": "57",
+   "rank": 1,
+   "found": [
+    "C.P. 312/2025",
+    "W.P. 1768/2021"
+   ]
+  },
+  {
+   "id": "section-8",
+   "text": "8",
+   "rank": 1,
+   "found": [
+    "C.A. 939/2018",
+    "F.C.P.L.A. 202/2026",
+    "W.P. 4027/2022"
+   ]
+  },
+  {
+   "id": "section-122",
+   "text": "122",
+   "rank": 6,
+   "found": [
+    "C.A. 1443/2018",
+    "W.P. 79632/2022",
+    "I.T.A. 1524/IB/2021",
+    "I.T.R. 59534/2021",
+    "W.P. 1768/2021",
+    "W.P. 39256/2021",
+    "W.P. 4691/2010",
+    "I.C.A. 183-W/2012",
+    "W.P. 139/2012"
+   ]
+  }
+ ]
+}
