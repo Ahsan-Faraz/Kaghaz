@@ -6,6 +6,8 @@ from ollama import AsyncClient, ResponseError
 from kaghaz.core.errors import UpstreamUnavailableError
 from kaghaz.llm.adapter import LLMReply, LLMRequest
 
+_NANOSECONDS = 1_000_000_000
+
 
 class OllamaProvider:
     """Chat completions from an Ollama server."""
@@ -45,4 +47,7 @@ class OllamaProvider:
             text=response.message.content or "",
             tokens_in=response.prompt_eval_count or 0,
             tokens_out=response.eval_count or 0,
+            load_seconds=(response.load_duration or 0) / _NANOSECONDS,
+            read_seconds=(response.prompt_eval_duration or 0) / _NANOSECONDS,
+            write_seconds=(response.eval_duration or 0) / _NANOSECONDS,
         )

@@ -19,6 +19,8 @@ from tenacity import (
 )
 
 from kaghaz.core.errors import UpstreamUnavailableError
+from kaghaz.core.trace import Step, step
+from kaghaz.llm.pricing import api_equivalent_usd
 
 log = structlog.get_logger(__name__)
 _ATTEMPTS = 3
@@ -47,6 +49,10 @@ class LLMReply:
     text: str
     tokens_in: int
     tokens_out: int
+    # Where the time went, if the provider says: loading the model, reading, writing.
+    load_seconds: float = 0.0
+    read_seconds: float = 0.0
+    write_seconds: float = 0.0
 
 
 class LLMProvider(Protocol):
@@ -114,6 +120,22 @@ class LLM:
         Raises:
             UpstreamUnavailableError: The provider kept failing, or never produced a valid reply.
         """
+        with step(prompt_id, kind="model", model=self.model_id) as call:
+            call.keep(input=f"{system}\n\n{user}")
+            return await self._structured(
+                output, call, prompt_id=prompt_id, system=system, user=user, max_tokens=max_tokens
+            )
+
+    async def _structured[T: BaseModel](
+        self,
+        output: type[T],
+        call: Step,
+        *,
+        prompt_id: str,
+        system: str,
+        user: str,
+        max_tokens: int,
+    ) -> tuple[T, Usage]:
         usage, problems = Usage(), ""
         for repair in range(_MAX_REPAIRS + 1):
             request = LLMRequest(
@@ -125,6 +147,7 @@ class LLM:
             started = time.monotonic()
             reply = await self._complete(request)
             usage += Usage(reply.tokens_in, reply.tokens_out, time.monotonic() - started)
+            _note(call, reply, usage, repairs=repair)
             try:
                 value = output.model_validate_json(reply.text)
             except ValidationError as error:
@@ -139,6 +162,9 @@ class LLM:
                 input_size=usage.tokens_in,
                 output_size=usage.tokens_out,
                 seconds=round(usage.seconds, 1),
+                load_seconds=round(reply.load_seconds, 1),
+                read_seconds=round(reply.read_seconds, 1),
+                write_seconds=round(reply.write_seconds, 1),
             )
             return value, usage
         raise UpstreamUnavailableError("The language model did not return a usable answer.")
@@ -158,6 +184,20 @@ class LLM:
                 except TimeoutError as error:
                     raise UpstreamUnavailableError("The language model timed out.") from error
         raise AssertionError("unreachable")  # pragma: no cover - tenacity re-raises
+
+
+def _note(call: Step, reply: LLMReply, usage: Usage, *, repairs: int) -> None:
+    call.keep(output=reply.text)
+    call.note(
+        input_size=usage.tokens_in,
+        output_size=usage.tokens_out,
+        cost_usd=0.0,  # every provider so far is local
+        api_equivalent_usd=float(api_equivalent_usd(usage.tokens_in, usage.tokens_out)),
+        repairs=repairs,
+        load_seconds=round(reply.load_seconds, 2),
+        read_seconds=round(reply.read_seconds, 2),
+        write_seconds=round(reply.write_seconds, 2),
+    )
 
 
 def _summary(error: ValidationError) -> str:
