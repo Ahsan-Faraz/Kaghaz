@@ -90,7 +90,6 @@ def test_answer_cites_the_edition_of_the_year_asked_about(
             "citations": [1],
             "support": "supported",
             "condition": None,
-            "applies": "yes",
         }
     ]
     assert [(s["number"], s["document_id"]) for s in body["sources"]] == [(1, str(editions["old"]))]
