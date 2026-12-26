@@ -47,14 +47,22 @@ def _respond(request: LLMRequest) -> str:
             "subject": "same",
             "fact": "stated",
         }
-        return json.dumps({"verdicts": [opinion | {"condition": None}]})
+        return json.dumps({"verdicts": [opinion | {"condition": None, "applies": "yes"}]})
     if "nine percent" not in request.user:
         return json.dumps(
-            {"claims": [], "insufficient_evidence": True, "clarifying_question": None}
+            {
+                "claims": [],
+                "insufficient_evidence": True,
+                "clarifying_question": None,
+            }
         )
     claim = {"text": "The levy rate is nine percent.", "citations": [1]}
     return json.dumps(
-        {"claims": [claim], "insufficient_evidence": False, "clarifying_question": None}
+        {
+            "claims": [claim],
+            "insufficient_evidence": False,
+            "clarifying_question": None,
+        }
     )
 
 
@@ -82,6 +90,7 @@ def test_answer_cites_the_edition_of_the_year_asked_about(
             "citations": [1],
             "support": "supported",
             "condition": None,
+            "applies": "yes",
         }
     ]
     assert [(s["number"], s["document_id"]) for s in body["sources"]] == [(1, str(editions["old"]))]

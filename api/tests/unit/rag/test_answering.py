@@ -17,6 +17,7 @@ from kaghaz.rag.language import detect_language
 from kaghaz.rag.pipeline import AnswerOptions, Models, answer_question
 from kaghaz.rag.refuse import clarifying_question
 from kaghaz.rag.schemas import (
+    CheckedClaim,
     DraftClaim,
     GroundedAnswer,
     RefusalReason,
@@ -24,7 +25,12 @@ from kaghaz.rag.schemas import (
     SearchText,
     Verdict,
 )
-from kaghaz.rag.verify import ClaimVerdict, numbers_in, quote_check, verify_claims
+from kaghaz.rag.verify import (
+    ClaimVerdict,
+    numbers_in,
+    quote_check,
+    verify_claims,
+)
 
 pytestmark = pytest.mark.unit
 TODAY = date(2026, 12, 22)
@@ -53,6 +59,7 @@ def _opinion(request: str, claim: int, verdict: str) -> dict[str, Any]:
         "subject": "different" if verdict == "off_topic" else "same",
         "fact": "not_stated" if verdict == "unsupported" else "stated",
         "condition": "only for some" if verdict == "partial" else None,
+        "applies": "yes",
     }
 
 
@@ -359,7 +366,7 @@ async def test_the_quote_of_the_checker_is_checked_too(
     evidence: str, condition: str | None, verdict: Verdict, shown_condition: str | None
 ) -> None:
     opinion = {"claim": 1, "evidence": evidence, "subject": "same", "fact": "stated"}
-    reply = json.dumps({"verdicts": [opinion | {"condition": condition}]})
+    reply = json.dumps({"verdicts": [opinion | {"condition": condition, "applies": "unknown"}]})
 
     checked, _ = await verify_claims(
         LLM(FakeProvider(lambda _: reply), timeout_seconds=5),
@@ -387,6 +394,7 @@ async def test_a_year_from_a_sample_form_does_not_limit_the_law(
         "subject": "same",
         "fact": "stated",
         "condition": "only for Tax Year 2020",
+        "applies": "unknown",
     }
 
     checked, _ = await verify_claims(
@@ -432,7 +440,7 @@ async def test_checker_sees_the_english_version_of_the_question() -> None:
 )
 def test_quote_must_fit_the_year_and_the_rate(evidence: str, stands: bool) -> None:
     opinion = ClaimVerdict(
-        claim=1, evidence=evidence, subject="same", fact="stated", condition=None
+        claim=1, evidence=evidence, subject="same", fact="stated", condition=None, applies="yes"
     )
     claim = DraftClaim(text="The levy under section 5 is 3%.", citations=[1])
 
@@ -448,10 +456,16 @@ async def test_rejected_draft_gets_one_second_chance_with_the_evidence(monkeypat
         if "verdicts" not in request.schema["properties"]:
             claim = {"text": next(drafts), "citations": [1]}
             return json.dumps(
-                {"claims": [claim], "insufficient_evidence": False, "clarifying_question": None}
+                {
+                    "claims": [claim],
+                    "insufficient_evidence": False,
+                    "clarifying_question": None,
+                }
             )
         opinion = {"claim": 1, "evidence": "The levy is 3% of the value", "subject": "same"}
-        return json.dumps({"verdicts": [opinion | {"fact": "stated", "condition": None}]})
+        return json.dumps(
+            {"verdicts": [opinion | {"fact": "stated", "condition": None, "applies": "yes"}]}
+        )
 
     provider = FakeProvider(respond)
 
@@ -480,8 +494,57 @@ async def test_second_draft_that_fails_too_is_refused(monkeypatch) -> None:
 )
 def test_scanning_errors_and_examples_do_not_sink_a_right_claim(claim: str, evidence: str) -> None:
     opinion = ClaimVerdict(
-        claim=1, evidence=evidence, subject="same", fact="stated", condition=None
+        claim=1, evidence=evidence, subject="same", fact="stated", condition=None, applies="yes"
     )
     draft = DraftClaim(text=claim, citations=[1])
 
     assert quote_check(draft, opinion, [_source(evidence)], question="levy?", tax_year=YEAR) is None
+
+
+async def _check(claim: str, *, question: str, **opinion: str | None) -> CheckedClaim:
+    reply = {"claim": 1, "subject": "same", "fact": "stated", "condition": None, "applies": "yes"}
+    provider = FakeProvider(lambda _: json.dumps({"verdicts": [reply | opinion]}))
+    checked, _ = await verify_claims(
+        LLM(provider, timeout_seconds=5),
+        [DraftClaim(text=claim, citations=[1])],
+        [_source(opinion["evidence"] or "")],
+        search=SearchText(question),
+        tax_year=YEAR,
+    )
+    return checked[0]
+
+
+@pytest.mark.parametrize(
+    ("condition", "applies", "verdict"),
+    [
+        ("only for sales other than tractors", "no", Verdict.OFF_TOPIC),
+        ("only for sales other than tractors", "unknown", Verdict.PARTIAL),
+        ("null", "no", Verdict.SUPPORTED),  # no limit, so nothing can be shut out
+        (None, "no", Verdict.SUPPORTED),
+    ],
+)
+async def test_a_rule_for_someone_else_is_not_an_answer(
+    condition: str | None, applies: str, verdict: Verdict
+) -> None:
+    checked = await _check(
+        "The levy is 1%.",
+        question="What is the levy on machines?",
+        evidence="Other than tractors: 1%",
+        condition=condition,
+        applies=applies,
+    )
+
+    assert checked.verdict is verdict
+
+
+@pytest.mark.parametrize(
+    ("claim", "evidence", "shown"),
+    [
+        ("محصول کی شرح 15 ہے۔", "the rate shall be 15% of the value", "محصول کی شرح 15% ہے۔"),  # noqa: RUF001
+        ("The levy is 15%.", "15% of the value", "The levy is 15%."),
+        ("It is due in 15 days.", "15% is due within 15 days", "It is due in 15 days."),
+        ("The levy is 15 million.", "15% of 15 million", "The levy is 15 million."),
+    ],
+)
+async def test_a_lost_percent_sign_is_put_back(claim: str, evidence: str, shown: str) -> None:
+    assert (await _check(claim, question="levy?", evidence=evidence)).text == shown

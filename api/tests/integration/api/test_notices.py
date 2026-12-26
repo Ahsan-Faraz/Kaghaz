@@ -70,7 +70,7 @@ def _reply(request: LLMRequest) -> str:
         return json.dumps({"claims": [claim]})
     verdict = {
         "claim": 1, "evidence": "Pay Rs. 250,000 for the tax year 2024", "subject": "same",
-        "fact": "stated", "condition": None,
+        "fact": "stated", "condition": None, "applies": "yes",
     }  # fmt: skip
     return json.dumps({"verdicts": [verdict]})
 

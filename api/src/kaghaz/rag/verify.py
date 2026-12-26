@@ -19,7 +19,7 @@ from kaghaz.prompts import load_prompt
 from kaghaz.rag.generate import as_data, render_sources
 from kaghaz.rag.schemas import CheckedClaim, DraftClaim, RetrievedChunk, SearchText, Verdict
 
-PROMPT_VERSION = 3
+PROMPT_VERSION = 4
 MIN_SUPPORTED_SHARE = 0.6
 _MAX_TOKENS = 1200
 _QUOTED_SHARE = 0.8  # of the quoted words must be in the source; models drop a word or two
@@ -123,6 +123,7 @@ class ClaimVerdict(BaseModel):
     subject: Literal["same", "different"]
     fact: Literal["stated", "contradicted", "not_stated"]
     condition: str | None
+    applies: Literal["yes", "no", "unknown"]
 
 
 class Verdicts(BaseModel):
@@ -262,13 +263,16 @@ def _judge(
     elif failed := quote_check(
         claim, opinion, sources, question=search.original, tax_year=tax_year
     ):
-        off_topic = opinion.subject == "different"
-        verdict, reason = Verdict.OFF_TOPIC if off_topic else Verdict.UNSUPPORTED, failed
+        verdict = Verdict.OFF_TOPIC if _off_topic(opinion) else Verdict.UNSUPPORTED
+        reason = failed
     else:
         condition = _condition(claim, opinion, sources, search, tax_year)
         verdict, reason = Verdict.PARTIAL if condition else Verdict.SUPPORTED, opinion.evidence
+    text = claim.text
+    if opinion and verdict in STANDING:
+        text = _with_percent_signs(text, opinion.evidence, question=search.original)
     return CheckedClaim(
-        text=claim.text,
+        text=text,
         citations=tuple(dict.fromkeys(claim.citations)),
         verdict=verdict,
         reason=reason,
@@ -289,8 +293,8 @@ def quote_check(
     The model quotes well but sometimes calls a claim right although its own quote shows another
     figure, so figures are compared again, this time with the few words that matter.
     """
-    if opinion.subject != "same":
-        return f"about something else than the question: {opinion.evidence}"
+    if reason := _off_topic(opinion):
+        return reason
     if opinion.fact != "stated":
         return f"{opinion.fact.replace('_', ' ')}: {opinion.evidence}"
     words = set(_WORD_OR_NUMBER.findall(opinion.evidence.casefold()))
@@ -304,6 +308,41 @@ def quote_check(
     if _other_figure(claim.text, opinion.evidence, question):
         return f"another figure than the source: {opinion.evidence}"
     return None
+
+
+def _has_limit(opinion: ClaimVerdict) -> bool:
+    """Whether the model named a limit; sometimes it writes the word "null" instead of nothing."""
+    return (opinion.condition or "").strip(" .").casefold() not in ("", "null", "none")
+
+
+def _off_topic(opinion: ClaimVerdict) -> str | None:
+    """Why a rule does not answer the question: another subject, or a limit that shuts it out.
+
+    "Other than fertilizers: 0.1%" is about the right tax, but not for a fertilizer dealer.
+    """
+    if opinion.subject != "same":
+        return f"about something else than the question: {opinion.evidence}"
+    if _has_limit(opinion) and opinion.applies == "no":
+        return f"limited to another case ({opinion.condition}): {opinion.evidence}"
+    return None
+
+
+def _with_percent_signs(claim: str, evidence: str, *, question: str) -> str:
+    """Put back the % sign the writer lost, mostly in Urdu: "the rate is 18" for a quoted 18%.
+
+    Only where the quote has the number as a percentage and in no other way, and the question
+    does not contain it.
+    """
+    quoted = _numbers(evidence)
+    rates = {number for number, _, percent in quoted if percent}
+    rates -= {number for number, _, percent in quoted if not percent}
+    rates -= {number for number, _, _ in _numbers(question)}
+
+    def add_sign(match: re.Match[str]) -> str:
+        bare = not (match["percent"] or match["scale"])
+        return f"{match[0]}%" if bare and _normal(match["number"]) in rates else match[0]
+
+    return _NUMBER.sub(add_sign, claim)
 
 
 def _is_for_another_year(evidence: str, tax_year: TaxYear) -> bool:
@@ -354,7 +393,7 @@ def _condition(
     banking companies") tells the reader nothing, so it is dropped. So is another tax year, unless
     the claim's proof depends on it (see ``_holds_without_years``).
     """
-    if not opinion.condition or opinion.condition.strip(" .").casefold() in ("null", "none"):
+    if not opinion.condition or not _has_limit(opinion):
         return None
     if _is_for_another_year(opinion.condition, tax_year) and _holds_without_years(
         claim, opinion, sources
