@@ -180,7 +180,7 @@ function Waiting() {
   }, []);
   return (
     <>
-      Reading the law and checking the answer. This usually takes about a minute.{" "}
+      Reading the law and checking the answer. This usually takes 30 to 60 seconds.{" "}
       <span aria-hidden className="tabular-nums">
         {seconds}s
       </span>
