@@ -33,7 +33,7 @@
 2. **Structure-aware chunking** — split by legal structure (Part → Section → Subsection → Clause / SRO paragraph), never mid-clause; fall back to token windows with overlap for unstructured docs.
 3. **Time-aware RAG** — every chunk carries `effective_from`, `effective_to`, `tax_year_from`, `tax_year_to`, `source_version`, `amended_by`. Queries mentioning a tax year/date retrieve only the version in force; answers state which version was used and flag later amendments.
 4. **Hybrid search** — BM25 keyword (exact section numbers, SRO numbers, terms like "withholding") + dense vectors, fused with Reciprocal Rank Fusion (RRF).
-5. **Re-ranking** — cross-encoder re-ranks top 50 → keep top 5–8.
+5. **Re-ranking** — cross-encoder re-ranks the top 25 (D-076) → keep top 5–8.
 6. **Grounded answers with citations** — every sentence that states a fact carries `[n]` citations to chunk ids.
 7. **Citation verification** — a separate verifier checks each claim against its cited passage (supported / partially / not supported). Unsupported claims are removed or the answer is downgraded; if too little is supported → "insufficient evidence" + clarifying question.
 8. **Visual citations** — clicking `[n]` opens the original PDF page with the exact passage highlighted (bounding boxes).
@@ -182,7 +182,7 @@ judgment_passages(id, document_id, tenant_id, passage_no, paragraph, page_start,
 
 1. **Language detect** (EN / UR / Roman UR). **Normalise** Roman Urdu (common spellings map: "kia/kya", "hy/hai", "tax year/tax saal"). **Rewrite** into an English search query + Urdu query.
 2. **Hybrid retrieve**: top 50 vector + top 50 BM25 → RRF (k=60) → top 50.
-3. **Re-rank** → top 8. Drop candidates below a calibrated score threshold.
+3. **Re-rank** the best 25 (D-076) → top 8. Drop candidates below a calibrated score threshold.
 4. **Time filter** (§8.3).
 5. **Generate** (structured output via Pydantic):
    ```python

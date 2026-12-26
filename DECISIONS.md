@@ -489,3 +489,15 @@ Newest last. Never delete an entry; supersede it.
 ### D-075 · 2026-12-26 · accepted — Rejected requests are not repeated back
 - **Problem:** FastAPI's standard 422 reply contains what was sent. A sign-up with a missing field got its own password back in the error.
 - **Decision:** the reply keeps where and what the problem is, and drops the input. Found while testing the tracing.
+
+### D-076 · 2026-12-26 · accepted — The reranker runs in 8-bit numbers and reads 25 passages instead of 50
+- **Problem:** reranking took 38 s of a 57 s answer (D-034, D-074).
+- **Options measured on the laptop CPU, 50 passages:** the original, 37 s; 8-bit with torch's default engine, 25 s; 8-bit with the oneDNN engine, 16 s. 25 passages take half of that. Not tried: ONNX Runtime, OpenVINO, the graphics card (the language model fills it).
+- **Decision:** 8-bit (oneDNN, one scale per channel, batches of 4) and the best 25 candidates. Median 8.3 s. No new download or dependency. The searches still read 50 results each before they are merged. The model id ends in `+int8`, so saved scores are never mixed. Where torch has no oneDNN engine, the original model is used. `CLAUDE.md` and `STANDARDS.md` said 50 and now say 25.
+- **Search** (`eval/reports/retrieval-20261226T124608Z.md`, 48 questions): recall@5 is 0.833 with 25 passages and 0.854 with 50, both in 8-bit; the right edition is found for 17 of 20 either way. The last report of the original model with 50 passages has 0.830 on 47 questions. One question changed from "refuse" to "answer" in between, so the two are not exactly comparable.
+- **Answers, original against new, same prompts, 126 questions:** right figures 70 and 70, wrong figures 16 and 17, right choice between answering and refusing 108 and 111. Reports: `20261223T220102Z`, `20261223T214912Z`, `20261226T125700Z`, `20261226T130935Z` (original); `20261226T115532Z`, `20261226T120529Z`, `20261226T121918Z`, `20261226T123013Z` (new). Differences this small can be chance.
+- **What got worse:** two passages are no longer among the 8 sources. "How much salary can be paid in cash" (Roman Urdu) now gets a wrong figure where Kaghaz used to refuse, and the banking company rate for 2023 is now wrong.
+- **In the app:** the same 8 questions as in D-074 take 29 to 61 s, mean 39 s (before: 57 s). Reranking is 8 s of that. During this run the language model was about half as fast as in the morning, also in the test with the original reranker, for a reason not found. The gain is therefore probably larger than the totals show.
+- **Trade-off:** torch marks this way of making 8-bit models as deprecated in favour of `torchao`. It works in the pinned version; an upgrade of torch must check it. Speed and scores on other processors are not tested.
+- **Still open:** wrong figures in shown answers. They come mostly from the language model reading the right passage wrongly, with either reranker.
+- **Revisit when:** torch is upgraded, the corpus grows a lot, or a graphics card with room for the reranker is available.

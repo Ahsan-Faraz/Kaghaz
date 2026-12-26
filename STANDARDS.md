@@ -206,7 +206,7 @@ Threat model lives in `docs/security/THREAT_MODEL.md`; update it when adding a t
 
 - Models load **once per process** in the FastAPI lifespan / Celery `worker_process_init`, held in `ml/`, injected via dependency. Never load a model inside a request or task body.
 - Prefer CPU int8/fp16 where quality holds (measure with eval). Embed in batches (configurable, default 16–32). Cache query embeddings & rerank scores in Redis keyed by content hash + model version.
-- Retrieval: top-50 vector + top-50 BM25 in **one round trip** where possible; RRF in Python; rerank only top-50.
+- Retrieval: top-50 vector + top-50 BM25 in **one round trip** where possible; RRF in Python; rerank only the top 25 (D-076).
 - Celery: `acks_late=True`, `worker_prefetch_multiplier=1`, soft/hard time limits, idempotent tasks keyed by document sha256, retries with exponential backoff + jitter, separate queues (`ingest`, `embed`, `eval`).
 - HTTP: connection pooling (shared `httpx.AsyncClient` from lifespan), timeouts on every call, streaming responses for chat, gzip for JSON.
 - Track p50/p95 latency per stage (retrieve, rerank, generate, verify) in traces; regressions show up in the eval report.
