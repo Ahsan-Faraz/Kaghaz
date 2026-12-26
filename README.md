@@ -7,35 +7,35 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 **Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). The website has a landing page, questions with highlighted sources, the law library, test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
-Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261223T220102Z.md)). The prompts were adjusted on these same questions, so 28 newer questions are scored apart; one lookup rule was changed after their results had been read ([report](eval/reports/answers-20261223T214912Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
+Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261226T115532Z.md)). The prompts were adjusted on these same questions, so 28 newer questions are scored apart; one lookup rule was changed after their results had been read ([report](eval/reports/answers-20261226T120529Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
 
 | Check | 60 questions | 28 newer, mostly tax rates |
 |---|---|---|
-| Refused when it should | 10 of 12 | 3 of 4 |
-| Answered when it should | 43 of 48 | 20 of 24 |
-| Key figures right (answers with figures) | 34 of 40 | 17 of 20 |
-| Cites the expected passage | 36 of 43 | 17 of 20 |
-| Answer in the question's language | 44 of 45 | 21 of 21 |
+| Refused when it should | 10 of 12 | 4 of 4 |
+| Answered when it should | 42 of 48 | 22 of 24 |
+| Key figures right (answers with figures) | 33 of 39 | 17 of 22 |
+| Cites the expected passage | 39 of 42 | 19 of 22 |
+| Answer in the question's language | 44 of 44 | 22 of 22 |
 
 **Known problem:** some shown answers still contain a wrong rate. The right passage is usually found, but the small model can still pick the wrong line in it, and the checker removes some right answers ([D-055, D-056](DECISIONS.md)). Do not rely on the answers.
 
-Retrieval on 47 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261223T193250Z.md)). For questions about a tax year, only a passage from that year's edition counts:
+Retrieval on 48 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261226T124608Z.md)). For questions about a tax year, only a passage from that year's edition counts:
 
 | Strategy | recall@5 | recall@10 | MRR | nDCG@10 | Right edition (20 tax-year questions) |
 |---|---|---|---|---|---|
-| Vector (BGE-M3) | 0.532 | 0.638 | 0.449 | 0.487 | 6 |
-| BM25 | 0.213 | 0.383 | 0.172 | 0.215 | 2 |
-| Hybrid (RRF) | 0.404 | 0.574 | 0.342 | 0.385 | 6 |
-| Hybrid + tax-year filter | 0.574 | 0.702 | 0.437 | 0.490 | 12 |
-| + question rewriting | 0.660 | 0.830 | 0.434 | 0.520 | 13 |
-| + reranker, top 20 | 0.830 | 0.894 | 0.636 | 0.697 | 15 |
-| + reranker, top 50 | **0.830** | **0.936** | **0.660** | **0.725** | **17** |
+| Vector (BGE-M3) | 0.521 | 0.625 | 0.440 | 0.476 | 6 |
+| BM25 | 0.208 | 0.375 | 0.168 | 0.210 | 2 |
+| Hybrid (RRF) | 0.396 | 0.562 | 0.333 | 0.376 | 6 |
+| Hybrid + tax-year filter | 0.562 | 0.688 | 0.430 | 0.479 | 12 |
+| + question rewriting | 0.646 | 0.792 | 0.435 | 0.511 | 13 |
+| + reranker, top 25 (what the app uses) | 0.833 | 0.917 | 0.694 | 0.746 | 17 |
+| + reranker, top 50 | **0.854** | **0.938** | **0.698** | **0.754** | **17** |
 
-"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the last row by language: English 0.808 (26 questions), Urdu 0.889 (9), Roman Urdu 0.833 (12); before question rewriting Urdu 0.778 and Roman Urdu 0.500. Reranking takes a median of about 17 s for 20 passages and 42 s for 50 on a laptop CPU, which is too slow for live chat.
+"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the "top 25" row by language: English 0.846 (26 questions), Urdu 0.889 (9), Roman Urdu 0.769 (13). Reranking 25 passages takes a median of about 8 s on a laptop CPU, in 8-bit numbers ([D-076](DECISIONS.md)).
 
 Tax years covered: Income Tax Ordinance 2023 onwards, Sales Tax Act 2024 onwards, Customs Act, Federal Excise Act and Income Tax Rules 2027 only.
 
-Ask a question (needs [Ollama](https://ollama.com) with `ollama pull qwen3:8b`; about 40–50 s on the test laptop, most of it reranking on the CPU):
+Ask a question (needs [Ollama](https://ollama.com) with `ollama pull qwen3:8b`; about 30–60 s on the test laptop, most of it the language model):
 
 ```bash
 docker compose exec worker kaghaz-corpus ask "advance tax on buying property in tax year 2024"
@@ -99,7 +99,7 @@ Everything runs on your computer. No account, API key or payment is needed.
 | `cd Kaghaz` | `cd Kaghaz` |
 | `.\start.cmd` | `./start.sh` |
 
-Then open http://localhost:3000, choose **Sign in**, open an account (it exists only on your computer) and ask a question. An answer takes about a minute on a laptop.
+Then open http://localhost:3000, choose **Sign in**, open an account (it exists only on your computer) and ask a question. An answer took 29 to 61 seconds on the test laptop.
 
 The command writes `.env` with random passwords, gets the models, builds the app, and loads 15 law documents that are already prepared for searching. If something stops it, such as a lost connection, run it again: it carries on where it was. Tested on Windows; the macOS and Linux script is not tested yet. On Linux, Ollama runs in a container, so you don't need to install it.
 
