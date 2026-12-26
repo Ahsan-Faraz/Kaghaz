@@ -7,19 +7,19 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 **Status:** milestones 1–7 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions). The website has a landing page, questions with highlighted sources, the law library, test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
-Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261226T115532Z.md)). The prompts were adjusted on these same questions, so 28 newer questions are scored apart; one lookup rule was changed after their results had been read ([report](eval/reports/answers-20261226T120529Z.md)). Earlier sets of new questions are in [DECISIONS.md](DECISIONS.md) (D-049, D-052):
+Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261226T182050Z.md)). The prompts were adjusted on these same questions, so 26 new questions, written before the last fixes and not used for them, are scored apart ([report](eval/reports/answers-20261226T183200Z.md)). Many of them are traps, such as different rates for a company and for one person. Earlier sets are in [DECISIONS.md](DECISIONS.md) (D-049, D-052, D-077):
 
-| Check | 60 questions | 28 newer, mostly tax rates |
+| Check | 60 questions | 26 new, mostly tax rates |
 |---|---|---|
-| Refused when it should | 10 of 12 | 4 of 4 |
-| Answered when it should | 42 of 48 | 22 of 24 |
-| Key figures right (answers with figures) | 33 of 39 | 17 of 22 |
-| Cites the expected passage | 39 of 42 | 19 of 22 |
-| Answer in the question's language | 44 of 44 | 22 of 22 |
+| Refused when it should | 10 of 12 | 3 of 4 |
+| Answered when it should | 39 of 48 | 17 of 22 |
+| Key figures right (answers with figures) | 33 of 37 | 14 of 17 |
+| Cites the expected passage | 37 of 39 | 14 of 17 |
+| Answer in the question's language | 41 of 41 | 17 of 18 |
 
-**Known problem:** some shown answers still contain a wrong rate. The right passage is usually found, but the small model can still pick the wrong line in it, and the checker removes some right answers ([D-055, D-056](DECISIONS.md)). Do not rely on the answers.
+**Known problem:** some shown answers still contain a wrong rate. The right passage is usually found, but the small model can still pick the wrong line in it, and the checker removes some right answers ([D-055, D-056, D-077](DECISIONS.md)). The last fixes cut wrong figures from 17 to 10 on 126 older questions, but made no difference on the 26 new ones. Do not rely on the answers.
 
-Retrieval on 48 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261226T124608Z.md)). For questions about a tax year, only a passage from that year's edition counts:
+Retrieval on 48 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261226T185348Z.md)). For questions about a tax year, only a passage from that year's edition counts:
 
 | Strategy | recall@5 | recall@10 | MRR | nDCG@10 | Right edition (20 tax-year questions) |
 |---|---|---|---|---|---|
@@ -27,11 +27,11 @@ Retrieval on 48 answerable questions, **not yet reviewed by a tax professional**
 | BM25 | 0.208 | 0.375 | 0.168 | 0.210 | 2 |
 | Hybrid (RRF) | 0.396 | 0.562 | 0.333 | 0.376 | 6 |
 | Hybrid + tax-year filter | 0.562 | 0.688 | 0.430 | 0.479 | 12 |
-| + question rewriting | 0.646 | 0.792 | 0.435 | 0.511 | 13 |
-| + reranker, top 25 (what the app uses) | 0.833 | 0.917 | 0.694 | 0.746 | 17 |
-| + reranker, top 50 | **0.854** | **0.938** | **0.698** | **0.754** | **17** |
+| + question rewriting | 0.667 | 0.833 | 0.440 | 0.525 | 13 |
+| + reranker, top 25 (what the app uses) | **0.854** | **0.938** | **0.693** | **0.750** | **17** |
+| + reranker, top 50 | 0.854 | 0.938 | 0.692 | 0.749 | 17 |
 
-"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the "top 25" row by language: English 0.846 (26 questions), Urdu 0.889 (9), Roman Urdu 0.769 (13). Reranking 25 passages takes a median of about 8 s on a laptop CPU, in 8-bit numbers ([D-076](DECISIONS.md)).
+"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the "top 25" row by language: English 0.846 (26 questions), Urdu 0.889 (9), Roman Urdu 0.846 (13). Reranking 25 passages takes a median of about 8 s on a laptop CPU, in 8-bit numbers ([D-076](DECISIONS.md)).
 
 Tax years covered: Income Tax Ordinance 2023 onwards, Sales Tax Act 2024 onwards, Customs Act, Federal Excise Act and Income Tax Rules 2027 only.
 
