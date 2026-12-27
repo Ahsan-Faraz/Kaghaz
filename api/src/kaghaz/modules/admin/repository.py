@@ -2,11 +2,11 @@
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kaghaz.core.enums import ScanStatus
-from kaghaz.db.models import Document, DocumentScan
+from kaghaz.core.enums import NoticeStatus, ScanStatus
+from kaghaz.db.models import Document, DocumentScan, Notice
 
 
 async def list_held(
@@ -37,3 +37,12 @@ async def get_for_review(
     )
     row = (await session.execute(stmt)).first()
     return (row[0], row[1]) if row else None
+
+
+async def requeue_notice(session: AsyncSession, document_id: UUID) -> None:
+    """Mark an earlier reading of the document as waiting, if there is one."""
+    await session.execute(
+        update(Notice)
+        .where(Notice.document_id == document_id)
+        .values(status=NoticeStatus.QUEUED.value, error_code=None)
+    )

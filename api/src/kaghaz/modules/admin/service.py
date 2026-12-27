@@ -42,6 +42,8 @@ async def release(
     scan, document = await _decide(session, principal, document_id, ScanStatus.RELEASED)
     document.status, document.error_code = DocumentStatus.READY.value, None
     is_judgment = document.kind == DocumentKind.JUDGMENT
+    if not is_judgment:  # the model may have held it halfway, which left a failed reading
+        await repository.requeue_notice(session, document_id)
     result = _read(scan, document)
     await session.commit()
     try:
@@ -93,6 +95,7 @@ def _read(scan: DocumentScan, document: Document) -> HeldDocument:
     return HeldDocument(
         document_id=document.id,
         title=document.title,
+        kind=DocumentKind(document.kind),
         document_status=DocumentStatus(document.status),
         scan_status=ScanStatus(scan.status),
         findings=[FindingRead.model_validate(f) for f in scan.findings],
