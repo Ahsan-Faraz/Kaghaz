@@ -31,6 +31,29 @@ class AuditAction(StrEnum):
     NOTICE_READ_REQUESTED = "notice.read_requested"
     NOTICE_REPLY_DRAFTED = "notice.reply_drafted"
     CASE_FACTS_CORRECTED = "case.facts_corrected"
+    AGENT_STARTED = "agent.started"
+    AGENT_TOOL_USED = "agent.tool_used"
+    AGENT_TOOL_REFUSED = "agent.tool_refused"
+    AGENT_TOOL_APPROVED = "agent.tool_approved"
+    AGENT_TOOL_DECLINED = "agent.tool_declined"
+
+
+class AgentStatus(StrEnum):
+    """Life of an agent run."""
+
+    RUNNING = "running"
+    WAITING = "waiting"  # for a person to approve a tool
+    INTERRUPTED = "interrupted"  # the user left or a model failed; can be resumed
+    DONE = "done"
+
+
+class ToolOutcome(StrEnum):
+    """How a tool call ended."""
+
+    DONE = "done"
+    FAILED = "failed"  # nothing found, or arguments that make no sense
+    REFUSED = "refused"  # this role may not use the tool
+    DECLINED = "declined"  # a person said no
 
 
 class FailedStage(StrEnum):

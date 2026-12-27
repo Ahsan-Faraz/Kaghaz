@@ -3,6 +3,7 @@
 Authorisation is enforced here, in code; RLS is the second layer.
 """
 
+from dataclasses import dataclass
 from enum import StrEnum
 
 from kaghaz.core.enums import Role
@@ -25,6 +26,7 @@ class Permission(StrEnum):
     FEEDBACK_REVIEW = "feedback:review"
     NOTICES_READ = "notices:read"
     NOTICES_WRITE = "notices:write"  # read again, draft a reply
+    AGENT_RUN = "agent:run"  # each tool needs its own permission too
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -37,6 +39,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
             Permission.DOCUMENTS_WRITE,
             Permission.NOTICES_READ,
             Permission.NOTICES_WRITE,
+            Permission.AGENT_RUN,
             Permission.CHAT_ASK,
             Permission.FEEDBACK_REPORT,
         }
@@ -46,11 +49,49 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
             Permission.TENANT_READ,
             Permission.DOCUMENTS_READ,
             Permission.NOTICES_READ,
+            Permission.AGENT_RUN,
             Permission.CHAT_ASK,
             Permission.FEEDBACK_REPORT,
         }
     ),
 }
+
+
+class Tool(StrEnum):
+    """What the agent can do."""
+
+    SEARCH_LAW = "search_law"
+    GET_SECTION = "get_section"
+    COMPARE_VERSIONS = "compare_versions"
+    EXTRACT_NOTICE = "extract_notice"
+    CALCULATE_DEADLINE = "calculate_deadline"
+    DRAFT_REPLY = "draft_reply"
+
+
+@dataclass(frozen=True, slots=True)
+class ToolRule:
+    """What it takes to use a tool."""
+
+    permission: Permission
+    needs_approval: bool = True  # safe default: only reading tools switch it off
+
+
+TOOL_RULES: dict[Tool, ToolRule] = {
+    Tool.SEARCH_LAW: ToolRule(Permission.DOCUMENTS_READ, needs_approval=False),
+    Tool.GET_SECTION: ToolRule(Permission.DOCUMENTS_READ, needs_approval=False),
+    Tool.COMPARE_VERSIONS: ToolRule(Permission.DOCUMENTS_READ, needs_approval=False),
+    Tool.EXTRACT_NOTICE: ToolRule(Permission.NOTICES_READ, needs_approval=False),
+    Tool.CALCULATE_DEADLINE: ToolRule(Permission.AGENT_RUN, needs_approval=False),
+    Tool.DRAFT_REPLY: ToolRule(Permission.NOTICES_WRITE),
+}
+
+
+def tool_rule(role: Role, tool: Tool) -> ToolRule | None:
+    """The rule for a tool, or ``None`` if this role may not use it. The prompt has no say."""
+    rule = TOOL_RULES.get(tool)
+    if rule is None or rule.permission not in ROLE_PERMISSIONS.get(role, frozenset()):
+        return None
+    return rule
 
 
 def has_permission(principal: Principal, permission: Permission) -> bool:
