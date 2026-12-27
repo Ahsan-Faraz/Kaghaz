@@ -513,3 +513,26 @@ Newest last. Never delete an entry; supersede it.
 - **Trade-off:** more refusals, and the checker sometimes rejects a right rule because it misreads its limit.
 - **Lesson:** a fix is judged on all questions, never only on the mistakes it was made for.
 - **Revisit when:** a stronger model can be used. D-055 already suspected that the 8B model is the limit, and this result fits that.
+
+### D-078 · 2026-12-27 · accepted — The agent plans, code decides what it may do
+- **Shape:** a LangGraph graph: understand, decide, (approve), act, back to decide, then write and check. Searching, reranking and the tax-year filter sit inside the `search_law` tool, so a question about a notice does not pay for a search. The spec drew them as separate nodes.
+- **Choosing a tool:** the model fills in a Pydantic form with exactly one next step. It also says what is still missing and whether a reply was asked for; without that the 8B model stopped too early. If it forgets a requested reply, code brings it up.
+- **Permission:** `TOOL_RULES` gives every tool a permission and says whether a person must approve it. No rule means closed. The rule is asked again when the tool runs, so neither the prompt nor a changed saved state opens a tool. A viewer cannot draft. Only `draft_reply` needs approval, because nothing else writes anything, and no tool can send.
+- **The notice is fixed** when the run starts and is not an argument of any tool, so text in a document cannot point the agent to another one.
+- **Limits:** 8 steps and 0.05 USD per run, at the list price of D-074, because a local model costs nothing and a cap on 0 would never work. The cap is checked between model calls, so one call can go over it.
+- **No made-up inputs:** `calculate_deadline` accepts only a number of days and a starting date that are printed in the question or in something already read. In practice the model gave "30 days" from memory. A year said about a notice must be printed in the notice; the shared checker accepted the year of the search instead.
+- **Saved state:** LangGraph's Postgres saver opens its own connections, knows nothing about tenants, and needs the libpq library, which is not installed on the development machine. A small saver of our own uses the normal sessions, so RLS covers it. State is deleted when a run is done.
+- **Tables:** `agent_runs` and `tool_calls` instead of the `conversations` and `messages` of the spec: an agent run is one question, and chat keeps an answer for one day only (D-058). To be added when conversations with several questions are built.
+- **Streaming:** server-sent events, one per tool call. Leaving stops the work; it can be continued after the last finished step.
+- **Trade-off:** if the server dies between recording a tool call and saving the state, that tool runs and is recorded twice. All tools are safe to repeat.
+- **Not done yet:** no page on the website (milestone 13), and the "Wrong answer" button does not cover the agent.
+- **Revisit when:** a tool is added that sends or changes something, or a stronger model makes the extra form fields unnecessary.
+
+### D-079 · 2026-12-27 · accepted — Agent results: 13 of 17 new tasks
+- **Measured** (`eval/reports/agent-20261227T155027Z.md`, one run on commit `b8da434`): 13 of 17 new tasks fully right and 15 of 16 practice tasks. The right tools were used in 17 of 17 new tasks. A draft was made only with approval in all 33. On average 2 steps, 33 s and 0.0009 USD (API price) per task; at most 7 steps. No run hit a limit, so the limits are proven by tests, not by this run.
+- **What a task counts as right:** the needed tools were used, every expected fact is in the answer, and nothing was drafted or asked for without reason. The notices are made up and given as already read; reading them is measured in D-066.
+- **The four misses:** two comparisons between tax years left out the newer year, and one of them, in Roman Urdu, was partly nonsense. One appeal date was worked out correctly but the final answer refused. One answer left out the surcharge rate. In all four the right tools were used: the weak part is writing and checking, as in D-077, not planning. The exact cause was not looked into.
+- **Practice was uneven:** 15, 12, 14, 13, 14 and 15 of 16 over six rounds. A single task moves the score by 6 points, so small differences mean nothing.
+- **Not tuned afterwards:** the new tasks were run once. They were read to write this, so they are no longer new for any later fix.
+- **Not reviewed** by a tax professional.
+- **Revisit when:** the comparison answers are fixed (then write new tasks first), or a stronger model is used.
