@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 const PAGES = [
   ["/ask", "Ask"],
+  ["/notices", "Notices"],
   ["/library", "Law library"],
   ["/judgments", "Judgments"],
   ["/scores", "Test results"],
@@ -11,7 +12,7 @@ const PAGES = [
 /** `links` come after the main pages; `children` sit at the end of the row. */
 export function SiteHeader({ links, children }: { links?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="gutter flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
+    <header className="gutter flex flex-wrap items-center gap-x-4 gap-y-1 py-3 xl:gap-x-6">
       <Link
         href="/"
         className="flex min-h-11 items-center gap-2.5 text-2xl"
@@ -24,7 +25,7 @@ export function SiteHeader({ links, children }: { links?: ReactNode; children?: 
       </Link>
       <nav
         aria-label="Main"
-        className="order-3 -ms-2 flex w-full flex-wrap sm:order-none sm:ms-auto sm:w-auto"
+        className="order-3 -ms-2 flex w-full flex-wrap lg:order-none lg:ms-auto lg:w-auto"
       >
         {PAGES.map(([href, label]) => (
           <HeaderLink key={href} href={href}>
@@ -33,7 +34,7 @@ export function SiteHeader({ links, children }: { links?: ReactNode; children?: 
         ))}
         {links}
       </nav>
-      <div className="ms-auto sm:ms-0">{children}</div>
+      <div className="ms-auto lg:ms-0">{children}</div>
     </header>
   );
 }
@@ -56,7 +57,7 @@ export function HeaderLink({ href, children }: { href: string; children: ReactNo
   return (
     <Link
       href={href}
-      className="flex min-h-11 items-center px-1.5 text-xs font-bold underline-offset-4 hover:underline sm:text-sm lg:px-3 lg:text-base"
+      className="flex min-h-11 items-center px-1.5 text-xs font-bold underline-offset-4 hover:underline sm:text-sm xl:px-2.5 xl:text-base"
     >
       {children}
     </Link>

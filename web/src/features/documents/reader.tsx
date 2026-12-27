@@ -8,6 +8,11 @@ import { PdfPage } from "@/features/citations/lazy-pdf-page";
 
 import { documentQuery } from "./queries";
 
+const SHELVES: Record<string, [href: string, name: string]> = {
+  judgment: ["/judgments", "Court judgments"],
+  notice: ["/notices", "Notices"],
+};
+
 /** Reads one stored PDF page by page. */
 export function Reader({ id, startPage }: { id: string; startPage: number }) {
   const { data, error } = useQuery(documentQuery(id));
@@ -18,17 +23,14 @@ export function Reader({ id, startPage }: { id: string; startPage: number }) {
         {error.message}
       </p>
     );
-  const isJudgment = data?.kind === "judgment";
+  const [shelf, name] = SHELVES[data?.kind ?? ""] ?? ["/library", "Law library"];
   const last = data?.page_count ?? page;
   const go = (to: number) => setPage(Math.min(Math.max(1, to), last));
   const button = "border-ink min-h-11 rounded-full border-2 px-4 font-bold disabled:opacity-40";
   return (
     <div className="gutter mx-auto max-w-5xl pt-6 pb-20">
-      <Link
-        href={isJudgment ? "/judgments" : "/library"}
-        className="inline-flex min-h-11 items-center underline underline-offset-4"
-      >
-        {isJudgment ? "Court judgments" : "Law library"}
+      <Link href={shelf} className="inline-flex min-h-11 items-center underline underline-offset-4">
+        {name}
       </Link>
       <h1 className="text-3xl sm:text-4xl">{data?.title ?? "Opening…"}</h1>
       <div className="bg-desk sticky top-0 z-10 flex flex-wrap items-center gap-3 py-4">
