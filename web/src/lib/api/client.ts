@@ -22,6 +22,12 @@ export type Court = components["schemas"]["Court"];
 export type CaseTopic = components["schemas"]["CaseTopic"];
 export type LawCode = components["schemas"]["LawCode"];
 export type LawDocument = components["schemas"]["DocumentRead"];
+export type Ruling = components["schemas"]["RulingRead"];
+export type Notice = components["schemas"]["NoticeRead"];
+export type NoticeSummary = components["schemas"]["NoticeSummary"];
+export type NoticeContent = components["schemas"]["NoticeContent"];
+export type NoticeType = components["schemas"]["NoticeType"];
+export type Language = NoticeSummary["language"];
 
 /** `fetch` with the access token. An expired token is renewed once. */
 export async function signedFetch(input: Request): Promise<Response> {

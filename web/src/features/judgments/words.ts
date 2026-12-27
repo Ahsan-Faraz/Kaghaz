@@ -51,6 +51,3 @@ export function mainSections(sections: Judgment["sections"], most = 5): string {
     .map(([law, numbers]) => numbers.join(", ") + (law ? ` (${law})` : ""))
     .join("; ");
 }
-
-export const longDate = (day: string) =>
-  new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(day));

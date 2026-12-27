@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { Judgment, JudgmentPassage } from "@/lib/api/client";
+import { longDate } from "@/lib/text";
 
 import { FactsForm } from "./facts-form";
-import { COURTS, longDate, mainSections, TOPICS } from "./words";
+import { COURTS, mainSections, TOPICS } from "./words";
 
 type Props = {
   judgment: Judgment;
