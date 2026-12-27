@@ -53,6 +53,38 @@ async def get_sections(
     return list(found.values())
 
 
+async def get_section_parts(
+    session: AsyncSession, law: str, reference: str, *, year: TaxYear, limit: int = 4
+) -> list[RetrievedChunk]:
+    """A whole section in reading order, or only the part that holds a named subsection.
+
+    Args:
+        session: Scoped session; only published law is returned.
+        law: Start of the law's title, for example ``"Income Tax Ordinance"``.
+        reference: ``"153"`` or ``"153(1)"``.
+        year: The edition to read.
+        limit: Most passages to return; long sections have more.
+    """
+    match = SECTION.fullmatch(reference.strip().upper())
+    if match is None:
+        return []
+    if match["subsection"]:
+        return await get_sections(session, law, [match[0]], year=year)
+    stmt = (
+        select(Chunk, Document.title)
+        .join(Document, Document.id == Chunk.document_id)
+        .where(
+            Document.title.startswith(law, autoescape=True),
+            Chunk.hierarchy["section"].astext == match["section"],
+            ~Chunk.hierarchy.has_key("schedule"),
+            *within(SearchScope(tax_year=year, public_only=True)),
+        )
+        .order_by(Chunk.chunk_no)
+        .limit(limit)
+    )
+    return [to_result(chunk, title, 1.0) for chunk, title in (await session.execute(stmt)).all()]
+
+
 def _holding(parts: Sequence[tuple[Chunk, str]], subsection: str | None) -> tuple[Chunk, str]:
     """The part where a subsection starts; small subsections share a passage. Else the first."""
     if subsection:
