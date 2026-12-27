@@ -2,6 +2,7 @@
 
 from kaghaz.db.models.agent_run import AgentCheckpoint, AgentCheckpointWrite, AgentRun
 from kaghaz.db.models.answer_feedback import AnswerFeedback
+from kaghaz.db.models.api_key import ApiKey
 from kaghaz.db.models.audit_log import AuditLog
 from kaghaz.db.models.auth_token import RefreshToken
 from kaghaz.db.models.chunk import Chunk
@@ -19,6 +20,7 @@ __all__ = [
     "AgentCheckpointWrite",
     "AgentRun",
     "AnswerFeedback",
+    "ApiKey",
     "AuditLog",
     "Chunk",
     "Document",
