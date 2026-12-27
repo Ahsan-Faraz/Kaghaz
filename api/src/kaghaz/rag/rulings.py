@@ -84,7 +84,11 @@ def rulings_on(answer: GroundedAnswer, cited: Sequence[RetrievedChunk]) -> list[
     The tax year does not matter: a section that is void from the start was never good law. A
     refusal needs the warning too, because "not found" would hide the reason.
     """
-    said = [answer.question, *(claim.text for claim in answer.claims)]
+    return rulings_about([answer.question, *(claim.text for claim in answer.claims)], cited)
+
+
+def rulings_about(said: Sequence[str], cited: Sequence[RetrievedChunk]) -> list[Ruling]:
+    """Rulings on a provision that is named in a text or printed in a passage."""
     return [
         ruling
         for ruling in RULINGS
