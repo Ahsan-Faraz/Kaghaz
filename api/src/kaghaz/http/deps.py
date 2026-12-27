@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from typing import Annotated, cast
 
@@ -77,6 +78,22 @@ async def get_tenant_session(
         yield session
 
 
+type TenantSessions = Callable[[], AbstractAsyncContextManager[AsyncSession]]
+
+
+def get_tenant_sessions(resources: ResourcesDep, principal: PrincipalDep) -> TenantSessions:
+    """Opens sessions scoped to the caller's tenant, for work that outlives one transaction."""
+
+    @asynccontextmanager
+    async def _open() -> AsyncIterator[AsyncSession]:
+        async with resources.sessionmaker() as session:
+            bind_tenant(session, principal.tenant_id)
+            yield session
+
+    return _open
+
+
+TenantSessionsDep = Annotated[TenantSessions, Depends(get_tenant_sessions)]
 PublicSession = Annotated[AsyncSession, Depends(get_public_session)]
 TenantSession = Annotated[AsyncSession, Depends(get_tenant_session)]
 
