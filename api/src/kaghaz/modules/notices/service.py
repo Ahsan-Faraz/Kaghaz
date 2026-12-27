@@ -10,6 +10,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
+from kaghaz.core.deadlines import days_left
 from kaghaz.core.enums import AuditAction, DocumentKind, DocumentStatus, NoticeStatus
 from kaghaz.core.errors import ConflictError, NotFoundError
 from kaghaz.core.pagination import Page
@@ -20,7 +21,6 @@ from kaghaz.jobs.queue import JobQueue
 from kaghaz.modules.audit.service import record
 from kaghaz.modules.notices import repository
 from kaghaz.modules.notices.draft import draft_reply
-from kaghaz.modules.notices.extraction import days_left
 from kaghaz.modules.notices.schemas import (
     DraftReply,
     NoticeContent,
@@ -113,6 +113,34 @@ async def create_draft(
     return DraftReply(text=draft_reply(content.fields))
 
 
+async def read_draft(
+    session: AsyncSession, settings: Settings, notice_id: UUID
+) -> DraftReply | None:
+    """A draft made earlier, written again from the stored fields. Not a new draft: no audit."""
+    content = await _content(session, settings, await _get(session, notice_id))
+    return DraftReply(text=draft_reply(content.fields)) if content else None
+
+
+async def get_masked(session: AsyncSession, notice_id: UUID) -> NoticeContent:
+    """The stored reading with placeholders: the only version a model may see.
+
+    Raises:
+        NotFoundError: There is no such notice in this tenant.
+        ConflictError: The notice has not been read successfully.
+    """
+    notice = await _get(session, notice_id)
+    if notice.status != NoticeStatus.READY.value or notice.extracted is None:
+        raise ConflictError("This notice has not been read yet.")
+    return NoticeContent.model_validate_json(json.dumps(notice.extracted))
+
+
+async def personal_details(
+    session: AsyncSession, settings: Settings, notice_id: UUID
+) -> dict[str, str]:
+    """What each placeholder of a notice stands for. For the owner's screen only."""
+    return await _values(session, settings, await _get(session, notice_id))
+
+
 async def _get(session: AsyncSession, notice_id: UUID) -> Notice:
     notice = await repository.get(session, notice_id)
     if notice is None:  # absent or another tenant's: indistinguishable on purpose
@@ -126,19 +154,24 @@ async def _content(
     """The stored result with every placeholder replaced; ``None`` until it is ready."""
     if notice.status != NoticeStatus.READY.value or notice.extracted is None:
         return None
+    values = await _values(session, settings, notice)
+    return NoticeContent.model_validate_json(json.dumps(unmasked(notice.extracted, values)))
+
+
+async def _values(session: AsyncSession, settings: Settings, notice: Notice) -> dict[str, str]:
     cipher = PiiCipher(settings.pii_encryption_keys.get_secret_value())
     encrypted = await repository.get_pii(session, notice.document_id)
-    values = {p: cipher.decrypt(v) for p, v in encrypted.items()}
-    return NoticeContent.model_validate_json(json.dumps(_unmasked(notice.extracted, values)))
+    return {p: cipher.decrypt(v) for p, v in encrypted.items()}
 
 
-def _unmasked(value: Any, values: dict[str, str]) -> Any:  # noqa: ANN401  # reason: any JSON value
+def unmasked(value: Any, values: dict[str, str]) -> Any:  # noqa: ANN401  # reason: any JSON value
+    """The value with every placeholder in it replaced."""
     if isinstance(value, str):
         return unmask(value, values)
     if isinstance(value, list):
-        return [_unmasked(item, values) for item in value]
+        return [unmasked(item, values) for item in value]
     if isinstance(value, dict):
-        return {key: _unmasked(item, values) for key, item in value.items()}
+        return {key: unmasked(item, values) for key, item in value.items()}
     return value
 
 

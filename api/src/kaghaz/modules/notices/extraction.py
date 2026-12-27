@@ -7,12 +7,13 @@ hidden in the document can invent one.
 
 import re
 from collections.abc import Sequence
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from kaghaz.core.deadlines import calculate_deadline
 from kaghaz.core.enums import RiskLevel
 from kaghaz.core.types import TaxYear
 from kaghaz.llm.adapter import LLM, Usage
@@ -77,16 +78,6 @@ def dates_in(text: str) -> set[date]:
             except ValueError:
                 continue
     return found
-
-
-def calculate_deadline(issue_date: date, days: int) -> date:
-    """The last day of a period of ``days`` days that starts the day after ``issue_date``."""
-    return issue_date + timedelta(days=days)
-
-
-def days_left(deadline: date | None, *, today: date) -> int | None:
-    """Days from today to the deadline: 0 on the last day, negative once it has passed."""
-    return (deadline - today).days if deadline else None
 
 
 async def extract_fields(llm: LLM, masked: str) -> tuple[NoticeFields, Usage]:

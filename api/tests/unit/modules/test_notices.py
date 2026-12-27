@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from kaghaz.core.deadlines import calculate_deadline, days_left
 from kaghaz.core.enums import RiskLevel
 from kaghaz.db.models import PageLine
 from kaghaz.llm.adapter import LLM
@@ -10,10 +11,8 @@ from kaghaz.llm.providers.fake import FakeProvider
 from kaghaz.modules.notices.draft import BANNER, draft_reply
 from kaghaz.modules.notices.extraction import (
     assess_risk,
-    calculate_deadline,
     check_fields,
     dates_in,
-    days_left,
     extract_fields,
 )
 from kaghaz.modules.notices.processing import printed_text
