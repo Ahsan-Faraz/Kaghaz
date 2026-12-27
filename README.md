@@ -5,7 +5,7 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–10, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, asking for missing facts, court judgments). Notices and the agent work through the API; their pages on the website are still to come. The website has a landing page, questions with highlighted sources, the law library, test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
+**Status:** milestones 1–11, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). Notices and the agent work through the API; their pages on the website are still to come. The website has a landing page, questions with highlighted sources, the law library, test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
 Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261226T182050Z.md)). The prompts were adjusted on these same questions, so 26 new questions, written before the last fixes and not used for them, are scored apart ([report](eval/reports/answers-20261226T183200Z.md)). Many of them are traps, such as different rates for a company and for one person. Earlier sets are in [DECISIONS.md](DECISIONS.md) (D-049, D-052, D-077):
 
@@ -68,6 +68,31 @@ The published judgments are not part of the download, so a new installation star
 Code, not the prompt, keeps it in bounds: your role decides which tools it has, it waits for your approval before it drafts a reply, it cannot send anything, and it stops after 8 steps or at a cost limit. A run that breaks off can be continued.
 
 On 17 new tasks it got 13 fully right, **not reviewed by a tax professional** ([report](eval/reports/agent-20261227T155027Z.md)). A draft was made only with approval in all 33 tasks, new and practice. A task takes about 2 steps and 33 s on the test laptop. **Known problem:** when it compares two tax years, the answer can leave out one of them ([D-079](DECISIONS.md)).
+
+## Use it from Claude Desktop
+
+`kaghaz-mcp` is an [MCP](https://modelcontextprotocol.io) server: it lets Claude Desktop, Claude Code and similar programs look things up in the Kaghaz on your computer. It can only read.
+
+| Tool | What it returns |
+|---|---|
+| `search_law` | Passages about a topic, in the law of a tax year, with page numbers |
+| `get_section` | One section word for word, such as 122(9), as it stood in a tax year |
+| `explain_notice` | The type, deadline, amount and demands of a notice you uploaded, with names and numbers hidden |
+
+**What leaves your computer:** Claude sends what it reads to Anthropic. A key can read the law only, unless you allow notices when you make it. Hiding personal details is not perfect ([D-066](DECISIONS.md)). Claude writes these answers itself, so Kaghaz does not check them.
+
+**Set it up** (Kaghaz must be running; needs [uv](https://docs.astral.sh/uv/)). In the project folder:
+
+```bash
+uv sync --frozen --no-dev --package kaghaz-mcp   # skip this if you already ran "uv sync --all-packages"
+uv run --no-sync kaghaz-mcp new-key
+```
+
+The second command asks for your Kaghaz login and prints the settings, with your new key in them. Then:
+- **Claude Desktop:** open Settings → Developer → Edit Config, add the printed text to that file, and restart Claude Desktop.
+- **Claude Code:** `claude mcp add kaghaz --env KAGHAZ_MCP_API_KEY=<your key> -- <the printed command>`
+
+Then ask, for example: *"Using Kaghaz, what was the advance tax on buying property in tax year 2024?"* An admin can cancel a key at any time with `DELETE /api/v1/api-keys/{id}`. Tested with a real MCP client on Windows; not yet in Claude Desktop itself.
 
 ## Every mistake becomes a test
 
