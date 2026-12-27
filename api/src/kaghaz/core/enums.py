@@ -36,6 +36,9 @@ class AuditAction(StrEnum):
     AGENT_TOOL_REFUSED = "agent.tool_refused"
     AGENT_TOOL_APPROVED = "agent.tool_approved"
     AGENT_TOOL_DECLINED = "agent.tool_declined"
+    API_KEY_CREATED = "api_key.created"
+    API_KEY_REVOKED = "api_key.revoked"
+    NOTICE_READ_BY_KEY = "notice.read_by_key"
 
 
 class AgentStatus(StrEnum):

@@ -27,6 +27,7 @@ class Permission(StrEnum):
     NOTICES_READ = "notices:read"
     NOTICES_WRITE = "notices:write"  # read again, draft a reply
     AGENT_RUN = "agent:run"  # each tool needs its own permission too
+    API_KEYS_MANAGE = "api_keys:manage"  # a key lets data leave Kaghaz: admins only
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
