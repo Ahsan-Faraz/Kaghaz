@@ -50,7 +50,7 @@ export function AddCase() {
               name="file"
               accept="application/pdf"
               required
-              className="mt-1 block min-h-11 w-full py-2 font-normal"
+              className="file:border-ink mt-1 block min-h-11 w-full py-1 font-normal file:me-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-2 file:px-4 file:font-bold"
             />
           </label>
           <label className="font-bold">
