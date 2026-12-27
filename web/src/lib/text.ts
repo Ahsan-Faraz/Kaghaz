@@ -8,3 +8,9 @@ export const textLanguage = (text: string) =>
 /** "2 March 2021" for a date without a time. */
 export const longDate = (day: string) =>
   new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(day));
+
+/** The day in Pakistan on which something happened. */
+export const dayOf = (moment: string) =>
+  new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Karachi" }).format(
+    new Date(moment),
+  );

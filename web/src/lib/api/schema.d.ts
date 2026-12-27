@@ -1434,6 +1434,7 @@ export interface components {
       document_id: string;
       /** Title */
       title: string;
+      kind: components["schemas"]["DocumentKind"];
       document_status: components["schemas"]["DocumentStatus"];
       scan_status: components["schemas"]["ScanStatus"];
       /** Findings */

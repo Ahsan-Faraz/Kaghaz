@@ -27,6 +27,7 @@ export type Notice = components["schemas"]["NoticeRead"];
 export type NoticeSummary = components["schemas"]["NoticeSummary"];
 export type NoticeContent = components["schemas"]["NoticeContent"];
 export type NoticeType = components["schemas"]["NoticeType"];
+export type HeldFile = components["schemas"]["HeldDocument"];
 export type Language = NoticeSummary["language"];
 
 /** `fetch` with the access token. An expired token is renewed once. */
