@@ -12,6 +12,7 @@ from typing import Annotated
 
 import typer
 
+from kaghaz.agent.graph import Limits
 from kaghaz.core.config import get_settings
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.llm.adapter import LLM
@@ -22,6 +23,7 @@ from kaghaz.ml.reranker import BGE_RERANKER_REVISION, PRECISION, CrossEncoderRer
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag import generate, rewrite, verify
 from kaghaz.rag.pipeline import AnswerOptions, Models
+from kaghaz_eval.agent_run import AgentResult, load_agent_cases, run_agent_case, write_agent_report
 from kaghaz_eval.answer_run import (
     AnswerResult,
     RankCache,
@@ -257,6 +259,7 @@ def notices(
     typer.echo(f"report: {path}")
 
 
+_AGENT = Path("eval/agent.jsonl")
 _INJECTIONS = Path("data/red_team/injections.jsonl")
 
 
@@ -339,6 +342,55 @@ def asking(
         return
     path = write_asking_report(out_dir, results, git_sha=git_sha, model=llm.model_id)
     typer.echo(path.read_text(encoding="utf-8"))
+
+
+@app.command()
+def agent(
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    split: Annotated[str, typer.Option(help="dev, or all for a report.")] = "dev",
+    only: Annotated[str, typer.Option(help="Only tasks whose id contains this.")] = "",
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+) -> None:
+    """Measure how often the agent finishes a task, in how many steps and at what cost."""
+    settings = get_settings()
+    cases = [c for c in load_agent_cases(_AGENT) if split in {"all", c.split} and only in c.id]
+    notices_by_id = {n.id: n for n in load_notices(_NOTICES)}
+    models = Models(
+        SentenceTransformerEmbedder(settings.embedding_model),
+        CrossEncoderReranker(settings.reranker_model),
+        create_llm(settings),
+    )
+
+    async def run() -> list[AgentResult]:
+        engine = create_engine(str(settings.database_url), pool_size=1)
+        results = []
+        try:
+            async with create_sessionmaker(engine)() as session:
+                for case in cases:
+                    result = await run_agent_case(
+                        session,
+                        models,
+                        case,
+                        notices_by_id,
+                        options=AnswerOptions.from_settings(settings),
+                        limits=Limits(settings.agent_max_steps, settings.agent_max_cost_usd),
+                    )
+                    results.append(result)
+                    steps = ", ".join(f"{c['tool']} {c['outcome']}" for c in result.calls)
+                    mark = "ok   " if result.success else "WRONG"
+                    typer.echo(f"{mark} {case.id} {result.seconds:.0f}s [{steps}]")
+                    if not result.success:
+                        typer.echo(f"      {result.text or 'refused'}")
+        finally:
+            await engine.dispose()
+        return results
+
+    results = asyncio.run(run())
+    if split == "all" and not only:
+        path = write_agent_report(out_dir, results, git_sha=git_sha, model=models.llm.model_id)
+        typer.echo(path.read_text(encoding="utf-8"))
+    else:
+        typer.echo(f"{sum(r.success for r in results)} of {len(results)} tasks right")
 
 
 @app.command()
