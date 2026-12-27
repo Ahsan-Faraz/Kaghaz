@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-from kaghaz.core.enums import DocumentStatus, ScanStatus
+from kaghaz.core.enums import DocumentKind, DocumentStatus, ScanStatus
 
 
 class FindingRead(BaseModel):
@@ -25,6 +25,7 @@ class HeldDocument(BaseModel):
 
     document_id: UUID
     title: str
+    kind: DocumentKind
     document_status: DocumentStatus
     scan_status: ScanStatus
     findings: list[FindingRead]
