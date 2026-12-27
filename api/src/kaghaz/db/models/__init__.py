@@ -1,5 +1,6 @@
 """ORM models, one file per aggregate. Imported here so Alembic sees all tables."""
 
+from kaghaz.db.models.agent_run import AgentCheckpoint, AgentCheckpointWrite, AgentRun
 from kaghaz.db.models.answer_feedback import AnswerFeedback
 from kaghaz.db.models.audit_log import AuditLog
 from kaghaz.db.models.auth_token import RefreshToken
@@ -10,9 +11,13 @@ from kaghaz.db.models.judgment import Judgment, JudgmentPassage
 from kaghaz.db.models.notice import Notice
 from kaghaz.db.models.pii_map import PiiMap
 from kaghaz.db.models.tenant import Tenant
+from kaghaz.db.models.tool_call import ToolCall
 from kaghaz.db.models.user import User
 
 __all__ = [
+    "AgentCheckpoint",
+    "AgentCheckpointWrite",
+    "AgentRun",
     "AnswerFeedback",
     "AuditLog",
     "Chunk",
@@ -26,5 +31,6 @@ __all__ = [
     "PiiMap",
     "RefreshToken",
     "Tenant",
+    "ToolCall",
     "User",
 ]
