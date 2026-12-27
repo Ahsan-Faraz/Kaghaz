@@ -134,7 +134,8 @@ notices(id, tenant_id, document_id, extracted jsonb, risk_level, created_at)
 conversations(id, tenant_id, user_id, created_at)
 messages(id, conversation_id, role, content, citations jsonb, verification jsonb,
          tokens_in, tokens_out, latency_ms, cost_usd, trace_id, created_at)
-tool_calls(id, message_id, tool, args jsonb, allowed bool, approved_by, result_summary, created_at)
+agent_runs(id, tenant_id, user_id, notice_id, question, status, waiting_for, result jsonb, created_at, updated_at)   -- D-078
+tool_calls(id, tenant_id, run_id, step_no, tool, args jsonb, allowed bool, approved_by, outcome, result_summary, created_at)
 audit_log(id, tenant_id, user_id, action, target, created_at)
 eval_runs(id, git_sha, config jsonb, metrics jsonb, created_at)
 eval_cases(id, question, language, tax_year, expected_answer, expected_chunk_ids uuid[],
@@ -326,7 +327,7 @@ class NoticeExtraction(BaseModel):
 | 8 | Full PII masking, notices, injection defence | 8, 9 | milestone 8 done 2026-12-25 on made-up notices (held-out: all fields right in 25 of 25; 97.5% of personal details hidden in 10 hard letters, D-066); milestone 9 done 2026-12-25 (17 of 22 new attacks stopped, 0 of 39 honest letters held by mistake, D-069) |
 | 9 | Ask before answering (feature 21) | 16 | done 2026-12-25 for salary and medical allowance questions (right next step for 21 of 21 new questions, none of 137 general ones interrupted, D-070) |
 | 10 | Judgment library (feature 22) | 17 | done 2026-12-25 with 38 published judgments (a right case in the first five for 25 of 26 questions; each firm's own files stay private, D-071, D-072) |
-| 11 | Agent, MCP server, tracing | 10, 11, 12 | as in the table above |
+| 11 | Agent, MCP server, tracing | 10, 11, 12 | milestone 10 done 2026-12-27 (13 of 17 new tasks right, about 2 steps and 33 s each, no draft without approval, D-078, D-079); tracing built, its Langfuse server not set up (D-074); MCP server open |
 | 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable |
 
 ---
