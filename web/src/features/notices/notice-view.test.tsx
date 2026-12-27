@@ -139,7 +139,7 @@ test("a failed reading says why and can be repeated in another language", async 
 });
 
 test("a held notice can't be read again from here", async () => {
-  show("admin", { ...notice, status: "failed", error_code: "held", content: null });
+  show("admin", { ...notice, status: "failed", error_code: "held_for_review", content: null });
   expect(await screen.findByText(/admin must look at it/)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Read the notice again" })).not.toBeInTheDocument();
 });

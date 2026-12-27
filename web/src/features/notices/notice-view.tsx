@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { PagePanel } from "@/features/citations/page-panel";
-import { meQuery } from "@/features/mistakes/queries";
 import type { Notice, NoticeContent } from "@/lib/api/client";
+import { meQuery } from "@/lib/auth/me";
 import { cn } from "@/lib/utils";
 
 import { DraftReply } from "./draft-reply";
@@ -19,7 +19,8 @@ type Source = NoticeContent["sources"][number];
 const FAILURES: Record<string, string> = {
   no_text: "No text was found on its pages. Try a clearer scan.",
   model_unavailable: "The AI model wasn't running. Start Ollama, then read the notice again.",
-  held: "It's held, because it seems to contain instructions for the AI. Your admin must look at it.",
+  held_for_review:
+    "It's held, because it seems to contain instructions for the AI. Your admin must look at it.",
 };
 
 /** One notice: what it says, the law behind it on the printed page, and a draft reply. */
@@ -60,7 +61,7 @@ export function NoticeView({ id }: { id: string }) {
         ) : (
           <Unread notice={notice} />
         )}
-        {canWrite && notice.error_code !== "held" && !isReading(notice) && (
+        {canWrite && notice.error_code !== "held_for_review" && !isReading(notice) && (
           <ReadAgain notice={notice} />
         )}
       </Frame>

@@ -67,6 +67,7 @@ test("a read notice shows its deadline and links to its page", async () => {
 test.each([
   [{ status: "quarantined" }, /Held, because it seems to contain instructions/],
   [{ status: "failed" }, /couldn't be read/],
+  [{ status: "failed", error_code: "rejected_by_admin" }, /Rejected by your admin/],
   [{ status: "queued" }, /Waiting to be read/],
   [{ status: "queued", created_at: "2026-01-01T00:00:00Z" }, /reads files may be off/],
   [{ status: "processing", pages_processed: 1 }, /Reading page 1 of 2/],

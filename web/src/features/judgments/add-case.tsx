@@ -91,6 +91,7 @@ export function AddCase() {
 function progress(file: LawDocument): string {
   if (file.status === "quarantined")
     return "held, because it seems to contain instructions for the AI. Your admin must look at it.";
+  if (file.error_code === "rejected_by_admin") return "rejected by your admin, so it's never read.";
   if (file.status === "failed") return "could not be read.";
   if (file.status === "ready") return "making it searchable…";
   if (file.pages_processed > 0)
