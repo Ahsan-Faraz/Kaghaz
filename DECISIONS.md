@@ -549,3 +549,15 @@ Newest last. Never delete an entry; supersede it.
 - **Checked:** with a real MCP client that started the program as a separate process, against the running app: all three tools, one made-up notice. Quality of what a client writes from it was not measured. Search quality is that of D-076. Not tried in Claude Desktop itself yet.
 - **Not done yet:** no page for keys on the website (milestone 13).
 - **Revisit when:** clients on other computers must connect (then streamable HTTP with proper sign-in), or a tool that writes is wanted.
+
+### D-081 · 2026-12-28 · accepted — Notices page: the deadline first, and code behind the model where a miss would mislead
+- **Order on the page:** court warning, days left, what to do, documents, the facts, then the checked explanation with its sources. A person with a notice needs the date before the law.
+- **Honest about doubt:** a deadline counted from a number of days says so, because the law may count from the day of receipt. Fields that code could not confirm, long notices read only in part, and a missing deadline are each said in words.
+- **"Due 140 days ago", not "late":** Kaghaz doesn't know whether the person has already replied.
+- **Court warning from the printed text:** in a trial with a made-up notice about section 7E, the model left 7E out of its form in all three readings, so a warning based on the form never appeared. Code now also searches the printed notice, only after the word "section" (or its Urdu), so "House 7-E" is not taken for one. The same check serves the MCP lookup.
+- **Days to reply:** if the model gives neither a date nor a number of days, code takes "within N days of this notice" when exactly one such number is printed. This is a safety net: no real miss was seen. The trial that prompted it used a test PDF whose lines were cut off, so the days were not on the page.
+- **List:** type, deadline and days left were added to the notice summary. None is personal.
+- **Draft reply:** made on request, edited in the browser, copied by hand. Not saved and never sent. **Trade-off:** changes are lost when the page is left, and the page says so.
+- **Measured** (`eval/reports/notices-20261227T220816Z.md`, commit `90437aa`): no change from D-066, all fields right in 25 of 25 held-out made-up notices and 24 of 25 practice ones. The set has no notice about 7E, so it does not measure the warning.
+- **Not done yet:** held uploads have no review page, so an admin still releases them through the API.
+- **Revisit when:** real notices, with consent and masked, can be tried, or a second section is struck down.
