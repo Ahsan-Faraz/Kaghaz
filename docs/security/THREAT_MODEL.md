@@ -19,7 +19,7 @@ Tenant notices and case files and their PII · `pii_maps` (encrypted originals) 
 | T5 | Credential stuffing / brute force | S | Argon2id, rate limits on login, lockout/backoff, generic errors | auth tests |
 | T6 | Stolen refresh token reuse | S | Rotation + family reuse detection, HttpOnly SameSite=Strict cookie | auth tests |
 | T7 | Malicious PDF (bomb, parser exploit) | D/E | Magic-byte check, size/page caps, worker isolation with mem/time limits, non-root read-only container | upload validation tests |
-| T8 | Agent runaway cost / loops | D | Max 8 steps, per-request cost cap in code | agent tests |
+| T8 | Agent runaway cost / loops | D | Max 8 steps and a cost cap per run, checked in code before every decision (`agent/graph.py`); repeated steps end the run; own rate limit | `test_graph.py` |
 | T9 | Hallucinated legal answer | — (harm) | Numbers compared by code, English rewrite used for search only and dropped if it adds a number, claim-level citation verification with a quote that code checks against the source, refusal threshold, disclaimer. Known gap: writer and checker are the same model (D-043) | eval: faithfulness, refusal accuracy |
 | T10 | Secret leakage via repo | I | `.env` gitignored, gitleaks pre-commit + CI | CI |
 | T11 | Vulnerable dependency | E | Lockfiles, pip-audit, pnpm audit, Dependabot | CI |
@@ -33,3 +33,6 @@ Tenant notices and case files and their PII · `pii_maps` (encrypted originals) 
 | T19 | A published judgment exposes someone's ID number or home address | I | Removed from text and picture before storage (`ingest/redact.py`), other pages emptied, result checked by eye. Known gap: rules can miss a badly scanned detail | `test_redact.py`, `privacy/test_judgments.py` |
 | T20 | The record of a question leaks personal details, or goes to an outside service | I | Masked before recording and again before sending; notices recorded without text; no default Langfuse address; half a configuration is refused. Known gap: names typed into a question | `test_trace.py`, `test_tracing.py`, `test_chat.py` |
 | T21 | An error reply repeats a password or other input | I | Own handler for rejected requests, without the input | `test_auth.py` |
+| T22 | Text in a notice, or the model itself, makes the agent act without the user | E, T | Role and approval are checked in code when the tool runs, not when it is chosen (`security/permissions.py`, `agent/graph.py`); drafts wait for the user; no tool can send anything; the notice is fixed when the run starts, so no text can point to another one | `test_graph.py`, `test_tool_rules.py`, `test_agent.py`, eval: planted tasks |
+| T23 | A saved run is read, approved or continued by someone else | I, E | Own checkpoint tables with FORCE RLS; a run belongs to one user; the role is read again at every request; an approval names its tool and works once; saved text is masked | `test_agent.py` |
+| T24 | A guess by the agent looks like a proven calculation | (harm) | Days and starting date must be printed in the question or in something already read (`agent/grounding.py`); a year said about a notice must be printed in it | `test_grounding.py`, `test_graph.py` |
