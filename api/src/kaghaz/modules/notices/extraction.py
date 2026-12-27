@@ -53,6 +53,17 @@ _DATES = (
     ),
 )
 _MAX_DAYS = 365
+# "within 21 days of the date of this notice". Days for anything else, such as an appeal, are not
+# the time to reply.
+_DAYS_TO_REPLY = re.compile(
+    r"\b(?:with)?in\s+(\d{1,3})\s+days\s+(?:of|from|after)\s+"
+    r"(?:(?:the\s+)?(?:date|receipt|service)\s+of\s+)?(?:this|the)\s+(?:notice|letter)\b"
+    r"|اس نوٹس کی تاریخ سے (\d{1,3}) دن",
+    re.IGNORECASE,
+)
+_SECTION_NAMED = re.compile(
+    r"(?:\b(?:sections?|sec\.?|u/s|dafa+)|دفعہ|دفعات)[^.]{0,30}", re.IGNORECASE
+)
 _HIGH_AMOUNT = Decimal(1_000_000)
 _LARGE_RISK = frozenset({NoticeType.RECOVERY})
 _LOW_RISK = frozenset({NoticeType.RETURN_NOT_FILED, NoticeType.INFORMATION_REQUEST})
@@ -115,7 +126,7 @@ def check_fields(draft: DraftFields, notice: str) -> NoticeFields:
 
     issued = confirmed("issue_date", draft.issue_date, printed=draft.issue_date in dates)
     deadline = confirmed("deadline", draft.deadline, printed=draft.deadline in dates)
-    days = draft.days_allowed
+    days = draft.days_allowed or days_to_reply(notice)
     counted = False
     if deadline is None and issued and days and 0 < days <= _MAX_DAYS and str(days) in numbers:
         deadline, counted = calculate_deadline(issued, days), True
@@ -145,6 +156,20 @@ def check_fields(draft: DraftFields, notice: str) -> NoticeFields:
         ),
         not_confirmed=failed,
     )
+
+
+def days_to_reply(notice: str) -> int | None:
+    """The number of days a notice gives, for when the model overlooks it.
+
+    None if it prints no such number, or several different ones: code can't tell which one counts.
+    """
+    found = {int(western or urdu) for western, urdu in _DAYS_TO_REPLY.findall(notice)}
+    return found.pop() if len(found) == 1 else None
+
+
+def sections_printed(text: str) -> list[str]:
+    """The words after each "section" in a notice, so that "House 7-E" is not taken for one."""
+    return _SECTION_NAMED.findall(text)
 
 
 def _supported(
