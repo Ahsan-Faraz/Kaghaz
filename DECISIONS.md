@@ -536,3 +536,16 @@ Newest last. Never delete an entry; supersede it.
 - **Not tuned afterwards:** the new tasks were run once. They were read to write this, so they are no longer new for any later fix.
 - **Not reviewed** by a tax professional.
 - **Revisit when:** the comparison answers are fixed (then write new tasks first), or a stronger model is used.
+
+### D-080 · 2026-12-28 · accepted — MCP server: passages out, answers written by the program that asks
+- **Shape:** a small program (`kaghaz-mcp`) that a client such as Claude Desktop starts on the same computer and talks to over stdin and stdout. It calls the Kaghaz API over HTTP and has no database access (D-005).
+- **Tools:** `search_law`, `get_section` and `explain_notice`, as in the spec. Without an id, `explain_notice` lists the notices, because the client has no other way to learn an id.
+- **The law's own words, not a Kaghaz answer:** the client already has a stronger model than our local one, so it gets passages with title, page, later amendments and the edition's year. It is faster (about 12 s for a search against about 30 to 60 s for an answer) and avoids our weakest part, the writing (D-077). **Trade-off:** our claim checker does not see what the client writes. The server asks it to answer only from the passages and to end with the disclaimer, but nothing enforces that.
+- **Court rulings:** the 7E warning is sent with the passages, first in the text.
+- **Keys:** per tenant, made by an admin, hash only, shown once, at most a year, revocable. Looked up before a tenant is known through a narrow `SECURITY DEFINER` function, like the login. A key is not a user: it opens `/api/v1/lookup` only, and a user's token does not open that.
+- **Notices are off by default for a key.** What a client reads goes to its model provider. Placeholders are never replaced on this path, and each reading is in the audit log.
+- **Settings** come from the environment only. A `.env` in the folder the program happens to start in could send the key elsewhere.
+- **Install:** `uv sync` from the lock file. `uv tool install` would not use the lock.
+- **Checked:** with a real MCP client that started the program as a separate process, against the running app: all three tools, one made-up notice. Quality of what a client writes from it was not measured. Search quality is that of D-076. Not tried in Claude Desktop itself yet.
+- **Not done yet:** no page for keys on the website (milestone 13).
+- **Revisit when:** clients on other computers must connect (then streamable HTTP with proper sign-in), or a tool that writes is wanted.
