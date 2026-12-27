@@ -334,6 +334,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/agent/runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give the agent a question
+     * @description The agent reads the law or a notice step by step. It asks before it drafts a reply.
+     */
+    post: operations["start_run_api_v1_agent_runs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agent/runs/{run_id}/approval": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve or decline the step a run waits for
+     * @description The run goes on either way; a declined tool is not used.
+     */
+    post: operations["decide_api_v1_agent_runs__run_id__approval_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agent/runs/{run_id}/continuation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Continue a run that was interrupted
+     * @description Goes on after the last finished step.
+     */
+    post: operations["continue_run_api_v1_agent_runs__run_id__continuation_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/agent/runs/{run_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Look at one of your runs
+     * @description Its steps so far, and the answer once it is done.
+     */
+    get: operations["get_run_api_v1_agent_runs__run_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/feedback": {
     parameters: {
       query?: never;
@@ -650,10 +730,140 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/api-keys": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List keys
+     * @description Newest first, without the keys themselves.
+     */
+    get: operations["list_keys_api_v1_api_keys_get"];
+    put?: never;
+    /**
+     * Create a key for another program
+     * @description The key is in this response only. It can look things up and change nothing.
+     */
+    post: operations["create_key_api_v1_api_keys_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/api-keys/{key_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Revoke a key
+     * @description It stops working at once and stays in the list.
+     */
+    delete: operations["revoke_key_api_v1_api_keys__key_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/lookup/law-searches": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Search published law
+     * @description The law's own words, best first. No text is written by a model.
+     */
+    post: operations["search_law_api_v1_lookup_law_searches_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/lookup/laws/{law}/sections/{section}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read a section
+     * @description No passages means the section is not stored for that year.
+     */
+    get: operations["get_section_api_v1_lookup_laws__law__sections__section__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/lookup/notices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List notices
+     * @description Newest first.
+     */
+    get: operations["list_notices_api_v1_lookup_notices_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/lookup/notices/{notice_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One notice, with personal details hidden
+     * @description Placeholders are never replaced here.
+     */
+    get: operations["explain_notice_api_v1_lookup_notices__notice_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /**
+     * AgentStatus
+     * @description Life of an agent run.
+     * @enum {string}
+     */
+    AgentStatus: "running" | "waiting" | "interrupted" | "done";
     /**
      * AmendmentRead
      * @description A later Finance Act changed a cited provision.
@@ -700,6 +910,97 @@ export interface components {
        * @default General information only. Not legal or tax advice. Verify with a qualified tax advisor.
        */
       disclaimer: string;
+    };
+    /**
+     * ApiKeyCreate
+     * @description A new key. It can only read, and by default only published law.
+     */
+    ApiKeyCreate: {
+      /**
+       * Name
+       * @description Where the key is used
+       */
+      name: string;
+      /**
+       * Reads Notices
+       * @description Also show this program the notices of the firm, with personal details replaced by placeholders. What it reads leaves Kaghaz.
+       * @default false
+       */
+      reads_notices: boolean;
+      /**
+       * Expires In Days
+       * @default 365
+       */
+      expires_in_days: number;
+    };
+    /**
+     * ApiKeyCreated
+     * @description The only response that holds the key.
+     */
+    ApiKeyCreated: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Reads Notices */
+      reads_notices: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+      /** Key */
+      key: string;
+    };
+    /**
+     * ApiKeyRead
+     * @description A key in a list. The key itself cannot be shown again.
+     */
+    ApiKeyRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Reads Notices */
+      reads_notices: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+    };
+    /**
+     * ApprovalCreate
+     * @description The user's decision on the step the agent waits for.
+     */
+    ApprovalCreate: {
+      tool: components["schemas"]["Tool"];
+      /** Approved */
+      approved: boolean;
     };
     /**
      * AuditEntryRead
@@ -1152,6 +1453,43 @@ export interface components {
      */
     LawCode: "income_tax" | "sales_tax" | "federal_excise" | "customs";
     /**
+     * LawRead
+     * @description Passages in force for one tax year. None: the stored law has nothing for it.
+     */
+    LawRead: {
+      /** Tax Year */
+      tax_year: number;
+      /** Tax Year Assumed */
+      tax_year_assumed: boolean;
+      /** Passages */
+      passages: components["schemas"]["PassageRead"][];
+      /** More */
+      more: boolean;
+      /** Court Rulings */
+      court_rulings: components["schemas"]["WarningRead"][];
+      /**
+       * Disclaimer
+       * @default General information only. Not legal or tax advice. Verify with a qualified tax advisor.
+       */
+      disclaimer: string;
+    };
+    /**
+     * LawSearch
+     * @description A question about published law.
+     */
+    LawSearch: {
+      /**
+       * Query
+       * @description Best as one English question
+       */
+      query: string;
+      /**
+       * Tax Year
+       * @description Without it: the year named in the query, else the current one
+       */
+      tax_year?: number | null;
+    };
+    /**
      * LineBox
      * @description One line to highlight: page number and [x0, y0, x1, y1] in PDF points from the top left.
      */
@@ -1240,6 +1578,38 @@ export interface components {
       language: "en" | "ur" | "roman_ur";
     };
     /**
+     * NoticeExplained
+     * @description A read notice. Personal details stay placeholders such as ``[NAME_1]``.
+     */
+    NoticeExplained: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      fields: components["schemas"]["NoticeFields"];
+      /** Explanation */
+      explanation: string[];
+      /** Days Left */
+      days_left: number | null;
+      /**
+       * Today
+       * Format: date
+       */
+      today: string;
+      /** Law Tax Year */
+      law_tax_year: number;
+      /** Truncated */
+      truncated: boolean;
+      /** Court Rulings */
+      court_rulings: components["schemas"]["WarningRead"][];
+      /**
+       * Disclaimer
+       * @default General information only. Not legal or tax advice. Verify with a qualified tax advisor.
+       */
+      disclaimer: string;
+    };
+    /**
      * NoticeFields
      * @description Checked fields: every date, amount, year and section really is printed in the notice.
      */
@@ -1270,6 +1640,24 @@ export interface components {
       documents_requested: string[];
       /** Not Confirmed */
       not_confirmed: string[];
+    };
+    /**
+     * NoticeItem
+     * @description A notice to choose from. File names are left out: they can hold a client's name.
+     */
+    NoticeItem: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      status: components["schemas"]["NoticeStatus"];
+      risk_level: components["schemas"]["RiskLevel"] | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
     };
     /**
      * NoticeLineBox
@@ -1310,9 +1698,14 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-      content: components["schemas"]["NoticeContent"] | null;
+      notice_type?: components["schemas"]["NoticeType"] | null;
+      /** Deadline */
+      deadline?: string | null;
       /** Days Left */
-      days_left: number | null;
+      days_left?: number | null;
+      content: components["schemas"]["NoticeContent"] | null;
+      /** Court Rulings */
+      court_rulings: components["schemas"]["RulingRead"][];
     };
     /**
      * NoticeSource
@@ -1372,6 +1765,11 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      notice_type?: components["schemas"]["NoticeType"] | null;
+      /** Deadline */
+      deadline?: string | null;
+      /** Days Left */
+      days_left?: number | null;
     };
     /**
      * NoticeType
@@ -1406,6 +1804,13 @@ export interface components {
         [key: string]: unknown;
       }[];
     };
+    /** Page[ApiKeyRead] */
+    Page_ApiKeyRead_: {
+      /** Items */
+      items: components["schemas"]["ApiKeyRead"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
     /** Page[AuditEntryRead] */
     Page_AuditEntryRead_: {
       /** Items */
@@ -1434,6 +1839,13 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** Page[NoticeItem] */
+    Page_NoticeItem_: {
+      /** Items */
+      items: components["schemas"]["NoticeItem"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
     /** Page[NoticeSummary] */
     Page_NoticeSummary_: {
       /** Items */
@@ -1454,6 +1866,22 @@ export interface components {
       items: components["schemas"]["UserRead"][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /**
+     * PassageRead
+     * @description A passage of published law, word for word.
+     */
+    PassageRead: {
+      /** Document Title */
+      document_title: string;
+      /** Text */
+      text: string;
+      /** Page Start */
+      page_start: number;
+      /** Page End */
+      page_end: number;
+      /** Later Amendments */
+      later_amendments: string[];
     };
     /**
      * QuestionCreate
@@ -1629,6 +2057,104 @@ export interface components {
       document_id: string | null;
     };
     /**
+     * RunAnswerRead
+     * @description A checked answer or a refusal.
+     */
+    RunAnswerRead: {
+      /**
+       * Language
+       * @enum {string}
+       */
+      language: "en" | "ur" | "roman_ur";
+      /** Tax Year */
+      tax_year: number;
+      /** Tax Year Assumed */
+      tax_year_assumed: boolean;
+      /** Claims */
+      claims: components["schemas"]["ClaimRead"][];
+      /** Sources */
+      sources: components["schemas"]["RunSourceRead"][];
+      /** Later Amendments */
+      later_amendments: components["schemas"]["AmendmentRead"][];
+      /** Court Rulings */
+      court_rulings: components["schemas"]["RulingRead"][];
+      refusal: components["schemas"]["RefusalReason"] | null;
+      /** Clarifying Question */
+      clarifying_question: string | null;
+    };
+    /**
+     * RunCreate
+     * @description A question for the agent, about one of the tenant's notices or about the law.
+     */
+    RunCreate: {
+      /** Question */
+      question: string;
+      /** Notice Id */
+      notice_id?: string | null;
+    };
+    /**
+     * RunRead
+     * @description An agent run as its owner sees it.
+     */
+    RunRead: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Question */
+      question: string;
+      /** Notice Id */
+      notice_id: string | null;
+      status: components["schemas"]["AgentStatus"];
+      waiting_for: components["schemas"]["Tool"] | null;
+      /** Steps */
+      steps: components["schemas"]["StepRead"][];
+      answer: components["schemas"]["RunAnswerRead"] | null;
+      draft_reply: components["schemas"]["DraftReply"] | null;
+      /** Stopped */
+      stopped: ("steps" | "cost") | null;
+      /** Cost Usd */
+      cost_usd: number | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Disclaimer
+       * @default General information only. Not legal or tax advice. Verify with a qualified tax advisor.
+       */
+      disclaimer: string;
+    };
+    /**
+     * RunSourceRead
+     * @description A cited source: a passage of law, the user's notice, or a result worked out by code.
+     */
+    RunSourceRead: {
+      /** Number */
+      number: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "law" | "notice" | "worked_out";
+      /** Document Id */
+      document_id: string | null;
+      /** Title */
+      title: string;
+      /** Hierarchy */
+      hierarchy: {
+        [key: string]: string;
+      };
+      /** Text */
+      text: string;
+      /** Page */
+      page: number | null;
+      /** Line Boxes */
+      line_boxes: components["schemas"]["LineBoxRead"][];
+    };
+    /**
      * SalaryFacts
      * @description Facts the user has given. ``None`` means not given yet.
      *
@@ -1749,6 +2275,22 @@ export interface components {
       line_boxes: components["schemas"]["LineBoxRead"][];
     };
     /**
+     * StepRead
+     * @description One tool call.
+     */
+    StepRead: {
+      /** Number */
+      number: number;
+      tool: components["schemas"]["Tool"];
+      /** Arguments */
+      arguments: {
+        [key: string]: unknown;
+      };
+      outcome: components["schemas"]["ToolOutcome"];
+      /** Summary */
+      summary: string;
+    };
+    /**
      * TenantRead
      * @description Public view of a tenant.
      */
@@ -1798,6 +2340,24 @@ export interface components {
       /** Expires In */
       expires_in: number;
     };
+    /**
+     * Tool
+     * @description What the agent can do.
+     * @enum {string}
+     */
+    Tool:
+      | "search_law"
+      | "get_section"
+      | "compare_versions"
+      | "extract_notice"
+      | "calculate_deadline"
+      | "draft_reply";
+    /**
+     * ToolOutcome
+     * @description How a tool call ended.
+     * @enum {string}
+     */
+    ToolOutcome: "done" | "failed" | "refused" | "declined";
     /**
      * Topic
      * @description The two questions whose answer depends on the asker's own situation.
@@ -1860,6 +2420,18 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /**
+     * WarningRead
+     * @description A court struck down a provision the law book still prints.
+     */
+    WarningRead: {
+      /** Text */
+      text: string;
+      /** Source Url */
+      source_url: string;
+      /** Page */
+      page: number;
     };
   };
   responses: never;
@@ -2428,6 +3000,227 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  start_run_api_v1_agent_runs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RunCreate"];
+      };
+    };
+    responses: {
+      /** @description started, step..., run or error */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/event-stream": unknown;
+        };
+      };
+      /** @description No such run or notice */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The run or the notice is not in the right state */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Model is down */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  decide_api_v1_agent_runs__run_id__approval_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApprovalCreate"];
+      };
+    };
+    responses: {
+      /** @description started, step..., run or error */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/event-stream": unknown;
+        };
+      };
+      /** @description No such run or notice */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The run or the notice is not in the right state */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Model is down */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  continue_run_api_v1_agent_runs__run_id__continuation_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description started, step..., run or error */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/event-stream": unknown;
+        };
+      };
+      /** @description No such run or notice */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The run or the notice is not in the right state */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Model is down */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_run_api_v1_agent_runs__run_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RunRead"];
+        };
+      };
+      /** @description No such run */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
     };
   };
@@ -3223,6 +4016,328 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+    };
+  };
+  list_keys_api_v1_api_keys_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_ApiKeyRead_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_key_api_v1_api_keys_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApiKeyCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiKeyCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_key_api_v1_api_keys__key_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  search_law_api_v1_lookup_law_searches_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LawSearch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LawRead"];
+        };
+      };
+      /** @description Not a valid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Models are busy or off */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  get_section_api_v1_lookup_laws__law__sections__section__get: {
+    parameters: {
+      query?: {
+        tax_year?: number | null;
+      };
+      header?: never;
+      path: {
+        law: "income_tax" | "sales_tax" | "federal_excise" | "customs";
+        section: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LawRead"];
+        };
+      };
+      /** @description Not a valid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  list_notices_api_v1_lookup_notices_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_NoticeItem_"];
+        };
+      };
+      /** @description Not a valid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description This key may not read notices */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  explain_notice_api_v1_lookup_notices__notice_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notice_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NoticeExplained"];
+        };
+      };
+      /** @description Not a valid API key */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description This key may not read notices */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not read yet */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
