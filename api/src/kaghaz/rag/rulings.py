@@ -101,7 +101,13 @@ async def ruling_notes(
     session: AsyncSession, answer: GroundedAnswer, cited: Sequence[RetrievedChunk]
 ) -> list[RulingNote]:
     """The warnings for an answer, each with the published judgment if it is in the library."""
-    rulings = rulings_on(answer, cited)
+    return await link_rulings(session, rulings_on(answer, cited), answer.language)
+
+
+async def link_rulings(
+    session: AsyncSession, rulings: Sequence[Ruling], language: Language
+) -> list[RulingNote]:
+    """Warnings in the reader's language, linked to the judgment if it is in the library."""
     if not rulings:
         return []
     stmt = select(Document.source_url, Document.id).where(
@@ -113,7 +119,7 @@ async def ruling_notes(
     stored = {row.source_url: row.id for row in await session.execute(stmt)}
     return [
         RulingNote(
-            text=r.text[answer.language],
+            text=r.text[language],
             decided_on=r.decided_on,
             source_url=r.source_url,
             page=r.page,
