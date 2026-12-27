@@ -19,8 +19,14 @@ from kaghaz.db.rls import bind_tenant
 from kaghaz.jobs.queue import JobQueue
 from kaghaz.ml.embedder import Embedder
 from kaghaz.rag.pipeline import Models
+from kaghaz.security.api_keys import KeyHolder, find_holder, note_use
 from kaghaz.security.permissions import Permission, ensure_permission
-from kaghaz.security.ratelimit import RateLimiter
+from kaghaz.security.ratelimit import (
+    LOOKUPS_PER_KEY,
+    WRONG_KEYS_PER_IP,
+    RateLimiter,
+    key_part,
+)
 from kaghaz.security.tokens import decode_access_token, jwt_config
 from kaghaz.storage.files import FileStore
 
@@ -150,3 +156,40 @@ def require(permission: Permission) -> Callable[[Principal], Awaitable[Principal
         return principal
 
     return _check
+
+
+async def get_key_holder(
+    resources: ResourcesDep,
+    limiter: RateLimiterDep,
+    ip: ClientIp,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> KeyHolder:
+    """Authenticate a tenant API key. A user's access token is refused here."""
+    if credentials is None:
+        raise UnauthenticatedError
+    async with resources.sessionmaker() as session:
+        holder = await find_holder(session, credentials.credentials)
+    if holder is None:
+        await limiter.hit("wrong_key", key_part(ip), WRONG_KEYS_PER_IP)
+        raise UnauthenticatedError
+    await limiter.hit("lookup", str(holder.key_id), LOOKUPS_PER_KEY)
+    async with resources.sessionmaker() as session:
+        bind_tenant(session, holder.tenant_id)
+        await note_use(session, holder)
+        await session.commit()
+    return holder
+
+
+KeyHolderDep = Annotated[KeyHolder, Depends(get_key_holder)]
+
+
+async def get_key_session(
+    resources: ResourcesDep, holder: KeyHolderDep
+) -> AsyncIterator[AsyncSession]:
+    """Session scoped to the tenant of the key; RLS applies as for a user."""
+    async with resources.sessionmaker() as session:
+        bind_tenant(session, holder.tenant_id)
+        yield session
+
+
+KeySession = Annotated[AsyncSession, Depends(get_key_session)]
