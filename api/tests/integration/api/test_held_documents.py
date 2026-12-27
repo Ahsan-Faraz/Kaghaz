@@ -140,6 +140,11 @@ async def test_what_only_the_model_suspects_is_held_before_the_letter_is_read(
     assert held["findings"][0]["rule"] == "model_suspects"
     assert held["document_status"] == "quarantined"
     assert notice["error_code"] == "held_for_review"
+    assert held["kind"] == "notice"
+
+    client.post(f"{PATH}/{document_id}/release", headers=account.headers)
+    (waiting,) = client.get("/api/v1/notices", headers=account.headers).json()["items"]
+    assert (waiting["status"], waiting["error_code"]) == ("queued", None)
 
 
 async def test_a_released_letter_is_read_without_asking_again(
