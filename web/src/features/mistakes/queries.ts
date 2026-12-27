@@ -15,15 +15,6 @@ const MESSAGES = {
   422: "The stored law for that tax year doesn't have these words. Copy them exactly as printed, or check the year.",
 };
 
-export const meQuery = queryOptions({
-  queryKey: ["me"],
-  queryFn: async () => {
-    const { data, response } = await api.GET("/api/v1/users/me");
-    if (!data) throw new RequestFailed(response.status);
-    return data;
-  },
-});
-
 export const reportsQuery = queryOptions({
   queryKey: ["reports"],
   queryFn: async () => {

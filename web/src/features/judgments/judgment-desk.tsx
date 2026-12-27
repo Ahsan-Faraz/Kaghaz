@@ -4,8 +4,8 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { PagePanel } from "@/features/citations/page-panel";
-import { meQuery } from "@/features/mistakes/queries";
 import type { Judgment, JudgmentPassage } from "@/lib/api/client";
+import { meQuery } from "@/lib/auth/me";
 import { cn } from "@/lib/utils";
 
 import { AddCase } from "./add-case";

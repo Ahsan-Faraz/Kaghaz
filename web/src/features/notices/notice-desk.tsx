@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { meQuery } from "@/features/mistakes/queries";
+import { meQuery } from "@/lib/auth/me";
 import { longDate } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
@@ -100,6 +100,7 @@ function UploadRow({ upload }: { upload: Upload }) {
 function progress({ file, notice, slow }: Upload): string {
   if (file.status === "quarantined")
     return "Held, because it seems to contain instructions for the AI. Your admin must look at it.";
+  if (file.error_code === "rejected_by_admin") return "Rejected by your admin, so it's never read.";
   if (file.status === "failed") return "This file couldn't be read.";
   if (notice?.status === "failed") return "Kaghaz couldn't read this notice. Open it to try again.";
   if (slow)
