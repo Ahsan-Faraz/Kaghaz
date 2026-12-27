@@ -19,20 +19,26 @@ from kaghaz.db.base import utcnow
 from kaghaz.db.models import Notice
 from kaghaz.jobs.queue import JobQueue
 from kaghaz.modules.audit.service import record
+from kaghaz.modules.chat.schemas import RulingRead
 from kaghaz.modules.notices import repository
 from kaghaz.modules.notices.draft import draft_reply
+from kaghaz.modules.notices.extraction import sections_printed
+from kaghaz.modules.notices.processing import printed_text
 from kaghaz.modules.notices.schemas import (
     DraftReply,
     NoticeContent,
     NoticeCreate,
+    NoticeFields,
     NoticeRead,
     NoticeSummary,
 )
 from kaghaz.privacy.crypto import PiiCipher
 from kaghaz.privacy.pii import unmask
+from kaghaz.rag.rulings import Ruling, link_rulings, rulings_about
 from kaghaz.security.ratelimit import NOTICES_PER_USER, RateLimiter
 
 log = structlog.get_logger(__name__)
+_ORDINANCE = frozenset({"income_tax", "other"})  # the rulings are about this law only
 _PAKISTAN = ZoneInfo("Asia/Karachi")
 _STUCK = timedelta(minutes=45)  # longer than a worker task may run: its worker died
 
@@ -71,7 +77,7 @@ async def request_reading(
         await queue.enqueue_notice(document.id, principal.tenant_id)
     except Exception:  # reason: broker outage; the row stays queued and can be requested again
         log.exception("enqueue_failed", document_id=str(document.id))
-    return NoticeSummary.model_validate(notice)
+    return _summary(notice)
 
 
 async def list_notices(
@@ -79,7 +85,7 @@ async def list_notices(
 ) -> Page[NoticeSummary]:
     """The tenant's notices, newest first."""
     rows = await repository.list_page(session, limit=limit + 1, before=cursor)
-    items = [NoticeSummary.model_validate(r) for r in rows[:limit]]
+    items = [_summary(r) for r in rows[:limit]]
     return Page[NoticeSummary](items=items, next_cursor=items[-1].id if len(rows) > limit else None)
 
 
@@ -87,12 +93,29 @@ async def get_notice(session: AsyncSession, settings: Settings, notice_id: UUID)
     """One notice with the original personal details, for its owner."""
     notice = await _get(session, notice_id)
     content = await _content(session, settings, notice)
-    today = datetime.now(_PAKISTAN).date()
+    rulings = await court_rulings(session, notice_id, content.fields) if content else []
+    notes = await link_rulings(session, rulings, notice.language)  # type: ignore[arg-type]  # reason: database constraint
     return NoticeRead(
-        **NoticeSummary.model_validate(notice).model_dump(),
+        **_summary(notice).model_dump(),
         content=content,
-        days_left=days_left(content.fields.deadline, today=today) if content else None,
+        court_rulings=[RulingRead.model_validate(note) for note in notes],
     )
+
+
+async def court_rulings(
+    session: AsyncSession, notice_id: UUID, fields: NoticeFields
+) -> list[Ruling]:
+    """Rulings on a section of the Income Tax Ordinance that the notice relies on.
+
+    The printed notice is searched too: the model may leave a section out of the form, and a
+    missing warning would mislead.
+    """
+    if fields.law not in _ORDINANCE:
+        return []
+    notice = await _get(session, notice_id)
+    text = printed_text(await repository.printed_lines(session, notice.document_id))
+    named = [f"section {section}" for section in fields.section_invoked]
+    return rulings_about([*named, *sections_printed(text)], [])
 
 
 async def create_draft(
@@ -139,6 +162,21 @@ async def personal_details(
 ) -> dict[str, str]:
     """What each placeholder of a notice stands for. For the owner's screen only."""
     return await _values(session, settings, await _get(session, notice_id))
+
+
+def _summary(notice: Notice) -> NoticeSummary:
+    """The row and the few fields worth showing in a list. None of them is personal."""
+    summary = NoticeSummary.model_validate(notice)
+    if notice.status != NoticeStatus.READY.value or notice.extracted is None:
+        return summary
+    fields = NoticeContent.model_validate_json(json.dumps(notice.extracted)).fields
+    today = datetime.now(_PAKISTAN).date()
+    known = {
+        "notice_type": fields.notice_type,
+        "deadline": fields.deadline,
+        "days_left": days_left(fields.deadline, today=today),
+    }
+    return summary.model_copy(update=known)
 
 
 async def _get(session: AsyncSession, notice_id: UUID) -> Notice:

@@ -111,7 +111,6 @@ async def explain_notice(
     )
     await session.commit()
     fields, today = content.fields, _today()
-    named = [f"section {s}" for s in fields.section_invoked] if fields.law == "income_tax" else []
     return NoticeExplained(
         id=notice_id,
         fields=fields,
@@ -120,7 +119,7 @@ async def explain_notice(
         today=today,
         law_tax_year=content.law_tax_year,
         truncated=content.truncated,
-        court_rulings=_warnings(rulings_about(named, [])),
+        court_rulings=_warnings(await notices.court_rulings(session, notice_id, fields)),
     )
 
 

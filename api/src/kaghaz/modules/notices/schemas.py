@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from kaghaz.core.enums import NoticeStatus, RiskLevel
+from kaghaz.modules.chat.schemas import RulingRead
 from kaghaz.rag.language import Language
 
 Law = Literal["income_tax", "sales_tax", "federal_excise", "customs", "other"]
@@ -133,13 +134,17 @@ class NoticeSummary(BaseModel):
     risk_level: RiskLevel | None
     error_code: str | None
     created_at: datetime
+    # Known once the notice has been read:
+    notice_type: NoticeType | None = None
+    deadline: date | None = None
+    days_left: int | None = None  # negative when the deadline has passed
 
 
 class NoticeRead(NoticeSummary):
     """A notice for the tenant that owns it, with the original personal details."""
 
     content: NoticeContent | None
-    days_left: int | None  # negative when the deadline has passed
+    court_rulings: list[RulingRead]  # to be read first: a section the notice names is void
 
 
 class DraftReply(BaseModel):
