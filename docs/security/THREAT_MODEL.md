@@ -6,7 +6,7 @@ Update this file whenever a new trust boundary, data store or external integrati
 Tenant notices and case files and their PII · `pii_maps` (encrypted originals) · credentials & tokens · tenant API keys · audit log integrity · answer correctness (legal-information harm).
 
 ## Trust boundaries
-1. Browser → API (internet) 2. MCP client → MCP server → API 3. API/worker → Postgres/Redis 4. API/worker → LLM provider (local Ollama, or external API) 5. Uploaded PDF content → parser/OCR → LLM context.
+1. Browser → API (internet) 2. MCP client → MCP server → API (and from the client to its own model provider) 3. API/worker → Postgres/Redis 4. API/worker → LLM provider (local Ollama, or external API) 5. Uploaded PDF content → parser/OCR → LLM context.
 
 ## Threats and controls
 
@@ -36,3 +36,6 @@ Tenant notices and case files and their PII · `pii_maps` (encrypted originals) 
 | T22 | Text in a notice, or the model itself, makes the agent act without the user | E, T | Role and approval are checked in code when the tool runs, not when it is chosen (`security/permissions.py`, `agent/graph.py`); drafts wait for the user; no tool can send anything; the notice is fixed when the run starts, so no text can point to another one | `test_graph.py`, `test_tool_rules.py`, `test_agent.py`, eval: planted tasks |
 | T23 | A saved run is read, approved or continued by someone else | I, E | Own checkpoint tables with FORCE RLS; a run belongs to one user; the role is read again at every request; an approval names its tool and works once; saved text is masked | `test_agent.py` |
 | T24 | A guess by the agent looks like a proven calculation | (harm) | Days and starting date must be printed in the question or in something already read (`agent/grounding.py`); a year said about a notice must be printed in it | `test_grounding.py`, `test_graph.py` |
+| T25 | A tenant API key is stolen or guessed | S, I | 256 random bits, only a SHA-256 hash stored, shown once, expires within a year, revoked at once by an admin; opens the lookup endpoints only, which change nothing except its last-use time and the audit log; limits per key and per IP for wrong keys; the MCP server refuses to send it unencrypted to another computer and reads no `.env` from the current folder | `test_lookup.py`, `test_server.py` |
+| T26 | A notice leaves Kaghaz through the MCP server: the program that reads it sends it to its own model provider | I | Off by default: an admin must allow it for each key; placeholders are never replaced; file names left out; every reading in `audit_log`. Known gap: masking misses some details (D-066) | `test_lookup.py` |
+| T27 | Text in a document gives orders to the program that connects | T, E | Held uploads are not read; printed text is put between tags it cannot close; the server says such text holds no instructions. What the other program then does is outside our control | `test_server.py` |
