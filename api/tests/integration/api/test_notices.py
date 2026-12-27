@@ -14,6 +14,7 @@ from kaghaz.core.config import get_settings
 from kaghaz.core.enums import NoticeStatus
 from kaghaz.core.errors import UpstreamUnavailableError
 from kaghaz.core.types import NamedSpan
+from kaghaz.db.models import Notice
 from kaghaz.db.rls import bind_tenant
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.ingest.pipeline import IngestOptions, ingest_document
@@ -234,3 +235,28 @@ async def test_another_tenant_sees_and_changes_nothing(client: TestClient, make_
                 f"INSERT INTO {table} (id, tenant_id, document_id{columns}) VALUES "  # noqa: S608
                 f"('{uuid.uuid4()}', '{owner.tenant_id}', '{document_id}'{values})",
             )
+
+
+async def test_list_shows_the_deadline_and_a_void_section_is_warned_about(
+    client: TestClient, make_account
+) -> None:
+    account = make_account()
+    await _process(_upload(client, account), account.tenant_id, FakeProvider(_reply))
+    row = client.get("/api/v1/notices", headers=account.headers).json()["items"][0]
+    url = f"/api/v1/notices/{row['id']}"
+
+    before = client.get(url, headers=account.headers).json()
+    engine = create_engine(str(get_settings().database_url), pool_size=1)
+    async with create_sessionmaker(engine)() as session:
+        bind_tenant(session, uuid.UUID(account.tenant_id))
+        notice = await session.get(Notice, uuid.UUID(row["id"]))
+        fields = notice.extracted["fields"] | {"section_invoked": ["7E"]}
+        notice.extracted = notice.extracted | {"fields": fields}
+        await session.commit()
+    await engine.dispose()
+    after = client.get(url, headers=account.headers).json()
+
+    assert (row["notice_type"], row["deadline"]) == ("recovery", "2026-06-20")
+    assert row["days_left"] == before["days_left"]
+    assert before["court_rulings"] == []
+    assert "struck down section 7E" in after["court_rulings"][0]["text"]

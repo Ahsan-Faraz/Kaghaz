@@ -13,10 +13,13 @@ from kaghaz.modules.notices.extraction import (
     assess_risk,
     check_fields,
     dates_in,
+    days_to_reply,
     extract_fields,
+    sections_printed,
 )
 from kaghaz.modules.notices.processing import printed_text
 from kaghaz.modules.notices.schemas import DraftFields, NoticeSummary, NoticeType
+from kaghaz.rag.rulings import rulings_about
 
 pytestmark = pytest.mark.unit
 NOTICE = (
@@ -91,6 +94,28 @@ def test_a_number_of_days_is_counted_from_the_notice_date() -> None:
     assert fields.deadline_counted
 
 
+@pytest.mark.parametrize(
+    ("printed", "days"),
+    [
+        ("Reply within 21 days of the date of this notice.", 21),
+        ("reply in 15 days from the receipt of the letter", 15),
+        ("\u0627\u0633 \u0646\u0648\u0679\u0633 \u06a9\u06cc \u062a\u0627\u0631\u06cc\u062e "
+         "\u0633\u06d2 21 \u062f\u0646 \u06a9\u06d2 \u0627\u0646\u062f\u0631", 21),
+        ("You may appeal within 30 days of the date of the order.", None),
+        ("Pay within 10 days of this notice. Reply within 15 days of this notice.", None),
+    ],
+)  # fmt: skip
+def test_days_the_model_overlooked_are_found_unless_unclear(printed: str, days: int | None) -> None:
+    assert days_to_reply(printed) == days
+    fields = check_fields(_draft(deadline=None), "Date: 05-06-2026. " + printed)
+    assert fields.deadline == (calculate_deadline(date(2026, 6, 5), days) if days else None)
+
+
+def test_a_house_number_is_not_a_section() -> None:
+    assert rulings_about(sections_printed("Plot 7-E, Block 4. Pay under section 137(2)."), []) == []
+    assert rulings_about(sections_printed("tax under sections 122(9) and 7E was"), [])
+
+
 def test_days_left_is_zero_on_the_last_day_and_negative_after() -> None:
     deadline = date(2026, 6, 20)
 
@@ -148,4 +173,5 @@ def test_a_label_and_its_value_are_put_on_one_line() -> None:
 def test_nothing_personal_is_in_a_summary() -> None:
     assert set(NoticeSummary.model_fields) == {
         "id", "document_id", "status", "language", "risk_level", "error_code", "created_at",
+        "notice_type", "deadline", "days_left",
     }  # fmt: skip
