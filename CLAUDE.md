@@ -329,7 +329,7 @@ class NoticeExtraction(BaseModel):
 | 9 | Ask before answering (feature 21) | 16 | done 2026-12-25 for salary and medical allowance questions (right next step for 21 of 21 new questions, none of 137 general ones interrupted, D-070) |
 | 10 | Judgment library (feature 22) | 17 | done 2026-12-25 with 38 published judgments (a right case in the first five for 25 of 26 questions; each firm's own files stay private, D-071, D-072) |
 | 11 | Agent, MCP server, tracing | 10, 11, 12 | milestone 10 done 2026-12-27 (13 of 17 new tasks right, about 2 steps and 33 s each, no draft without approval, D-078, D-079); milestone 11 done 2026-12-28, checked with a real MCP client but not yet in Claude Desktop itself (D-080); tracing built, its Langfuse server not set up (D-074) |
-| 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable; notices page done 2026-12-28 (D-081) |
+| 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable; notices page and held files page done 2026-12-28 (D-081, D-082) |
 
 ---
 

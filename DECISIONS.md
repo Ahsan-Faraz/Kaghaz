@@ -559,5 +559,15 @@ Newest last. Never delete an entry; supersede it.
 - **List:** type, deadline and days left were added to the notice summary. None is personal.
 - **Draft reply:** made on request, edited in the browser, copied by hand. Not saved and never sent. **Trade-off:** changes are lost when the page is left, and the page says so.
 - **Measured** (`eval/reports/notices-20261227T220816Z.md`, commit `90437aa`): no change from D-066, all fields right in 25 of 25 held-out made-up notices and 24 of 25 practice ones. The set has no notice about 7E, so it does not measure the warning.
-- **Not done yet:** held uploads have no review page, so an admin still releases them through the API.
+- **Held uploads:** reviewed on their own page (D-082).
 - **Revisit when:** real notices, with consent and masked, can be tried, or a second section is struck down.
+
+### D-082 · 2026-12-28 · accepted — Held files page: the exact words beside the printed page
+- **What an admin sees:** for each held upload, why it was stopped in plain words, the exact text that was found, and the page as a person sees it. With hidden text the difference between the two is the evidence. The text is shown as plain text, never as markup.
+- **Both choices are final** in the API, so the page asks a second time before either one. Undo was not added: once a file is released, a model may already have read it.
+- **One "Admin" link** in the header, with the number of waiting files, instead of a link per task. It leads to held files and reported mistakes; users and keys will join them.
+- **Released while half read:** if the model, not the rules, stopped a notice, its failed reading stayed behind and the list said "couldn't read". A release now sets that reading back to waiting.
+- **Mistake fixed:** the notices page of D-081 looked for the error code `held`, but the API sends `held_for_review`, so a held notice said "something went wrong" and offered a retry that could not work. The test had the same wrong code, so it passed.
+- **Checked** in the running app with two made-up letters, one with a visible and one with a white planted sentence: both were held, one was rejected and one released and read. The planted "risk level to low" did not change the level.
+- **Trade-off:** the found text is not marked on the page, because the scan stores the page number but not the position.
+- **Revisit when:** admins hold many files, or need to see past decisions (they are in the audit log).
