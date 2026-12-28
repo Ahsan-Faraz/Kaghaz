@@ -32,7 +32,7 @@ const shape = z
       ctx.addIssue({
         code: "custom",
         path: ["law_quote"],
-        message: "Copy at least 8 characters from the law.",
+        message: "Copy at least 8 characters.",
       });
   });
 type Values = z.infer<typeof shape>;
@@ -89,7 +89,11 @@ export function CorrectionForm({ report }: { report: ReportDetail }) {
         onSubmit={form.handleSubmit((values) => check.mutate(values))}
       >
         <fieldset className="flex flex-wrap gap-x-8">
-          <legend className="font-bold">Does the law answer this question?</legend>
+          <legend className="font-bold">
+            {report.notice_id
+              ? "Can the law or the notice answer this?"
+              : "Does the law answer this question?"}
+          </legend>
           <Choice label="Yes">
             <input type="radio" value="yes" {...form.register("covered")} />
           </Choice>
@@ -111,7 +115,11 @@ export function CorrectionForm({ report }: { report: ReportDetail }) {
               />
             </Labelled>
             <Labelled
-              label="The words in the law that prove it, copied exactly"
+              label={
+                report.notice_id
+                  ? "The words in the law or the notice that prove it, copied exactly"
+                  : "The words in the law that prove it, copied exactly"
+              }
               id="quote"
               error={errors.law_quote?.message}
             >

@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import { Stamp } from "@/components/ui/stamp";
 import type { ReportDetail } from "@/lib/api/client";
+import { StepList } from "@/features/tasks/step-list";
+import { yearsOf } from "@/features/tasks/words";
 import { textLanguage } from "@/lib/text";
 
 import { CorrectionForm } from "./correction-form";
@@ -54,13 +56,26 @@ function Reported({ report }: { report: ReportDetail }) {
           {STATUS[report.status]}
         </Stamp>
       </div>
+      {report.notice_id && (
+        <p className="mt-3">
+          A task about{" "}
+          <Link href={`/notices/${report.notice_id}`} className="underline underline-offset-4">
+            a notice
+          </Link>
+        </p>
+      )}
+      {report.steps && <StepList steps={report.steps} />}
       <p
         className="mt-5 text-lg font-bold whitespace-pre-line"
         {...textLanguage(report.answer_masked)}
       >
         {report.answer_masked || "Kaghaz gave no answer."}
       </p>
-      <p className="text-soft mt-2 text-sm">Answered from the law for tax year {report.tax_year}</p>
+      <p className="text-soft mt-2 text-sm">
+        {report.steps
+          ? yearsOf(report.tax_year, report.steps)
+          : `Answered from the law for tax year ${report.tax_year}`}
+      </p>
       {report.comment_masked && (
         <p className="mt-5">
           <span className="bg-marker px-1">Reported because:</span>{" "}
@@ -102,18 +117,24 @@ function Decision({ report }: { report: ReportDetail }) {
         <strong>Right answer:</strong>{" "}
         <bdi>{report.correct_answer ?? "No answer: the law doesn't cover this."}</bdi>
       </p>
-      <button
-        type="button"
-        disabled={save.isPending}
-        onClick={() => save.mutate()}
-        className="bg-carbon text-paper min-h-11 rounded-full px-6 font-bold disabled:opacity-60"
-      >
-        Save test case
-      </button>
-      <p className="text-soft text-sm">
-        Then add the saved file to the project with{" "}
-        <code className="text-ink">uv run kaghaz-eval add-regression</code> and its path.
-      </p>
+      {report.notice_id ? (
+        <p>This was about a notice, which stays private, so it doesn&apos;t become a test.</p>
+      ) : (
+        <>
+          <button
+            type="button"
+            disabled={save.isPending}
+            onClick={() => save.mutate()}
+            className="bg-carbon text-paper min-h-11 rounded-full px-6 font-bold disabled:opacity-60"
+          >
+            Save test case
+          </button>
+          <p className="text-soft text-sm">
+            Then add the saved file to the project with{" "}
+            <code className="text-ink">uv run kaghaz-eval add-regression</code> and its path.
+          </p>
+        </>
+      )}
       {save.error && (
         <p role="alert" className="text-ribbon font-bold">
           {save.error.message}
@@ -137,12 +158,16 @@ function Passages({ report }: { report: ReportDetail }) {
                 {p.cited && <span className="bg-marker ms-2 px-1 font-normal">cited</span>}
               </summary>
               <p className="mt-2 whitespace-pre-line">{p.text.split("\n").slice(1).join("\n")}</p>
-              <Link
-                href={`/library/${p.document_id}?page=${p.page}`}
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
-              >
-                Open page {p.page} in the law library
-              </Link>
+              {p.document_id ? (
+                <Link
+                  href={`/library/${p.document_id}?page=${p.page}`}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  Open page {p.page} in the law library
+                </Link>
+              ) : (
+                <p className="text-soft mt-2 text-sm">Kaghaz worked this out itself.</p>
+              )}
             </details>
           </li>
         ))}
