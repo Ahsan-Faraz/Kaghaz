@@ -60,8 +60,8 @@ class AgentCase(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    id: str = Field(pattern=r"^(dev|holdout)-[a-z-]+$")
-    split: Literal["dev", "holdout"]
+    id: str = Field(pattern=r"^(dev|holdout|compare)-[a-z-]+$")
+    split: Literal["dev", "holdout", "compare"]
     language: Language
     question: str
     notice: str | None  # id of a made-up notice
@@ -242,7 +242,7 @@ def write_agent_report(
 ) -> Path:
     """Write ``agent-<time>.json`` and ``.md``; returns the Markdown file."""
     stem = out_dir / f"agent-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
-    groups = {s: [r for r in results if r.case.split == s] for s in ("dev", "holdout")}
+    groups = {s: [r for r in results if r.case.split == s] for s in ("dev", "holdout", "compare")}
     groups = {name: rows for name, rows in groups.items() if rows}
     report = {
         "git_sha": git_sha,
@@ -308,7 +308,8 @@ def _markdown(groups: dict[str, list[AgentResult]], git_sha: str, model: str) ->
         "",
         f"Commit {git_sha}, model {model}, prompts agent_decide.v{DECIDE_VERSION} and "
         f"agent_answer.v{ANSWER_VERSION}. The prompts were written while looking at `dev`; "
-        "`holdout` is for measuring. The tasks were written by the author and not reviewed by a "
+        "`holdout` and `compare` are for measuring; the fixes of D-086 were made after reading the "
+        "failures in `holdout`. The tasks were written by the author and not reviewed by a "
         "tax professional. The notices are made up and given as already read. Cost is what a "
         "small API model would charge; the local model costs nothing.",
         "",

@@ -313,7 +313,7 @@ _GENERAL_SETS = (
 @app.command()
 def asking(
     git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
-    split: Annotated[str, typer.Option(help="dev, or all for a report.")] = "dev",
+    split: Annotated[str, typer.Option(help="dev, holdout, compare, or all for a report.")] = "dev",
     out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
 ) -> None:
     """Measure whether the right missing fact is asked for, and only when needed."""
@@ -348,7 +348,7 @@ def asking(
 @app.command()
 def agent(
     git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
-    split: Annotated[str, typer.Option(help="dev, or all for a report.")] = "dev",
+    split: Annotated[str, typer.Option(help="dev, holdout, compare, or all for a report.")] = "dev",
     only: Annotated[str, typer.Option(help="Only tasks whose id contains this.")] = "",
     out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
 ) -> None:
