@@ -20,6 +20,9 @@ from kaghaz.security.permissions import Tool
 
 pytestmark = pytest.mark.unit
 READ_NOTICE = {"tool": "extract_notice"}
+COMPARE = {
+    "tool": "compare_versions", "law": "income_tax", "section": "5", "year_a": 2026, "year_b": 2027,
+}  # fmt: skip
 DRAFT = {"tool": "draft_reply"}
 FINISH = {"tool": "finish"}
 
@@ -51,6 +54,14 @@ class _Law(LawTools):
             return await self.found(asked, year=year)
         return ToolResult(f"found {asked.query}", [_passage(f"The {asked.query} is nine percent.")])
 
+    async def compare_versions(self, asked) -> ToolResult:
+        source = _passage("The text is the same.")
+        same = {
+            "chunk_id": str(source.chunk_id), "section": asked.section,
+            "law": "Income Tax Ordinance", "years": [asked.year_a, asked.year_b],
+        }  # fmt: skip
+        return ToolResult(source.text, [source], unchanged=same)
+
 
 class _Notice:
     def __init__(self) -> None:
@@ -75,7 +86,7 @@ class _Run:
         self.settled, self.decisions = [], 0
         self.choose, self.law, self.notice = choose, _Law(), _Notice()
         self.fact, self.claim = "stated", "The levy rate is nine percent."
-        self.reply_wanted = False
+        self.reply_wanted, self.insufficient, self.language = False, False, "en"
         self.provider = FakeProvider(self._respond)
         limits = Limits(**({"max_steps": 8, "max_cost_usd": 1.0} | limits))
         llm = LLM(self.provider, timeout_seconds=5)
@@ -105,12 +116,20 @@ class _Run:
             return json.dumps({"verdicts": [opinion]})
         claim = {"text": self.claim, "citations": [1]}
         return json.dumps(
-            {"claims": [claim], "insufficient_evidence": False, "clarifying_question": None}
+            {
+                "claims": [claim],
+                "insufficient_evidence": self.insufficient,
+                "clarifying_question": None,
+            }
         )
 
     async def go(self, given=None) -> dict:
         first = first_state(
-            "What is the levy rate?", language="en", tax_year=2027, assumed=True, years=[]
+            "What is the levy rate?",
+            language=self.language,
+            tax_year=2027,
+            assumed=True,
+            years=[2026, 2027],
         )
         return await self.agent.ainvoke(given or first, self.config)
 
@@ -334,3 +353,44 @@ def test_every_tool_is_offered_to_a_consultant_with_a_notice() -> None:
 
     assert box.offered() == list(Tool)
     assert not {Tool.EXTRACT_NOTICE, Tool.DRAFT_REPLY} & set(bare.offered())
+
+
+@pytest.mark.parametrize(
+    ("language", "said"),
+    [("en", "is the same"), ("ur", "کوئی تبدیلی نہیں"), ("roman_ur", "same hai")],
+)
+async def test_unchanged_section_is_said_by_code_in_the_users_language(language, said) -> None:
+    run = _Run(_then_finish(COMPARE))
+    run.language, run.insufficient, run.fact = (
+        language,
+        True,
+        "not_stated",
+    )  # the model would refuse
+
+    state = await run.go()
+
+    [claim] = state["answer"]["claims"]
+    assert said in claim["text"]
+    assert "2026" in claim["text"]
+    assert claim["citations"] == [1]
+    assert state["answer"]["refusal"] is None
+
+
+async def test_model_still_writes_when_something_else_was_found_too() -> None:
+    run = _Run(_then_finish(_search(1), COMPARE))
+
+    state = await run.go()
+
+    assert [c["text"] for c in state["answer"]["claims"]] == ["The levy rate is nine percent."]
+
+
+@pytest.mark.parametrize(("insufficient", "fact"), [(True, "stated"), (False, "not_stated")])
+async def test_unchanged_section_is_not_lost_when_the_model_refuses(insufficient, fact) -> None:
+    run = _Run(_then_finish(_search(1), COMPARE))
+    run.insufficient, run.fact = insufficient, fact
+
+    state = await run.go()
+
+    [claim] = state["answer"]["claims"]
+    assert "section 5" in claim["text"]
+    assert claim["citations"] == [2]

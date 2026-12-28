@@ -38,11 +38,16 @@ def _tools() -> LawTools:
     return LawTools(_Session(), None, None, date(2026, 6, 10))
 
 
-def _editions(monkeypatch: pytest.MonkeyPatch, by_year: dict[int, list[str]]) -> None:
-    async def parts(_session, _law, _section, *, year, limit) -> list[RetrievedChunk]:
-        return [_part(body) for body in by_year.get(year.value, [])]
+def _editions(monkeypatch: pytest.MonkeyPatch, by_year: dict[int, list[str]]) -> list[str]:
+    """Store made-up editions; returns the list of sections that get asked for."""
+    asked = []
+
+    async def parts(_session, _law, section, *, year, limit) -> list[RetrievedChunk]:
+        asked.append(section)
+        return [_part(body) for body in by_year.get(year.value, [])][:limit]
 
     monkeypatch.setattr(law_tools, "get_section_parts", parts)
+    return asked
 
 
 async def test_comparison_names_what_changed_in_each_year(monkeypatch) -> None:
@@ -87,6 +92,77 @@ async def test_spacing_and_capitals_are_not_a_change(monkeypatch) -> None:
     result = await _tools().compare_versions(ASK)
 
     assert result.summary.endswith("is the same in tax years 2025 and 2026.")
+
+
+async def test_change_far_into_a_long_section_is_found(monkeypatch) -> None:
+    asked = _editions(
+        monkeypatch,
+        {year: [*["Same text."] * 71, f"The fee is {year - 2000}."] for year in (2025, 2026)},
+    )
+
+    result = await _tools().compare_versions(ASK)
+
+    assert 'The fee is 26."' in result.summary
+    assert result.unchanged is None
+    assert asked == ["5", "5"]
+
+
+async def test_section_too_long_to_read_whole_is_not_called_the_same(monkeypatch) -> None:
+    _editions(monkeypatch, {year: ["Same text."] * 101 for year in (2025, 2026)})
+
+    result = await _tools().compare_versions(ASK)
+
+    assert not result.ok
+    assert "too long to compare" in result.summary
+    assert result.sources == []
+
+
+async def test_subsection_is_compared_within_its_whole_section(monkeypatch) -> None:
+    asked = _editions(monkeypatch, {2025: ["(1) One.", "(2) Two."], 2026: ["(1) One.", "(2) Ten."]})
+
+    result = await _tools().compare_versions(ASK.model_copy(update={"section": "5(1)"}))
+
+    assert asked == ["5", "5"]
+    assert result.summary.startswith("Changes in section 5 of the Income Tax Ordinance")
+
+
+async def test_same_text_is_marked_so_no_model_has_to_judge_it(monkeypatch) -> None:
+    _editions(monkeypatch, {2025: ["Tax is due."], 2026: ["Tax is due."]})
+
+    result = await _tools().compare_versions(ASK)
+
+    assert result.unchanged == {
+        "chunk_id": str(result.sources[0].chunk_id),
+        "section": "5",
+        "law": "Income Tax Ordinance",
+        "years": [2025, 2026],
+    }
+
+
+async def test_moved_footnote_number_is_not_a_change(monkeypatch) -> None:
+    _editions(
+        monkeypatch,
+        {
+            2025: ["Tax is due. 300(5) The Board may act."],
+            2026: ["Tax is due. 315(5) The Board may act."],
+        },
+    )
+
+    assert (await _tools().compare_versions(ASK)).unchanged
+
+
+async def test_changed_reference_to_another_section_is_a_change(monkeypatch) -> None:
+    _editions(
+        monkeypatch,
+        {
+            2025: ["Notice under section 122(9) is due."],
+            2026: ["Notice under section 124(9) is due."],
+        },
+    )
+
+    result = await _tools().compare_versions(ASK)
+
+    assert "124(9)" in result.summary
 
 
 async def test_missing_edition_is_said_not_guessed(monkeypatch) -> None:
