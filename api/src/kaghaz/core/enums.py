@@ -65,7 +65,7 @@ class ToolOutcome(StrEnum):
 class FailedStage(StrEnum):
     """Which stage made an answer wrong (CLAUDE.md section 15)."""
 
-    SOURCE_DATA = "source_data"  # the stored law is missing or misread
+    SOURCE_DATA = "source_data"  # the stored law or notice is missing or misread
     SEARCH = "search"  # the right passage was not found
     TAX_YEAR = "tax_year"  # the wrong edition was used
     WRITING = "writing"  # the right passage was found, the answer is still wrong

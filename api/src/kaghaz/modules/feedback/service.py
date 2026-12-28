@@ -8,17 +8,27 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kaghaz.core.enums import AuditAction, ReportStatus
+from kaghaz.agent.state import years_asked
+from kaghaz.core.enums import AuditAction, ReportStatus, ToolOutcome
 from kaghaz.core.errors import ConflictError, NotFoundError, ValidationFailedError
 from kaghaz.core.pagination import Page
 from kaghaz.core.principal import Principal
 from kaghaz.core.types import TaxYear
 from kaghaz.db.base import utcnow
 from kaghaz.db.models import AnswerFeedback
+from kaghaz.modules.agent.finished import get_finished
+from kaghaz.modules.agent.notice_tools import describe_notice
 from kaghaz.modules.audit.service import record
-from kaghaz.modules.chat.recent import RecentAnswers
+from kaghaz.modules.chat.recent import RecentAnswer, RecentAnswers
 from kaghaz.modules.feedback import repository
-from kaghaz.modules.feedback.cause import Evidence, find_quote, suggest_cause, was_shown
+from kaghaz.modules.feedback.cause import (
+    Evidence,
+    find_quote,
+    suggest_cause,
+    suggest_notice_cause,
+    was_compared,
+    was_shown,
+)
 from kaghaz.modules.feedback.schemas import (
     CauseRead,
     ConfirmCreate,
@@ -29,7 +39,9 @@ from kaghaz.modules.feedback.schemas import (
     ReportRead,
     TestCaseRead,
 )
+from kaghaz.modules.notices.service import get_masked
 from kaghaz.privacy.pii import mask_identifiers
+from kaghaz.security.permissions import Tool
 from kaghaz.security.ratelimit import REPORTS_PER_USER, RateLimiter
 
 _PLACE = ("section", "schedule", "part", "division")
@@ -41,6 +53,7 @@ class _Place:
 
     title: str
     passage: dict[str, str]
+    given: bool  # the model was given this passage, or code compared the section
 
 
 async def report(
@@ -51,19 +64,18 @@ async def report(
     recent: RecentAnswers,
     limiter: RateLimiter,
 ) -> ReportCreated:
-    """Save an answer the caller got within the last day as wrong.
+    """Save an answer of the caller as wrong: a recent one, or that of a finished task.
 
     Raises:
         NotFoundError: The answer is too old, or someone else's.
-        ConflictError: It was already reported.
+        ConflictError: It was already reported, or the task has no answer yet.
     """
     await limiter.hit("report", str(principal.user_id), REPORTS_PER_USER)
-    answer = await recent.find(principal, data.answer_id)
-    if answer is None:
-        raise NotFoundError("This answer is more than a day old. Ask again, then report it.")
+    run = await get_finished(session, principal, data.run_id) if data.run_id else None
+    answer = run.answer if run else await _recent(recent, principal, data.answer_id)
     row = AnswerFeedback(
         tenant_id=principal.tenant_id,
-        answer_id=data.answer_id,
+        answer_id=data.run_id or data.answer_id,
         reported_by=principal.user_id,
         question_masked=answer.question,
         answer_masked=answer.answer,
@@ -72,6 +84,8 @@ async def report(
         tax_year=answer.tax_year,
         refusal=answer.refusal.value if answer.refusal else None,
         passages=[p.model_dump(mode="json") for p in answer.passages],
+        steps=[s.model_dump(mode="json") for s in run.steps] if run else None,
+        notice_id=run.notice_id if run else None,
     )
     repository.add(session, row)
     try:
@@ -112,10 +126,11 @@ async def confirm(
     Raises:
         ConflictError: The report was already reviewed.
         ValidationFailedError: The words are not in the stored law, so no test can check them.
+            A task about a notice makes no test, so there the words may come from the notice.
     """
     row = await _get_new(session, report_id)
     suggested, places = await _examine(session, row, data)
-    if not places and not data.should_refuse:
+    if not places and not data.should_refuse and not row.notice_id:
         raise ValidationFailedError(
             "These words aren't in the stored law for that tax year. Fix the stored law first, "
             "or copy the words exactly as printed."
@@ -124,7 +139,8 @@ async def confirm(
     row.suggested_cause = suggested.cause.value
     row.confirmed_cause = data.cause.value
     row.correct_answer = mask_identifiers(data.correct_answer) if data.correct_answer else None
-    row.test_case = _test_case(row, data, places)
+    # A notice is private, and without it the task cannot be run again.
+    row.test_case = None if row.notice_id else _test_case(row, data, places)
     _close(row, principal)
     _audit(session, principal, AuditAction.REPORT_CONFIRMED, row.id)
     await session.commit()
@@ -144,6 +160,8 @@ async def reject(session: AsyncSession, principal: Principal, report_id: UUID) -
 async def promote(session: AsyncSession, principal: Principal, report_id: UUID) -> TestCaseRead:
     """Hand out the test case of a confirmed report. A person adds it to the repository."""
     row = await _get(session, report_id, for_update=True)
+    if row.notice_id:
+        raise ConflictError("A notice is private, so a mistake about one makes no test case.")
     if row.test_case is None:
         raise ConflictError("Confirm the mistake first.")
     if row.status == ReportStatus.CONFIRMED.value:
@@ -152,6 +170,15 @@ async def promote(session: AsyncSession, principal: Principal, report_id: UUID) 
     case = TestCaseRead(case=row.test_case)
     await session.commit()
     return case
+
+
+async def _recent(
+    recent: RecentAnswers, principal: Principal, answer_id: UUID | None
+) -> RecentAnswer:
+    answer = await recent.find(principal, answer_id) if answer_id else None
+    if answer is None:
+        raise NotFoundError("This answer is more than a day old. Ask again, then report it.")
+    return answer
 
 
 async def _get(
@@ -175,20 +202,49 @@ async def _examine(
 ) -> tuple[CauseRead, list[_Place]]:
     """The likely cause, and where the proving words are in the stored law."""
     seen = [p["text"] for p in row.passages]
-    places = await _locate(session, data, seen) if data.law_quote else []
+    compared = _done(row, Tool.COMPARE_VERSIONS)
+    places = await _locate(session, data, seen, compared) if data.law_quote else []
+    if row.notice_id and data.law_quote and not places:
+        return await _examine_notice(session, row, row.notice_id, data.law_quote), []
     cause, reason = suggest_cause(
         Evidence(
-            used_year=row.tax_year,
+            used_years=frozenset({row.tax_year, *years_asked(_done(row))}),
             right_year=data.tax_year,
             should_refuse=data.should_refuse,
             in_right_edition=bool(places),
-            was_found=data.law_quote is not None and was_shown(seen, data.law_quote),
+            was_found=any(place.given for place in places),
         )
     )
     return CauseRead(cause=cause, reason=reason, found_in=[p.title for p in places]), places
 
 
-async def _locate(session: AsyncSession, data: Correction, seen: list[str]) -> list[_Place]:
+async def _examine_notice(
+    session: AsyncSession, row: AnswerFeedback, notice_id: UUID, quote: str
+) -> CauseRead:
+    """The likely cause when the proving words come from the notice, not from the law."""
+    try:
+        reading = describe_notice(await get_masked(session, notice_id))
+    except ConflictError:  # it is being read again
+        reading = ""
+    in_reading = was_shown([reading], quote)
+    cause, reason = suggest_notice_cause(
+        in_reading=in_reading, was_read=bool(_done(row, Tool.EXTRACT_NOTICE))
+    )
+    return CauseRead(cause=cause, reason=reason, found_in=["The notice"] if in_reading else [])
+
+
+def _done(row: AnswerFeedback, tool: Tool | None = None) -> list[dict[str, Any]]:
+    """The arguments of the steps that succeeded."""
+    return [
+        step["arguments"]
+        for step in row.steps or []
+        if step["outcome"] == ToolOutcome.DONE.value and tool in {None, step["tool"]}
+    ]
+
+
+async def _locate(
+    session: AsyncSession, data: Correction, seen: list[str], compared: list[dict[str, Any]]
+) -> list[_Place]:
     """Every place in the right edition that says the words.
 
     The law repeats itself (the same rate for residents and non-residents), so places the model
@@ -202,8 +258,12 @@ async def _locate(session: AsyncSession, data: Correction, seen: list[str]) -> l
             place = {k: chunk.hierarchy[k] for k in _PLACE if k in chunk.hierarchy}
             # Without "(amended up to ...)": the test must hold for later editions too.
             law = re.sub(r"\s*\(.*$", "", title)
-            found = _Place(chunk.text.partition("\n")[0], {"law": law, **place, "contains": words})
-            (given if chunk.text in seen else others).setdefault(str({"law": law, **place}), found)
+            known = chunk.text in seen or was_compared(
+                compared, title=title, section=None if "schedule" in place else place.get("section")
+            )
+            passage = {"law": law, **place, "contains": words}
+            found = _Place(chunk.text.partition("\n")[0], passage, known)
+            (given if known else others).setdefault(str({"law": law, **place}), found)
     return list((given or others).values())
 
 
@@ -211,6 +271,7 @@ def _test_case(row: AnswerFeedback, data: ConfirmCreate, places: list[_Place]) -
     """The report in the shape of ``kaghaz_eval.schemas.GoldenCase``."""
     return {
         "id": f"report-{row.id.hex[-12:]}",
+        "asked_as": "question" if row.steps is None else "task",
         "question": row.question_masked,
         "language": row.language,
         "tax_year": data.tax_year,

@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from kaghaz.core.enums import FailedStage, ReportStatus
+from kaghaz.modules.agent.schemas import StepTaken
 from kaghaz.modules.chat.recent import SeenPassage
 from kaghaz.rag.language import Language
 from kaghaz.rag.schemas import RefusalReason
@@ -16,12 +17,19 @@ Quote = Annotated[str, StringConstraints(strip_whitespace=True, min_length=8, ma
 
 
 class ReportCreate(BaseModel):
-    """Report a recent answer as wrong."""
+    """Report a recent answer, or the answer of a task, as wrong."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    answer_id: UUID
+    answer_id: UUID | None = None
+    run_id: UUID | None = None
     comment: Text | None = None
+
+    @model_validator(mode="after")
+    def _one_answer(self) -> Self:
+        if (self.answer_id is None) == (self.run_id is None):
+            raise ValueError("give either answer_id or run_id")
+        return self
 
 
 class ReportCreated(BaseModel):
@@ -39,7 +47,7 @@ class Correction(BaseModel):
 
     should_refuse: bool = False  # the law does not cover the question
     correct_answer: Text | None = None
-    law_quote: Quote | None = None  # copied from the printed law
+    law_quote: Quote | None = None  # copied from the printed law, or from the notice
     tax_year: int = Field(ge=1980, le=2100)
 
     @model_validator(mode="after")
@@ -59,7 +67,7 @@ class CauseRead(BaseModel):
 
     cause: FailedStage
     reason: str
-    found_in: list[str]  # places in the stored law that say the quoted words
+    found_in: list[str]  # places in the stored law, or the notice, that say the quoted words
 
 
 class ConfirmCreate(Correction):
@@ -85,6 +93,7 @@ class ReportRead(BaseModel):
     suggested_cause: FailedStage | None
     confirmed_cause: FailedStage | None
     correct_answer: str | None
+    notice_id: UUID | None  # a task about a notice; such a mistake makes no test case
     created_at: datetime
 
 
@@ -92,6 +101,7 @@ class ReportDetail(ReportRead):
     """A report with the passages the answer was written from."""
 
     passages: list[SeenPassage]
+    steps: list[StepTaken] | None  # what the agent did; None for an answer on the Ask page
 
 
 class TestCaseRead(BaseModel):

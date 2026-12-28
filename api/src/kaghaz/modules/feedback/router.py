@@ -34,8 +34,8 @@ Reviewer = Annotated[Principal, Depends(require(Permission.FEEDBACK_REVIEW))]
     status_code=status.HTTP_201_CREATED,
     summary="Report a wrong answer",
     responses={
-        404: {"description": "Answer too old"},
-        409: {"description": "Already reported"},
+        404: {"description": "Answer too old, or no such task"},
+        409: {"description": "Already reported, or the task has no answer yet"},
         429: {"description": "Too many reports"},
     },
 )
@@ -46,7 +46,7 @@ async def report(
     resources: ResourcesDep,
     limiter: RateLimiterDep,
 ) -> ReportCreated:
-    """Saves the masked question, the answer and the passages behind it for review."""
+    """Saves the masked question, the answer, its passages and a task's steps for review."""
     recent = RecentAnswers(resources.redis)
     return await service.report(session, principal, data, recent=recent, limiter=limiter)
 
