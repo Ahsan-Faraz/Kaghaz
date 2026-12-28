@@ -26,6 +26,7 @@ from kaghaz.agent.state import AgentState, ToolCallRecord, load_sources
 from kaghaz.core.config import Settings
 from kaghaz.core.enums import AgentStatus, AuditAction, ToolOutcome
 from kaghaz.core.errors import ConflictError, ForbiddenError, NotFoundError
+from kaghaz.core.pagination import Page
 from kaghaz.core.principal import Principal
 from kaghaz.core.trace import Sink, record, step
 from kaghaz.core.types import TaxYear
@@ -38,6 +39,7 @@ from kaghaz.modules.agent.schemas import (
     RunCreate,
     RunRead,
     RunSourceRead,
+    RunSummary,
     StepRead,
     StoredResult,
 )
@@ -200,6 +202,17 @@ async def work(
             await saver.adelete_thread(str(run_id))
     async with office.open_session() as session:
         return await get_run(session, principal, office.settings, run_id)
+
+
+async def list_runs(
+    session: AsyncSession, principal: Principal, *, limit: int, cursor: UUID | None
+) -> Page[RunSummary]:
+    """The user's own runs, newest first."""
+    rows = await repository.list_page(
+        session, user_id=principal.user_id, limit=limit + 1, before=cursor
+    )
+    items = [RunSummary.model_validate(row) for row in rows[:limit]]
+    return Page[RunSummary](items=items, next_cursor=items[-1].id if len(rows) > limit else None)
 
 
 async def get_run(

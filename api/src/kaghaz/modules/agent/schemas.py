@@ -83,6 +83,18 @@ class RunAnswerRead(BaseModel):
     clarifying_question: str | None
 
 
+class RunSummary(BaseModel):
+    """An agent run in a list. The question is masked."""
+
+    model_config = ConfigDict(frozen=True, from_attributes=True)
+
+    id: UUID
+    question: str
+    notice_id: UUID | None
+    status: AgentStatus
+    created_at: datetime
+
+
 class RunRead(BaseModel):
     """An agent run as its owner sees it."""
 

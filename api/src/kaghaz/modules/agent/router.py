@@ -10,11 +10,12 @@ from typing import Annotated
 from uuid import UUID
 
 import structlog
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from kaghaz.core.errors import KaghazError
+from kaghaz.core.pagination import MAX_PAGE_SIZE, Page
 from kaghaz.core.principal import Principal
 from kaghaz.http.deps import (
     ModelsDep,
@@ -26,7 +27,7 @@ from kaghaz.http.deps import (
     require,
 )
 from kaghaz.modules.agent import service
-from kaghaz.modules.agent.schemas import ApprovalCreate, RunCreate, RunRead, StepRead
+from kaghaz.modules.agent.schemas import ApprovalCreate, RunCreate, RunRead, RunSummary, StepRead
 from kaghaz.modules.agent.service import Office
 from kaghaz.security.permissions import Permission
 
@@ -113,6 +114,17 @@ async def continue_run(
     """Goes on after the last finished step."""
     await service.take_interrupted(session, office.principal, run_id, limiter=limiter)
     return _stream(office, run_id)
+
+
+@router.get("", response_model=Page[RunSummary], summary="List your runs")
+async def list_runs(
+    principal: Runner,
+    session: TenantSession,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = 50,
+    cursor: UUID | None = None,
+) -> Page[RunSummary]:
+    """Newest first. Colleagues' runs are not in it."""
+    return await service.list_runs(session, principal, limit=limit, cursor=cursor)
 
 
 @router.get(

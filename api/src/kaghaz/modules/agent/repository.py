@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
 
 from kaghaz.core.enums import AgentStatus
 from kaghaz.db.base import utcnow
@@ -19,6 +20,22 @@ async def get(session: AsyncSession, run_id: UUID, *, user_id: UUID) -> AgentRun
         .execution_options(populate_existing=True)
     )
     return (await session.scalars(stmt)).first()
+
+
+async def list_page(
+    session: AsyncSession, *, user_id: UUID, limit: int, before: UUID | None
+) -> list[AgentRun]:
+    """This user's runs, newest first (UUIDv7 ids are time-ordered)."""
+    stmt = (
+        select(AgentRun)
+        .where(AgentRun.user_id == user_id)
+        .options(defer(AgentRun.result))
+        .order_by(AgentRun.id.desc())
+        .limit(limit)
+    )
+    if before is not None:
+        stmt = stmt.where(AgentRun.id < before)
+    return list((await session.scalars(stmt)).all())
 
 
 async def claim_waiting(session: AsyncSession, run_id: UUID, *, user_id: UUID, tool: str) -> bool:
