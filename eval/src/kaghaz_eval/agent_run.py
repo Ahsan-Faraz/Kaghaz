@@ -29,7 +29,7 @@ from kaghaz.agent.graph import (
     first_state,
 )
 from kaghaz.agent.law_tools import LawTools
-from kaghaz.agent.state import ToolCallRecord
+from kaghaz.agent.state import AgentState, ToolCallRecord
 from kaghaz.agent.tools import ToolResult
 from kaghaz.core.enums import Role
 from kaghaz.core.types import TaxYear
@@ -200,22 +200,8 @@ async def run_agent_case(
 
     law = LawTools(session, models, options, today=TODAY)
     box = Toolbox(case.role, models.llm, law, notice, limits, settled)
-    agent = build_agent(box, InMemorySaver())
-    year = choose_tax_year(case.question, today=TODAY)
-    given: Any = first_state(  # reason: a state or a command
-        case.question,
-        language=detect_language(case.question),
-        tax_year=year.year.value,
-        assumed=year.assumed,
-        years=[y.value for y in find_tax_years(case.question, today=TODAY)],
-    )
-    started, asked = perf_counter(), 0
-    while True:
-        state = await agent.ainvoke(given, {"configurable": {"thread_id": case.id}})
-        if "__interrupt__" not in state:
-            break
-        asked += 1
-        given = Command(resume=case.reply is True)
+    started = perf_counter()
+    state, asked = await run_to_end(box, case.question, approve=case.reply is True)
     answer = state["answer"] or {"claims": [], "refusal": "stopped"}
     return AgentResult(
         case=case,
@@ -229,6 +215,26 @@ async def run_agent_case(
         cost_usd=state["cost_usd"],
         seconds=perf_counter() - started,
     )
+
+
+async def run_to_end(box: Toolbox, question: str, *, approve: bool) -> tuple[AgentState, int]:
+    """Give a question to the agent; returns its last state and how often it asked for approval."""
+    agent = build_agent(box, InMemorySaver())
+    year = choose_tax_year(question, today=TODAY)
+    given: Any = first_state(  # reason: a state or a command
+        question,
+        language=detect_language(question),
+        tax_year=year.year.value,
+        assumed=year.assumed,
+        years=[y.value for y in find_tax_years(question, today=TODAY)],
+    )
+    asked = 0
+    while True:
+        state: Any = await agent.ainvoke(given, {"configurable": {"thread_id": "eval"}})
+        if "__interrupt__" not in state:
+            return state, asked
+        asked += 1
+        given = Command(resume=approve)
 
 
 def write_agent_report(
