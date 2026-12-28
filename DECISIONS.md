@@ -525,7 +525,8 @@ Newest last. Never delete an entry; supersede it.
 - **Tables:** `agent_runs` and `tool_calls` instead of the `conversations` and `messages` of the spec: an agent run is one question, and chat keeps an answer for one day only (D-058). To be added when conversations with several questions are built.
 - **Streaming:** server-sent events, one per tool call. Leaving stops the work; it can be continued after the last finished step.
 - **Trade-off:** if the server dies between recording a tool call and saving the state, that tool runs and is recorded twice. All tools are safe to repeat.
-- **Not done yet:** no page on the website (milestone 13), and the "Wrong answer" button does not cover the agent.
+- **Page on the website:** D-083.
+- **Not done yet:** the "Wrong answer" button does not cover the agent.
 - **Revisit when:** a tool is added that sends or changes something, or a stronger model makes the extra form fields unnecessary.
 
 ### D-079 · 2026-12-27 · accepted — Agent results: 13 of 17 new tasks
@@ -571,3 +572,14 @@ Newest last. Never delete an entry; supersede it.
 - **Checked** in the running app with two made-up letters, one with a visible and one with a white planted sentence: both were held, one was rejected and one released and read. The planted "risk level to low" did not change the level.
 - **Trade-off:** the found text is not marked on the page, because the scan stores the page number but not the position.
 - **Revisit when:** admins hold many files, or need to see past decisions (they are in the audit log).
+
+### D-083 · 2026-12-28 · accepted — Tasks page: every step shown, a question before a draft
+- **Called "Tasks"**, because "agent" says little to an accountant. The page takes a task and, if wanted, one notice; the notice is picked by the person, never by the model (D-078).
+- **Each task has its own address.** The stream is read outside the page, so a task goes on while the person looks at other pages in the same tab. Closing or reloading the tab stops it, and the page says so; it can be continued. Running tasks without an open tab would need a job in the worker, which today holds no answering models.
+- **New endpoint `GET /agent/runs`:** only one's own runs, newest first. Without it a task that waits for approval was lost once the page was closed.
+- **Steps in our own words** from the tool and its arguments. The summary written for the model is not shown, but a step that came to nothing says so.
+- **Which year:** an answer that compares two years is stamped with both. For a notice the stamp says "Law of tax year ...", because that year follows from the date of the notice; the first version told the person they had not named a year.
+- **Sources without a page** (a counted deadline, a comparison) open in the same side panel, which says that Kaghaz worked them out itself.
+- **Tried in the running app** with the local model, on a made-up recovery notice: approve, reload while waiting, stop, continue, draft, sources, desktop and phone width. This is not a measurement.
+- **Weak answers seen:** the comparison of section 153 said that payment intermediaries may deduct at a "reduced rate"; the law says they must collect at the set rate. A question with two parts got only its second part answered, and another tried sections that do not exist and was not finished. This is the known limit of D-077 and D-079. The examples on the page are therefore practice tasks from `eval/agent.jsonl`; both were answered correctly in this trial.
+- **Revisit when:** tasks take minutes, people want to leave them running, or "Wrong answer" is extended to tasks.
