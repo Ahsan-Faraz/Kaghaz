@@ -96,7 +96,7 @@ Then ask, for example: *"Using Kaghaz, what was the advance tax on buying proper
 
 ## Every mistake becomes a test
 
-1. Someone chooses "Wrong answer?" under an answer. ID, phone and account numbers are hidden, then the question, the answer and the law it used are saved.
+1. Someone chooses "Wrong answer?" under an answer or a finished task. ID, phone and account numbers are hidden, then the question, the answer, the law it used and a task's steps are saved. A mistake about one of your notices is reviewed too, but makes no test, because the notice is private.
 2. An admin opens **Mistakes**, enters the right answer and the words of the law that prove it. Kaghaz suggests what failed: the stored law, the tax year, the search or the writing. The admin decides.
 3. **Save test case** gives a file. Add it to the permanent test set and run the set (this needs the models):
 
