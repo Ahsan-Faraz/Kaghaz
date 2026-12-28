@@ -118,6 +118,7 @@ def test_confirmed_mistake_becomes_a_test_case_and_leaves_an_audit_trail(
     case = made.json()["case"]
     assert case.pop("id").startswith("report-")
     assert case == {
+        "asked_as": "question",
         "question": QUESTION,
         "language": "en",
         "tax_year": 2026,
