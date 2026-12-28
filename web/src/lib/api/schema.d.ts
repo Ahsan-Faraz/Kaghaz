@@ -453,7 +453,7 @@ export interface paths {
     put?: never;
     /**
      * Report a wrong answer
-     * @description Saves the masked question, the answer and the passages behind it for review.
+     * @description Saves the masked question, the answer, its passages and a task's steps for review.
      */
     post: operations["report_api_v1_feedback_post"];
     delete?: never;
@@ -1992,14 +1992,13 @@ export interface components {
     };
     /**
      * ReportCreate
-     * @description Report a recent answer as wrong.
+     * @description Report a recent answer, or the answer of a task, as wrong.
      */
     ReportCreate: {
-      /**
-       * Answer Id
-       * Format: uuid
-       */
-      answer_id: string;
+      /** Answer Id */
+      answer_id?: string | null;
+      /** Run Id */
+      run_id?: string | null;
       /** Comment */
       comment?: string | null;
     };
@@ -2043,6 +2042,8 @@ export interface components {
       confirmed_cause: components["schemas"]["FailedStage"] | null;
       /** Correct Answer */
       correct_answer: string | null;
+      /** Notice Id */
+      notice_id: string | null;
       /**
        * Created At
        * Format: date-time
@@ -2050,6 +2051,8 @@ export interface components {
       created_at: string;
       /** Passages */
       passages: components["schemas"]["SeenPassage"][];
+      /** Steps */
+      steps: components["schemas"]["StepTaken"][] | null;
     };
     /**
      * ReportRead
@@ -2080,6 +2083,8 @@ export interface components {
       confirmed_cause: components["schemas"]["FailedStage"] | null;
       /** Correct Answer */
       correct_answer: string | null;
+      /** Notice Id */
+      notice_id: string | null;
       /**
        * Created At
        * Format: date-time
@@ -2307,6 +2312,8 @@ export interface components {
     /**
      * SeenPassage
      * @description A passage the model was given, copied because chunk ids change when law is re-indexed.
+     *
+     *     A result that code worked out for a task has no document and no page.
      */
     SeenPassage: {
       /**
@@ -2314,15 +2321,12 @@ export interface components {
        * Format: uuid
        */
       chunk_id: string;
-      /**
-       * Document Id
-       * Format: uuid
-       */
-      document_id: string;
+      /** Document Id */
+      document_id: string | null;
       /** Document Title */
       document_title: string;
       /** Page */
-      page: number;
+      page: number | null;
       /** Text */
       text: string;
       /** Cited */
@@ -2364,19 +2368,31 @@ export interface components {
     };
     /**
      * StepRead
-     * @description One tool call.
+     * @description One tool call of a run.
      */
     StepRead: {
-      /** Number */
-      number: number;
       tool: components["schemas"]["Tool"];
       /** Arguments */
       arguments: {
         [key: string]: unknown;
       };
       outcome: components["schemas"]["ToolOutcome"];
+      /** Number */
+      number: number;
       /** Summary */
       summary: string;
+    };
+    /**
+     * StepTaken
+     * @description What one tool call did.
+     */
+    StepTaken: {
+      tool: components["schemas"]["Tool"];
+      /** Arguments */
+      arguments: {
+        [key: string]: unknown;
+      };
+      outcome: components["schemas"]["ToolOutcome"];
     };
     /**
      * TenantRead
@@ -3457,14 +3473,14 @@ export interface operations {
           "application/json": components["schemas"]["ReportCreated"];
         };
       };
-      /** @description Answer too old */
+      /** @description Answer too old, or no such task */
       404: {
         headers: {
           [name: string]: unknown;
         };
         content?: never;
       };
-      /** @description Already reported */
+      /** @description Already reported, or the task has no answer yet */
       409: {
         headers: {
           [name: string]: unknown;
