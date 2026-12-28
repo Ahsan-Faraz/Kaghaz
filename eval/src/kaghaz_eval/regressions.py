@@ -20,7 +20,7 @@ from kaghaz_eval.schemas import GoldenCase, load_golden
 
 _SOURCE = Path("api/src/kaghaz")
 # Everything that can change an answer.
-_WATCHED = ("rag", "prompts", "llm", "ml", "ingest", "privacy")
+_WATCHED = ("agent", "rag", "prompts", "llm", "ml", "ingest", "privacy")
 _SETTINGS = (
     "llm_provider",
     "llm_model",
@@ -30,6 +30,8 @@ _SETTINGS = (
     "rerank_candidates",
     "answer_sources",
     "answer_min_score",
+    "agent_max_steps",
+    "agent_max_cost_usd",
 )
 
 
@@ -108,7 +110,7 @@ def combine(
 
 def _problem(result: AnswerResult) -> str | None:
     used, right = result.answer.tax_year.value, result.case.tax_year
-    if right is not None and used != right:
+    if right is not None and right not in {used, *result.other_years}:
         return f"used tax year {used} instead of {right}"
     if result.score.language_right is False:
         return "answered in another language"

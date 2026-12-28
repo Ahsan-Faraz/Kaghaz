@@ -12,7 +12,7 @@ from typing import Annotated
 
 import typer
 
-from kaghaz.agent.graph import Limits
+from kaghaz.agent.graph import ANSWER_VERSION, DECIDE_VERSION, Limits
 from kaghaz.core.config import get_settings
 from kaghaz.db.session import create_engine, create_sessionmaker
 from kaghaz.llm.adapter import LLM
@@ -74,6 +74,7 @@ from kaghaz_eval.retrieval_run import (
     write_report,
 )
 from kaghaz_eval.schemas import GoldenCase, load_golden
+from kaghaz_eval.task_run import answer_task
 
 app = typer.Typer(help="Kaghaz evaluation suite.", no_args_is_help=True)
 
@@ -418,6 +419,48 @@ def judgments(
     typer.echo(path.read_text(encoding="utf-8"))
 
 
+async def _run_again(
+    cases: list[GoldenCase], cache_dir: Path
+) -> tuple[list[AnswerResult], dict[str, object]]:
+    """Each confirmed mistake the way it was asked: as a question, or as a task."""
+    results: list[AnswerResult] = []
+    config: dict[str, object] = {}
+    questions = [c for c in cases if c.asked_as == "question"]
+    if questions:
+        results, config = await _answer_all(questions, cache_dir)
+    tasks = [c for c in cases if c.asked_as == "task"]
+    if tasks:
+        results += await _task_all(tasks)
+        config |= {"decide_prompt": DECIDE_VERSION, "task_answer_prompt": ANSWER_VERSION}
+    return results, config
+
+
+async def _task_all(cases: list[GoldenCase]) -> list[AnswerResult]:
+    settings = get_settings()
+    models = Models(
+        SentenceTransformerEmbedder(settings.embedding_model),
+        CrossEncoderReranker(settings.reranker_model),
+        create_llm(settings),
+    )
+    results = []
+    engine = create_engine(str(settings.database_url), pool_size=1)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            for case in cases:
+                result = await answer_task(
+                    session,
+                    case,
+                    models,
+                    options=AnswerOptions.from_settings(settings),
+                    limits=Limits(settings.agent_max_steps, settings.agent_max_cost_usd),
+                )
+                results.append(result)
+                typer.echo(f"{len(results)}/{len(cases)} {case.id}")
+    finally:
+        await engine.dispose()
+    return results
+
+
 Regressions = Annotated[Path, typer.Option(help="Confirmed mistakes.")]
 Results = Annotated[Path, typer.Option(help="Outcome of the last regression run.")]
 _REGRESSIONS = Path("eval/regressions.jsonl")
@@ -444,7 +487,7 @@ def run_regressions(
     cases = load_golden(cases_file)
     before = read_results(results_file)
     fingerprint = code_fingerprint(Path())
-    results, config = asyncio.run(_answer_all(cases, cache_dir)) if cases else ([], {})
+    results, config = asyncio.run(_run_again(cases, cache_dir))
     outcome = combine(before, results, fingerprint=fingerprint, config=config)
     results_file.write_text(outcome.model_dump_json(indent=1) + "\n", encoding="utf-8")
     for case_id, case in outcome.cases.items():

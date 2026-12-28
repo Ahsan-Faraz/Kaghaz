@@ -54,6 +54,7 @@ class GoldenCase(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: str = Field(pattern=r"^[a-z0-9-]+$")
+    asked_as: Literal["question", "task"] = "question"  # a task goes to the agent
     question: str = Field(min_length=5)
     language: Language
     tax_year: int | None = None

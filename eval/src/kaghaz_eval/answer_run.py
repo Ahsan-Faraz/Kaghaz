@@ -60,6 +60,7 @@ class AnswerResult:
     search: SearchText
     answer: GroundedAnswer
     score: AnswerScore
+    other_years: frozenset[int] = frozenset()  # a task can read the law of several years
 
 
 @dataclass(frozen=True, slots=True)
