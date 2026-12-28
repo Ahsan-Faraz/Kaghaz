@@ -83,6 +83,10 @@ def _events(response) -> list[tuple[str, dict]]:
     ]
 
 
+def _list(client: TestClient, headers: dict[str, str]) -> list[dict]:
+    return client.get(URL, headers=headers).json()["items"]
+
+
 async def _notice(client: TestClient, account: Account) -> str:
     document_id = _upload(client, account)
     await _process(document_id, account.tenant_id, FakeProvider(_reply))
@@ -229,6 +233,23 @@ async def test_run_of_a_dead_server_can_be_taken_over_but_a_live_one_cannot(
     assert await set_running(timedelta(hours=1)) == 200
 
 
+def test_runs_are_listed_newest_first_in_pages(
+    client: TestClient, play: Callable[..., Script], make_account: Callable[..., Account]
+) -> None:
+    account = make_account()
+    play()
+    for question in ("First question", f"Second, my CNIC is {CNIC}"):
+        client.post(URL, json={"question": question}, headers=account.headers)
+
+    newest = client.get(f"{URL}?limit=1", headers=account.headers).json()
+    rest = client.get(f"{URL}?cursor={newest['next_cursor']}", headers=account.headers).json()
+
+    assert newest["items"][0]["question"].startswith("Second")
+    assert CNIC not in newest["items"][0]["question"]
+    assert [r["question"] for r in rest["items"]] == ["First question"]
+    assert rest["next_cursor"] is None
+
+
 async def test_law_question_cites_the_right_edition(
     client: TestClient, play: Callable[..., Script], make_account: Callable[..., Account], editions
 ) -> None:
@@ -244,7 +265,10 @@ async def test_law_question_cites_the_right_edition(
 
 
 async def test_other_tenants_and_colleagues_cannot_touch_a_run(
-    client: TestClient, play: Callable[..., Script], make_account: Callable[..., Account]
+    client: TestClient,
+    play: Callable[..., Script],
+    make_account: Callable[..., Account],
+    login_as: Callable[[str, str], tuple[str, str]],
 ) -> None:
     owner, stranger = make_account(), make_account()
     play(READ, DRAFT)
@@ -254,6 +278,10 @@ async def test_other_tenants_and_colleagues_cannot_touch_a_run(
     yes = {"tool": "draft_reply", "approved": True}
 
     assert client.get(f"{URL}/{run_id}", headers=stranger.headers).status_code == 404
+    token, _ = login_as(*_create_user(client, owner, "admin"))
+    colleague = {"Authorization": f"Bearer {token}"}
+    assert [r["id"] for r in _list(client, owner.headers)] == [run_id]
+    assert _list(client, colleague) == _list(client, stranger.headers) == []
     for path, body in (("approval", yes), ("continuation", None)):
         response = client.post(f"{URL}/{run_id}/{path}", json=body, headers=stranger.headers)
         assert response.status_code == 404
@@ -300,3 +328,4 @@ async def test_tool_call_record_cannot_be_changed(
 def test_agent_needs_a_login(client: TestClient, play: Callable[..., Script]) -> None:
     play()
     assert client.post(URL, json={"question": "What is due?"}).status_code == 401
+    assert client.get(URL).status_code == 401
