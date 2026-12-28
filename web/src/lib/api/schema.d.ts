@@ -341,7 +341,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * List your runs
+     * @description Newest first. Colleagues' runs are not in it.
+     */
+    get: operations["list_runs_api_v1_agent_runs_get"];
     put?: never;
     /**
      * Give the agent a question
@@ -1861,6 +1865,13 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /** Page[RunSummary] */
+    Page_RunSummary_: {
+      /** Items */
+      items: components["schemas"]["RunSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
     /** Page[UserRead] */
     Page_UserRead_: {
       /** Items */
@@ -2154,6 +2165,27 @@ export interface components {
       page: number | null;
       /** Line Boxes */
       line_boxes: components["schemas"]["LineBoxRead"][];
+    };
+    /**
+     * RunSummary
+     * @description An agent run in a list. The question is masked.
+     */
+    RunSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Question */
+      question: string;
+      /** Notice Id */
+      notice_id: string | null;
+      status: components["schemas"]["AgentStatus"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
     };
     /**
      * SalaryFacts
@@ -3001,6 +3033,38 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  list_runs_api_v1_agent_runs_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Page_RunSummary_"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
       };
     };
   };
