@@ -594,3 +594,14 @@ Newest last. Never delete an entry; supersede it.
 - **Activity log:** each action in plain words with the person's email, in Pakistan time. The API now returns that email, to admins only. It is looked up when the log is read, not stored in it.
 - **Checked** in the running app with two made-up accounts: a new person signed in with the password shown, became an admin and made a key; after their account was turned off, both the sign-in and the key were refused at once.
 - **Revisit when:** a firm uses it for real (password change first), or 15 minutes is too long.
+
+### D-085 · 2026-12-28 · accepted — "Wrong answer" for tasks
+- **One loop for both:** a task is reported with the same button and reviewed on the same page as an answer from the Ask page. `POST /feedback` takes `answer_id` or `run_id`. A run is stored already, so it can be reported at any time, not only within a day, and only by the person who started it.
+- **Steps are kept too** (`answer_feedback.steps`), because a task can go wrong in what it did, not only in what it wrote. A result worked out by code, such as a comparison, is shown to the reviewer as that.
+- **Cause:** a task may read the law of several years, so the year counts as wrong only if none of them was right. A compared section counts as read. In the first live review it did not, and Kaghaz blamed the search for a mistake in the writing.
+- **Tasks about a notice** are reviewed, but never become a test: the notice is private, and without it the task cannot be run again. Its text is not copied into the report. The proving words may come from the notice; Kaghaz looks for them in its own reading of it. Such reports are deleted with the notice.
+- **The test is asked as a task again** (`asked_as` in the test case). Sending it to the Ask page instead would test another path and could pass while the agent is still wrong. The agent's code, prompts and limits are now part of the fingerprint, so changing them asks for a new regression run.
+- **Checked** in the running app with the local model: a comparison of section 153 was refused although nothing had changed between the two years. It was reported, reviewed and turned into a test case, and the regression runner found the same mistake again. That case was made by the developer for a trial, so it is not in the permanent set.
+- **Known problem, not fixed:** a comparison reads at most 12 passages of a section. Three sections stored in several editions are longer: section 2 (definitions) of the Income Tax Ordinance and of the Sales Tax Act, and section 33 (penalties) of the Sales Tax Act. There Kaghaz can say "the same" although a later part changed.
+- **Trade-off:** the answer is reported, not the draft reply. What is wrong with a draft can be written in the comment.
+- **Revisit when:** notices for testing can be attached to a case, using made-up ones.
