@@ -21,6 +21,8 @@ from kaghaz_eval.metrics.judge import Label, agreement, judge_answer
 from kaghaz_eval.metrics.retrieval import recall_at
 from kaghaz_eval.schemas import GoldenCase
 
+LATER_BATCH = "batch-2"  # tag of the questions written after the answering code
+
 type Report = dict[str, Any]  # reason: a report file, checked where it is read
 
 
@@ -152,6 +154,8 @@ def _markdown(
     groups = {"All": list(cases)} | {
         name: [c for c in cases if c.language == name] for name in ("en", "ur", "roman_ur")
     }
+    groups["First batch"] = [c for c in cases if LATER_BATCH not in c.tags]
+    groups["Second batch"] = [c for c in cases if LATER_BATCH in c.tags]
     opinions = {j.id: j for j in judged}
     columns = [_column(group, opinions, results) for group in groups.values()]
     n = trust["answers"]
@@ -170,6 +174,9 @@ def _markdown(
             f"| {name} | " + " | ".join(column[name] for column in columns) + " |"
             for name in columns[0]
         ),
+        "",
+        "The first batch was used while building Kaghaz. The second was written on 29 December "
+        "2026; compare it with the first to see how Kaghaz does on questions it was not tuned on.",
         "",
         "Correctness counts a refused question that has an answer as 0. The gate counts a "
         "question that should be refused too: 1 if it was, 0 if not.",
