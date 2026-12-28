@@ -14,3 +14,9 @@ export const dayOf = (moment: string) =>
   new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Asia/Karachi" }).format(
     new Date(moment),
   );
+
+/** The time in Pakistan at which something happened: "14:05". */
+export const timeOf = (moment: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "Asia/Karachi" }).format(
+    new Date(moment),
+  );
