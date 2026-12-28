@@ -74,6 +74,14 @@ async def test_change_at_the_end_of_a_long_sentence_is_shown(monkeypatch) -> Non
     assert len(result.summary) < 500
 
 
+async def test_cut_change_says_that_the_law_goes_on(monkeypatch) -> None:
+    _editions(monkeypatch, {2025: ["Tax is due."], 2026: [f"Tax is due. {'more ' * 400}"]})
+
+    result = await _tools().compare_versions(ASK)
+
+    assert "[cut here, the law goes on]" in result.summary
+
+
 async def test_many_changes_are_counted(monkeypatch) -> None:
     same = " same same same same same same same same same same"
     _editions(

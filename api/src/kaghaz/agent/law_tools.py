@@ -30,7 +30,8 @@ NO_DOCUMENT = uuid.UUID(int=0)  # a result worked out by code is not printed any
 _SEARCH_SOURCES = 4  # per search: an agent may search several times
 _COMPARED_PARTS = 100  # the longest stored section has 72; a longer one is refused, never cut
 _MAX_CHANGES = 6
-_CHANGE_CHARS = 300
+_CHANGE_CHARS = 900  # 7% of the changes between stored editions are longer
+_CUT = " [cut here, the law goes on]"  # "..." made the model say that the law stops there
 _CONTEXT = 8  # words
 _FOOTNOTE = re.compile(r"(?<=[^\W\d])\d{1,3}(?=\[)|(?<=[;,.)\]])\d{1,3}(?=\[)")
 # "... prescribed. 330(2A) The Commissioner": 330 is a footnote, and it moves with every edition.
@@ -162,7 +163,7 @@ def _changes(old: list[str], new: list[str]) -> list[tuple[str, str]]:
 
 def _around(words: list[str], start: int, end: int) -> str:
     text = " ".join(words[max(0, start - _CONTEXT) : end + _CONTEXT])
-    return text if len(text) <= _CHANGE_CHARS else f"{text[:_CHANGE_CHARS]}..."
+    return text if len(text) <= _CHANGE_CHARS else f"{text[:_CHANGE_CHARS]}{_CUT}"
 
 
 def _comparison(name: str, years: list[int], changes: list[tuple[str, str]]) -> str:
