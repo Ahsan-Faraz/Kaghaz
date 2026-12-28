@@ -20,7 +20,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import interrupt
 
 from kaghaz.agent.grounding import states_date, states_number
-from kaghaz.agent.law_tools import LawTools
+from kaghaz.agent.law_tools import NO_DOCUMENT, LawTools
 from kaghaz.agent.state import AgentState, ToolCallRecord, dump_sources, load_sources
 from kaghaz.agent.tools import (
     CHOSEN,
@@ -412,16 +412,32 @@ def _spent(state: AgentState, usage: Usage) -> dict[str, Any]:
 
 
 def _merge(stored: list[dict[str, Any]], found: list[RetrievedChunk]) -> list[dict[str, Any]]:
-    """Add new passages while they fit into the model's context. Numbers never change."""
-    known = {source["chunk_id"] for source in stored}
-    room = _SOURCE_CHARS - sum(len(source["text"]) for source in stored)
+    """Add new passages while they fit into the model's context.
+
+    A result worked out by code is what the question asked for, so passages found earlier make
+    room for it, the latest first. Numbers are given when the answer is written, after all steps.
+    """
     merged = list(stored)
     for source in dump_sources(found):
-        if len(merged) >= MAX_SOURCES or source["chunk_id"] in known or len(source["text"]) > room:
+        if any(source["chunk_id"] == known["chunk_id"] for known in merged):
             continue
-        merged.append(source)
-        room -= len(source["text"])
+        while not _fits(source, merged) and _worked_out(source):
+            passages = [n for n, known in enumerate(merged) if not _worked_out(known)]
+            if not passages:
+                break
+            del merged[passages[-1]]
+        if _fits(source, merged):
+            merged.append(source)
     return merged
+
+
+def _fits(source: dict[str, Any], stored: list[dict[str, Any]]) -> bool:
+    used = sum(len(known["text"]) for known in stored)
+    return len(stored) < MAX_SOURCES and used + len(source["text"]) <= _SOURCE_CHARS
+
+
+def _worked_out(source: dict[str, Any]) -> bool:
+    return bool(source["document_id"] == str(NO_DOCUMENT))
 
 
 def _with_printed_years(claim: CheckedClaim, sources: list[RetrievedChunk]) -> CheckedClaim:

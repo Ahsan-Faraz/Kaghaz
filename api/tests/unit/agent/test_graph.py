@@ -3,6 +3,7 @@
 import json
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -10,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from kaghaz.agent.graph import MAX_SOURCES, Limits, Toolbox, build_agent, first_state
-from kaghaz.agent.law_tools import LawTools
+from kaghaz.agent.law_tools import NO_DOCUMENT, LawTools
 from kaghaz.agent.tools import ToolResult
 from kaghaz.core.enums import Role
 from kaghaz.llm.adapter import LLM, LLMRequest
@@ -55,7 +56,7 @@ class _Law(LawTools):
         return ToolResult(f"found {asked.query}", [_passage(f"The {asked.query} is nine percent.")])
 
     async def compare_versions(self, asked) -> ToolResult:
-        source = _passage("The text is the same.")
+        source = replace(_passage("The text is the same."), document_id=NO_DOCUMENT)
         same = {
             "chunk_id": str(source.chunk_id), "section": asked.section,
             "law": "Income Tax Ordinance", "years": [asked.year_a, asked.year_b],
@@ -394,3 +395,21 @@ async def test_unchanged_section_is_not_lost_when_the_model_refuses(insufficient
     [claim] = state["answer"]["claims"]
     assert "section 5" in claim["text"]
     assert claim["citations"] == [2]
+
+
+@pytest.mark.parametrize("length", [10, 4000])
+async def test_comparison_gets_a_place_when_earlier_passages_filled_it(length: int) -> None:
+    run = _Run(lambda n: _search(n) if n <= 7 else COMPARE if n == 8 else FINISH)
+    run.insufficient = True
+
+    async def search(asked, *, year) -> ToolResult:
+        return ToolResult(asked.query, [_passage("x" * length), _passage("y" * length)])
+
+    object.__setattr__(run.law, "found", search)
+    state = await run.go()
+
+    assert len(state["retrieved"]) <= MAX_SOURCES
+    assert sum(len(s["text"]) for s in state["retrieved"]) <= 16_000
+    [claim] = state["answer"]["claims"]
+    assert "section 5" in claim["text"]
+    assert claim["citations"] == [len(state["retrieved"])]
