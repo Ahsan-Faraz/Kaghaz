@@ -2,10 +2,12 @@
 
 import re
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from difflib import SequenceMatcher
 
+from anyio import to_thread
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.agent.tools import (
@@ -16,6 +18,7 @@ from kaghaz.agent.tools import (
     SearchLaw,
     ToolResult,
 )
+from kaghaz.agent.unchanged import Unchanged
 from kaghaz.core.deadlines import calculate_deadline, days_left
 from kaghaz.core.types import TaxYear
 from kaghaz.rag.pipeline import AnswerOptions, Models, find_sources
@@ -25,11 +28,14 @@ from kaghaz.rag.timefilter import TaxYearChoice
 
 NO_DOCUMENT = uuid.UUID(int=0)  # a result worked out by code is not printed anywhere
 _SEARCH_SOURCES = 4  # per search: an agent may search several times
-_COMPARED_PARTS = 12
+_COMPARED_PARTS = 100  # the longest stored section has 72; a longer one is refused, never cut
 _MAX_CHANGES = 6
 _CHANGE_CHARS = 300
 _CONTEXT = 8  # words
 _FOOTNOTE = re.compile(r"(?<=[^\W\d])\d{1,3}(?=\[)|(?<=[;,.)\]])\d{1,3}(?=\[)")
+# "... prescribed. 330(2A) The Commissioner": 330 is a footnote, and it moves with every edition.
+# "section 122(9)" is a reference and stays.
+_LEADING_FOOTNOTE = re.compile(r"(?<=[.;:] )\d{1,3}(?=\(\d{1,2}[A-Z]{0,2}\) ?[A-Z])")
 _BRACKET = re.compile(r"[\[\]]")
 _PEEK_CHARS = 220
 
@@ -67,13 +73,18 @@ class LawTools:
         return ToolResult(f"Read for tax year {year}: {_headings(parts)}", parts)
 
     async def compare_versions(self, asked: CompareVersions) -> ToolResult:
-        """What code finds different between two editions of a section."""
+        """What code finds different between two editions of a section.
+
+        The whole section is compared even when a subsection was asked for: a stored passage does
+        not end where a subsection ends, so comparing one passage could miss a change.
+        """
         law, years = LAW_TITLES[asked.law], sorted({asked.year_a, asked.year_b})
         if len(years) == 1:
             return ToolResult("Two different tax years are needed.", ok=False)
+        section = asked.section.partition("(")[0]
         editions = [
             await get_section_parts(
-                self.session, law, asked.section, year=TaxYear(year), limit=_COMPARED_PARTS
+                self.session, law, section, year=TaxYear(year), limit=_COMPARED_PARTS + 1
             )
             for year in years
         ]
@@ -81,13 +92,17 @@ class LawTools:
         for year, parts in zip(years, editions, strict=True):
             if not parts:
                 return ToolResult(
-                    f"Section {asked.section} of the {law} is not stored for tax year {year}.",
+                    f"Section {section} of the {law} is not stored for tax year {year}.",
                     ok=False,
                 )
-        old, new = editions
-        changes = _changes(_words(old), _words(new))
-        text = _comparison(f"section {asked.section} of the {law}", years, changes)
-        return ToolResult(text, [_worked_out("Comparison", text)])
+            if len(parts) > _COMPARED_PARTS:
+                return ToolResult(f"Section {section} is too long to compare.", ok=False)
+        old, new = (_words(parts) for parts in editions)
+        changes = await to_thread.run_sync(_changes, old, new)  # up to a second for a long one
+        text = _comparison(f"section {section} of the {law}", years, changes)
+        source = _worked_out("Comparison", text)
+        same = Unchanged(chunk_id=str(source.chunk_id), section=section, law=law, years=years)
+        return ToolResult(text, [source], unchanged=None if changes else same)
 
     def deadline(self, asked: CalculateDeadline) -> ToolResult:
         """Count days. No model does arithmetic."""
@@ -123,10 +138,11 @@ def _headings(sources: list[RetrievedChunk]) -> str:
     return " | ".join(shown)
 
 
-def _words(parts: list[RetrievedChunk]) -> list[str]:
+def _words(parts: Sequence[RetrievedChunk]) -> list[str]:
     """The words of a section without its headings and the numbers of its footnotes."""
     text = " ".join(part.text.partition("\n")[2] for part in parts)
-    return _BRACKET.sub("", _FOOTNOTE.sub("", text)).split()
+    text = " ".join(_BRACKET.sub("", _FOOTNOTE.sub("", text)).split())
+    return _LEADING_FOOTNOTE.sub("", text).split()
 
 
 def _changes(old: list[str], new: list[str]) -> list[tuple[str, str]]:
