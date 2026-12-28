@@ -30,6 +30,16 @@ async def list_entries(
 ) -> Page[AuditEntryRead]:
     """A page of the tenant's audit log, newest first."""
     rows = await repository.list_entries(session, limit=limit + 1, before=cursor)
-    items = [AuditEntryRead.model_validate(r) for r in rows[:limit]]
+    items = [
+        AuditEntryRead(
+            id=entry.id,
+            user_id=entry.user_id,
+            user_email=email,
+            action=AuditAction(entry.action),
+            target=entry.target,
+            created_at=entry.created_at,
+        )
+        for entry, email in rows[:limit]
+    ]
     next_cursor = items[-1].id if len(rows) > limit else None
     return Page[AuditEntryRead](items=items, next_cursor=next_cursor)
