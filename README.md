@@ -5,7 +5,7 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–11, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). The website has a landing page, questions with highlighted sources, notices with their deadline and a draft reply, tasks for the agent with every step shown, the law library, court judgments, a page where an admin reviews held uploads, test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
+**Status:** milestones 1–11, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). The website has a landing page, questions with highlighted sources, notices with their deadline and a draft reply, tasks for the agent with every step shown, the law library, court judgments, admin pages (held uploads, people, keys and an activity log), test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
 Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261226T182050Z.md)). The prompts were adjusted on these same questions, so 26 new questions, written before the last fixes and not used for them, are scored apart ([report](eval/reports/answers-20261226T183200Z.md)). Many of them are traps, such as different rates for a company and for one person. Earlier sets are in [DECISIONS.md](DECISIONS.md) (D-049, D-052, D-077):
 
@@ -92,7 +92,7 @@ The second command asks for your Kaghaz login and prints the settings, with your
 - **Claude Desktop:** open Settings → Developer → Edit Config, add the printed text to that file, and restart Claude Desktop.
 - **Claude Code:** `claude mcp add kaghaz --env KAGHAZ_MCP_API_KEY=<your key> -- <the printed command>`
 
-Then ask, for example: *"Using Kaghaz, what was the advance tax on buying property in tax year 2024?"* An admin can cancel a key at any time with `DELETE /api/v1/api-keys/{id}`. Tested with a real MCP client on Windows; not yet in Claude Desktop itself.
+Then ask, for example: *"Using Kaghaz, what was the advance tax on buying property in tax year 2024?"* An admin can make and cancel keys on the **Admin → Keys** page. Tested with a real MCP client on Windows; not yet in Claude Desktop itself.
 
 ## Every mistake becomes a test
 
