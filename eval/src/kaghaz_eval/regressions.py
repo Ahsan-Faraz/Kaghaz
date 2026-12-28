@@ -20,7 +20,7 @@ from kaghaz_eval.schemas import GoldenCase, load_golden
 
 _SOURCE = Path("api/src/kaghaz")
 # Everything that can change an answer.
-_WATCHED = ("agent", "rag", "prompts", "llm", "ml", "ingest", "privacy")
+WATCHED = ("agent", "rag", "prompts", "llm", "ml", "ingest", "privacy")
 _SETTINGS = (
     "llm_provider",
     "llm_model",
@@ -63,16 +63,17 @@ def read_results(path: Path) -> RegressionResults:
     return RegressionResults.model_validate_json(path.read_bytes())
 
 
-def code_fingerprint(root: Path) -> str:
+def code_fingerprint(root: Path, *, watched: Sequence[str] = WATCHED) -> str:
     """A hash of the code, prompts and default settings that decide an answer.
 
     Args:
         root: Repository root.
+        watched: Folders of the API to include.
     """
     digest = sha256()
     files = [
         path
-        for folder in _WATCHED
+        for folder in watched
         for path in (root / _SOURCE / folder).rglob("*")
         if path.suffix in {".py", ".md"}
     ]
