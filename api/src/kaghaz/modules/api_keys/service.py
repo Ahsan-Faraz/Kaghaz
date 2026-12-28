@@ -14,11 +14,13 @@ from kaghaz.db.models import ApiKey
 from kaghaz.modules.api_keys import repository
 from kaghaz.modules.api_keys.schemas import ApiKeyCreate, ApiKeyCreated, ApiKeyRead
 from kaghaz.modules.audit.service import record
+from kaghaz.modules.users.service import ensure_still_admin
 from kaghaz.security.api_keys import new_api_key
 
 
 async def create(session: AsyncSession, principal: Principal, data: ApiKeyCreate) -> ApiKeyCreated:
     """Make a key for the caller's tenant. This is the only time it can be seen."""
+    await ensure_still_admin(session, principal)
     raw, digest = new_api_key()
     key = ApiKey(
         tenant_id=principal.tenant_id,
