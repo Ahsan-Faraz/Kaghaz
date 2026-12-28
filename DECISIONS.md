@@ -602,6 +602,26 @@ Newest last. Never delete an entry; supersede it.
 - **Tasks about a notice** are reviewed, but never become a test: the notice is private, and without it the task cannot be run again. Its text is not copied into the report. The proving words may come from the notice; Kaghaz looks for them in its own reading of it. Such reports are deleted with the notice.
 - **The test is asked as a task again** (`asked_as` in the test case). Sending it to the Ask page instead would test another path and could pass while the agent is still wrong. The agent's code, prompts and limits are now part of the fingerprint, so changing them asks for a new regression run.
 - **Checked** in the running app with the local model: a comparison of section 153 was refused although nothing had changed between the two years. It was reported, reviewed and turned into a test case, and the regression runner found the same mistake again. That case was made by the developer for a trial, so it is not in the permanent set.
-- **Known problem, not fixed:** a comparison reads at most 12 passages of a section. Three sections stored in several editions are longer: section 2 (definitions) of the Income Tax Ordinance and of the Sales Tax Act, and section 33 (penalties) of the Sales Tax Act. There Kaghaz can say "the same" although a later part changed.
+- **Known problem, fixed in D-086:** a comparison read at most 12 passages of a section. Three sections stored in several editions are longer: section 2 (definitions) of the Income Tax Ordinance and of the Sales Tax Act, and section 33 (penalties) of the Sales Tax Act. There Kaghaz could say "the same" although a later part changed.
 - **Trade-off:** the answer is reported, not the draft reply. What is wrong with a draft can be written in the comment.
 - **Revisit when:** notices for testing can be attached to a case, using made-up ones.
+
+### D-086 · 2026-12-28 · accepted — Comparing two tax years: whole sections, and code says "nothing changed"
+- **Problem 1, a possible false "the same":** a comparison read at most 12 passages of a section, and for a subsection only the passage where it starts, or the first passage if it was not found. No wrong answer from this was seen, but a wrong "the same" does more harm than a refusal.
+- **Decision 1:** always compare the whole section, and name the whole section in the answer. A section of more than 100 passages (the longest stored one has 72) is refused, never cut. Footnote numbers that move with each edition ("300(5)", "315(5)") no longer count as a change. **Trade-off:** a question about one subsection also gets changes elsewhere in the section.
+- **Problem 2, a refusal when nothing changed:** code had proven that the text is the same, but the 8B model looked for a change, found none and refused.
+- **Decision 2:** if comparisons that found no difference are all a task has, code writes the answer in the user's language and no model is asked. If other passages were found as well, the model writes, and that sentence is used only if it refuses. It also says that rates in the Schedules were not compared, because many rates are there and "the same" would sound like more than was checked.
+- **Found while measuring, fixed too:** earlier search results could fill all places, so a comparison was thrown away; now they make room for results worked out by code. A change was cut at 300 characters with "...", and the model then said that the law "does not mention" what had been cut; now it is cut at 900 (7% of the changes are longer, 33% before) and the cut is named.
+- **Measured** on 10 new comparison tasks, written before the fixes, and the 33 older ones. One run each:
+
+| | before | after decisions 1 and 2 | after all |
+|---|---|---|---|
+| 10 new comparisons | 5 | 8 | 7 |
+| 17 test tasks | 13 | 13 | 14 |
+| 16 practice tasks | 15 | 15 | 15 |
+
+- **Reports:** `agent-20261228T155050Z` and `agent-20261228T161727Z`. The "before" of the 33 older tasks is `agent-20261227T155027Z` (D-079). The "before" of the 10 new ones ran on the agent code of `c90d643` and has no report file. It said 4; one right Urdu answer had been marked wrong because the feminine form of "the same" was missing from the accepted wordings, which was corrected before the later runs.
+- **Read, not only counted:** in the last run one more answer is right than the score says (a Roman Urdu "nothing changed" in a wording the list lacked; the wording is added now, the score is not changed). One counted as right is partly nonsense (section 147 in Roman Urdu). One went from right to wrong: for a changed definition the model named the definition next to it. In the run before, its answer counted as right but held the false "does not mention". A single task is 10 points here, so 7 and 8 are no real difference.
+- **Not independent any more:** the last two fixes were made after reading the answers to the 10 tasks.
+- **Still weak:** when something did change, the model may give only the older year, or not compare at all. That is the limit of the 8B model seen in D-077 and D-079.
+- **Revisit when:** a stronger model is used, or comparisons should name the definition or subsection each change is in.
