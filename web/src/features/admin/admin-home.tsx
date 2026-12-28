@@ -21,6 +21,21 @@ export function AdminHome() {
       name: "Reported mistakes",
       about: "Answers someone marked as wrong. A confirmed mistake becomes a test.",
     },
+    {
+      href: "/admin/people",
+      name: "People",
+      about: "Add someone to your firm, change what they may do, or turn off their account.",
+    },
+    {
+      href: "/admin/keys",
+      name: "Keys",
+      about: "Let another program, such as Claude Desktop, look things up in Kaghaz.",
+    },
+    {
+      href: "/admin/activity",
+      name: "Activity",
+      about: "Who did what in your firm, and when.",
+    },
   ];
   return (
     <div className="gutter mx-auto w-full max-w-5xl pt-8 pb-20">
