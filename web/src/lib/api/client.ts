@@ -32,6 +32,12 @@ export type RunSummary = components["schemas"]["RunSummary"];
 export type RunStep = components["schemas"]["StepRead"];
 export type RunSource = components["schemas"]["RunSourceRead"];
 export type Tool = components["schemas"]["Tool"];
+export type Person = components["schemas"]["UserRead"];
+export type Role = components["schemas"]["Role"];
+export type ApiKey = components["schemas"]["ApiKeyRead"];
+export type NewApiKey = components["schemas"]["ApiKeyCreate"];
+export type AuditEntry = components["schemas"]["AuditEntryRead"];
+export type AuditAction = components["schemas"]["AuditAction"];
 export type HeldFile = components["schemas"]["HeldDocument"];
 export type Language = NoticeSummary["language"];
 

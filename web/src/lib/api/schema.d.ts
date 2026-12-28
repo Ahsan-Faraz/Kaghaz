@@ -188,6 +188,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/users/{user_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change a role, or turn an account off or on
+     * @description Takes effect at the person's next request for a token, within 15 minutes.
+     */
+    patch: operations["update_user_api_v1_users__user_id__patch"];
+    trace?: never;
+  };
   "/api/v1/audit": {
     parameters: {
       query?: never;
@@ -1007,6 +1027,40 @@ export interface components {
       approved: boolean;
     };
     /**
+     * AuditAction
+     * @description Actions written to the append-only audit log. Never remove one: old entries keep it.
+     * @enum {string}
+     */
+    AuditAction:
+      | "tenant.registered"
+      | "auth.login_succeeded"
+      | "auth.login_failed"
+      | "auth.logout"
+      | "auth.refresh_reuse_detected"
+      | "user.created"
+      | "user.role_changed"
+      | "user.turned_off"
+      | "user.turned_on"
+      | "document.uploaded"
+      | "document.held"
+      | "document.released"
+      | "document.rejected"
+      | "answer.reported"
+      | "answer_report.confirmed"
+      | "answer_report.rejected"
+      | "answer_report.promoted"
+      | "notice.read_requested"
+      | "notice.reply_drafted"
+      | "case.facts_corrected"
+      | "agent.started"
+      | "agent.tool_used"
+      | "agent.tool_refused"
+      | "agent.tool_approved"
+      | "agent.tool_declined"
+      | "api_key.created"
+      | "api_key.revoked"
+      | "notice.read_by_key";
+    /**
      * AuditEntryRead
      * @description One audit log entry.
      */
@@ -1018,8 +1072,9 @@ export interface components {
       id: string;
       /** User Id */
       user_id: string | null;
-      /** Action */
-      action: string;
+      /** User Email */
+      user_email: string | null;
+      action: components["schemas"]["AuditAction"];
       /** Target */
       target: string | null;
       /**
@@ -2441,6 +2496,15 @@ export interface components {
        */
       created_at: string;
     };
+    /**
+     * UserUpdate
+     * @description What an admin may change about someone else. Fields left out stay as they are.
+     */
+    UserUpdate: {
+      role?: components["schemas"]["Role"] | null;
+      /** Is Active */
+      is_active?: boolean | null;
+    };
     /** ValidationError */
     ValidationError: {
       /** Location */
@@ -2743,6 +2807,55 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["UserRead"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_user_api_v1_users__user_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UserUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserRead"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Your own account */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
