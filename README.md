@@ -67,7 +67,7 @@ Give it a task on the **Tasks** page, or call `POST /api/v1/agent/runs` with a q
 
 Code, not the prompt, keeps it in bounds: your role decides which tools it has, it waits for your approval before it drafts a reply, it cannot send anything, and it stops after 8 steps or at a cost limit. A run that breaks off can be continued.
 
-On 17 new tasks it got 13 fully right, **not reviewed by a tax professional** ([report](eval/reports/agent-20261227T155027Z.md)). A draft was made only with approval in all 33 tasks, new and practice. A task takes about 2 steps and 33 s on the test laptop. **Known problem:** when it compares two tax years, the answer can leave out one of them ([D-079](DECISIONS.md)).
+On 17 new tasks it got 13 fully right, **not reviewed by a tax professional** ([report](eval/reports/agent-20261227T155027Z.md)). A draft was made only with approval in all 33 tasks, new and practice. A task takes about 2 steps and 33 s on the test laptop. Comparing two tax years was improved later: 7 of 10 further tasks right, 5 before ([report](eval/reports/agent-20261228T161727Z.md)). **Known problem:** when something did change, the answer can leave out one of the years or name the wrong definition ([D-086](DECISIONS.md)).
 
 ## Use it from Claude Desktop
 
