@@ -9,6 +9,7 @@ import { CheckedAnswer } from "@/features/citations/checked-answer";
 import { place } from "@/features/citations/highlight";
 import { PagePanel } from "@/features/citations/page-panel";
 import { SidePanel } from "@/features/citations/side-panel";
+import { ReportAnswer } from "@/features/mistakes/report-answer";
 import { DraftLetter } from "@/features/notices/draft-letter";
 import type { Run, RunSource, Tool } from "@/lib/api/client";
 import { isUrdu, textLanguage } from "@/lib/text";
@@ -79,6 +80,7 @@ export function TaskView({ id }: { id: string }) {
                 open={open?.number ?? null}
                 onOpen={show}
               />
+              <ReportAnswer what={{ run_id: run.id }} />
             </section>
           )}
         </article>

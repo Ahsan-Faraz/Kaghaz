@@ -1,9 +1,7 @@
-import type { RunStep } from "@/lib/api/client";
-
-import { describeStep } from "./words";
+import { describeStep, type Taken } from "./words";
 
 /** What the agent has done so far, in order. */
-export function StepList({ steps }: { steps: RunStep[] }) {
+export function StepList({ steps }: { steps: Taken[] }) {
   if (steps.length === 0) return null;
   return (
     <section aria-label="Steps" className="mt-6">

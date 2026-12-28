@@ -156,7 +156,7 @@ export function AskDesk() {
               busy={ask.isPending}
               onReply={(facts) => ask.mutate({ question: turn.question, facts, turn: turn.id })}
             >
-              {!turn.answer.needs && <ReportAnswer answerId={turn.answer.answer_id} />}
+              {!turn.answer.needs && <ReportAnswer what={{ answer_id: turn.answer.answer_id }} />}
             </AnswerSheet>
           ))}
         </div>

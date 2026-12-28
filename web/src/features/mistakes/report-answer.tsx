@@ -3,16 +3,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
-import { sendReport } from "./queries";
+import { sendReport, type Reported } from "./queries";
 
-/** "Wrong answer": saves the masked question, the answer and its passages for review. */
-export function ReportAnswer({ answerId }: { answerId: string }) {
+/** "Wrong answer": saves the masked question, the answer and what it was based on for review. */
+export function ReportAnswer({ what }: { what: Reported }) {
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState("");
   const id = useId();
   const cache = useQueryClient();
   const send = useMutation({
-    mutationFn: () => sendReport(answerId, comment),
+    mutationFn: () => sendReport(what, comment),
     onSuccess: () => cache.invalidateQueries({ queryKey: ["reports"] }),
   });
 
@@ -55,8 +55,9 @@ export function ReportAnswer({ answerId }: { answerId: string }) {
             className="border-ink w-full border-b-2 bg-transparent text-lg"
           />
           <p className="text-soft text-sm">
-            This saves your question, the answer and the law it used. ID, phone and account numbers
-            are hidden first. Names aren&apos;t, so leave them out.
+            This saves your question, the answer{"run_id" in what && ", the steps"} and the law it
+            used, for your firm&apos;s admin to check. ID, phone and account numbers are hidden
+            first. Names you type aren&apos;t, so leave them out.
           </p>
           {send.error && (
             <p role="alert" className="text-ribbon font-bold">

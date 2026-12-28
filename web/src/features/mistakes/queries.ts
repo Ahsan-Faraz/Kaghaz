@@ -38,15 +38,21 @@ export const reportQuery = (id: string) =>
     },
   });
 
-export async function sendReport(answerId: string, comment: string) {
+/** An answer from the Ask page, or that of a finished task. */
+export type Reported = { answer_id: string } | { run_id: string };
+
+export async function sendReport(what: Reported, comment: string) {
   const { data, response } = await api
-    .POST("/api/v1/feedback", { body: { answer_id: answerId, comment: comment.trim() || null } })
+    .POST("/api/v1/feedback", { body: { ...what, comment: comment.trim() || null } })
     .catch(() => {
       throw new Error("Kaghaz can't be reached. Check that the app is running, then try again.");
     });
   if (!data)
     throw new RequestFailed(response.status, {
-      404: "This answer is more than a day old. Ask again, then report it.",
+      404:
+        "run_id" in what
+          ? "This task doesn't exist, or it isn't yours."
+          : "This answer is more than a day old. Ask again, then report it.",
       409: "You've already reported this answer.",
       429: "That's a lot of reports at once. Wait a while, then try again.",
     });
