@@ -38,6 +38,7 @@ STRATEGIES = (
     f"hybrid+year+rewrite+rerank{SHORTLIST}",
     f"hybrid+year+rewrite+rerank{DEPTH}",
 )
+PRODUCT_STRATEGY = f"hybrid+year+rewrite+rerank{SHORTLIST}"  # what the Ask page does
 
 
 @dataclass(frozen=True, slots=True)

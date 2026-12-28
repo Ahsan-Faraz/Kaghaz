@@ -5,6 +5,7 @@ README and resume numbers come only from reports produced here.
 
 import asyncio
 import io
+import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,7 +23,9 @@ from kaghaz.ml.name_finder import TransformerNameFinder
 from kaghaz.ml.reranker import BGE_RERANKER_REVISION, PRECISION, CrossEncoderReranker
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag import generate, rewrite, verify
-from kaghaz.rag.pipeline import AnswerOptions, Models
+from kaghaz.rag.pipeline import AnswerOptions, Models, choose_sources
+from kaghaz.rag.schemas import SearchScope
+from kaghaz.rag.timefilter import choose_tax_year
 from kaghaz_eval.agent_run import AgentResult, load_agent_cases, run_agent_case, write_agent_report
 from kaghaz_eval.answer_run import (
     AnswerResult,
@@ -33,6 +36,14 @@ from kaghaz_eval.answer_run import (
     write_answer_report,
 )
 from kaghaz_eval.asking_run import AskingResult, load_asking, run_asking, write_asking_report
+from kaghaz_eval.golden_gate import (
+    GoldenResults,
+    answers_fingerprint,
+    changed_since,
+    golden_problems,
+    questions_fingerprint,
+    read_golden_results,
+)
 from kaghaz_eval.injection_run import (
     LawResult,
     run_injections,
@@ -40,6 +51,14 @@ from kaghaz_eval.injection_run import (
     write_injection_report,
 )
 from kaghaz_eval.injections import load_injections, make_injections
+from kaghaz_eval.judge_run import (
+    JudgedCase,
+    Report,
+    check_judge,
+    golden_results,
+    judge_case,
+    write_judge_report,
+)
 from kaghaz_eval.judgment_run import (
     FactsRead,
     Found,
@@ -49,6 +68,8 @@ from kaghaz_eval.judgment_run import (
     run_searches,
     write_judgment_report,
 )
+from kaghaz_eval.metrics.faithfulness import load_faithfulness
+from kaghaz_eval.metrics.judge import JUDGE_VERSION, load_answer_labels
 from kaghaz_eval.notice_run import read_notices, write_notice_report
 from kaghaz_eval.notices import (
     load_notices,
@@ -66,6 +87,7 @@ from kaghaz_eval.regressions import (
 )
 from kaghaz_eval.retrieval_run import (
     AS_OF,
+    PRODUCT_STRATEGY,
     check_years,
     index_version,
     indexed_chunks,
@@ -495,22 +517,125 @@ def run_regressions(
     _finish_gate(cases, outcome, fingerprint)
 
 
+_GOLDEN = Path("eval/golden.jsonl")
+_GOLDEN_RESULTS = Path("eval/golden_results.json")
+_LABELS = Path("eval/judge_labels.jsonl")
+
+
 @app.command()
-def gate(cases_file: Regressions = _REGRESSIONS, results_file: Results = _RESULTS) -> None:
-    """Fail if a fixed mistake is back, or if the saved results are out of date. No models."""
-    _finish_gate(load_golden(cases_file), read_results(results_file), code_fingerprint(Path()))
+def gate(
+    cases_file: Regressions = _REGRESSIONS,
+    results_file: Results = _RESULTS,
+    main_scores: Annotated[
+        Path | None, typer.Option(help="golden_results.json of the main branch.")
+    ] = None,
+) -> None:
+    """Fail if a fixed mistake is back, a golden score fell, or scores are out of date."""
+    golden = load_golden(_GOLDEN)
+    before = read_golden_results(main_scores) if main_scores else None
+    problems = golden_problems(
+        read_golden_results(_GOLDEN_RESULTS),
+        before,
+        fingerprint=answers_fingerprint(Path()),
+        questions=questions_fingerprint(golden),
+    )
+    for problem in problems:
+        typer.echo(problem, err=True)
+    if not problems:
+        compared = "compared with main" if before else "nothing to compare with yet"
+        typer.echo(f"golden gate passed ({len(golden)} questions, {compared})")
+    _finish_gate(
+        load_golden(cases_file),
+        read_results(results_file),
+        code_fingerprint(Path()),
+        failed=bool(problems),
+    )
 
 
-def _finish_gate(cases: list[GoldenCase], outcome: RegressionResults, fingerprint: str) -> None:
+def _finish_gate(
+    cases: list[GoldenCase], outcome: RegressionResults, fingerprint: str, *, failed: bool = False
+) -> None:
     problems = gate_problems(cases, outcome, fingerprint=fingerprint)
     for problem in problems:
         typer.echo(problem, err=True)
-    if problems:
+    if not problems:
+        typer.echo(f"regression gate passed ({len(cases)} confirmed mistakes)")
+    if problems or failed:
         raise typer.Exit(code=1)
-    typer.echo(f"regression gate passed ({len(cases)} confirmed mistakes)")
+
+
+async def _sources(cases: list[GoldenCase], cache_dir: Path, llm: LLM) -> dict[str, list[str]]:
+    """The passages each saved answer was written from, chosen again from the saved search."""
+    options = AnswerOptions.from_settings(get_settings())
+    ranked = (await _rank(cases, cache_dir, llm)).ranked
+    texts = {}
+    engine = create_engine(str(get_settings().database_url), pool_size=1)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            for case, found in zip(cases, ranked, strict=True):
+                year = choose_tax_year(mask_identifiers(case.question), today=AS_OF).year
+                scope = SearchScope(tax_year=year, public_only=True)
+                chosen = await choose_sources(session, found.passages, scope=scope, options=options)
+                texts[case.id] = [source.text for source in chosen]
+    finally:
+        await engine.dispose()
+    return texts
+
+
+async def _judge_all(
+    cases: list[GoldenCase], answered: Report, cache_dir: Path, *, ragas: bool
+) -> tuple[list[JudgedCase], dict[str, int], str]:
+    llm = create_llm(get_settings())
+    trust = await check_judge(llm, load_answer_labels(_LABELS))
+    typer.echo(f"judge against hand labels: {trust}")
+    metric = load_faithfulness(llm) if ragas else None
+    sources = await _sources(cases, cache_dir, llm) if ragas else {}
+    saved = {entry["id"]: entry for entry in answered["cases"]}
+    judged = []
+    for case in cases:
+        judged.append(await judge_case(llm, metric, case, saved[case.id], sources.get(case.id, [])))
+        typer.echo(f"{len(judged)}/{len(cases)} {judged[-1]}")
+    return judged, trust, llm.model_id
 
 
 @app.command()
-def full() -> None:
-    """Run every metric and write a versioned report (milestone 14)."""
-    raise typer.Exit(code=1)
+def full(
+    *,
+    git_sha: Annotated[str, typer.Option(help="Commit the run belongs to.")],
+    retrieval_report: Annotated[Path | None, typer.Option(help="Use this saved report.")] = None,
+    answers_report: Annotated[Path | None, typer.Option(help="Use this saved report.")] = None,
+    ragas: Annotated[bool, typer.Option(help="Also score faithfulness with RAGAS.")] = True,
+    out_dir: Annotated[Path, typer.Option(help="Report folder.")] = Path("eval/reports"),
+    cache_dir: Annotated[Path, typer.Option(help="Reranked passages.")] = Path("eval/.cache"),
+) -> None:
+    """Measure the golden set: search, answers, judge. Saves the scores the gate compares."""
+    cases = load_golden(_GOLDEN)
+    found = retrieval_report or asyncio.run(_retrieval(cases, out_dir, git_sha))
+    if answers_report is None:
+        results, config = asyncio.run(_answer_all(cases, cache_dir))
+        answers_report = write_answer_report(out_dir, results, config={"git_sha": git_sha} | config)
+    paths = {
+        "retrieval": found.with_suffix(".json"),
+        "answers": answers_report.with_suffix(".json"),
+    }
+    reports = {name: (p, json.loads(p.read_text(encoding="utf-8"))) for name, p in paths.items()}
+    for name, (path, report) in reports.items():
+        if changed_since(report["config"]["git_sha"], Path()):
+            raise typer.BadParameter(f"the code changed after the {name} report {path.name}")
+    judged, trust, model = asyncio.run(
+        _judge_all(cases, reports["answers"][1], cache_dir, ragas=ragas)
+    )
+    scores: GoldenResults = golden_results(
+        cases, reports, {j.id: j for j in judged}, strategy=PRODUCT_STRATEGY, root=Path()
+    )
+    path = write_judge_report(
+        out_dir,
+        cases,
+        judged,
+        trust,
+        scores,
+        config={"git_sha": git_sha, "judge": model, "judge_prompt": JUDGE_VERSION},
+    )
+    _GOLDEN_RESULTS.write_text(scores.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    typer.echo(path.read_text(encoding="utf-8"))
+    typer.echo(f"report: {path}")
