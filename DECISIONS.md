@@ -583,3 +583,14 @@ Newest last. Never delete an entry; supersede it.
 - **Tried in the running app** with the local model, on a made-up recovery notice: approve, reload while waiting, stop, continue, draft, sources, desktop and phone width. This is not a measurement.
 - **Weak answers seen:** the comparison of section 153 said that payment intermediaries may deduct at a "reduced rate"; the law says they must collect at the set rate. A question with two parts got only its second part answered, and another tried sections that do not exist and was not finished. This is the known limit of D-077 and D-079. The examples on the page are therefore practice tasks from `eval/agent.jsonl`; both were answered correctly in this trial.
 - **Revisit when:** tasks take minutes, people want to leave them running, or "Wrong answer" is extended to tasks.
+
+### D-084 · 2026-12-28 · accepted — Admin pages: people, keys and the activity log
+- **New endpoint `PATCH /users/{id}`:** changes a role, or turns an account off or on. Accounts are not deleted, because the log and the firm's work refer to them.
+- **Turning an account off** also ends its sessions and cancels the API keys that person made, since they may have a copy. The keys stay cancelled if the account is turned on again.
+- **Up to 15 minutes:** an access token already issued stays valid until it expires, with the old role. Checking the account on every request would close this at the price of one more query each time. For the actions that would open a way back in (adding or changing people, making a key) the database is checked at once. The page says "within 15 minutes".
+- **One admin always stays:** nobody can change their own account, and the admin rows are locked during a change, so two admins cannot turn each other off at the same moment.
+- **Passwords:** the browser makes one for a new person (16 random characters, about 79 bits) and shows it once, because Kaghaz sends no email. **Trade-off:** the admin has seen it, and there is no way yet to change or reset a password. The page says so.
+- **Keys** read the law only unless notices are ticked, with a warning about where that text goes. The page suggests 90 days; the API default stays 365.
+- **Activity log:** each action in plain words with the person's email, in Pakistan time. The API now returns that email, to admins only. It is looked up when the log is read, not stored in it.
+- **Checked** in the running app with two made-up accounts: a new person signed in with the password shown, became an admin and made a key; after their account was turned off, both the sign-in and the key were refused at once.
+- **Revisit when:** a firm uses it for real (password change first), or 15 minutes is too long.
