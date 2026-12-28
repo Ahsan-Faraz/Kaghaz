@@ -38,6 +38,7 @@ from kaghaz.agent.tools import (
     ToolResult,
     describe,
 )
+from kaghaz.agent.unchanged import Unchanged, say_unchanged
 from kaghaz.core.enums import Role, ToolOutcome
 from kaghaz.core.trace import step
 from kaghaz.core.types import TaxYear
@@ -131,6 +132,7 @@ def first_state(
         tax_year_assumed=assumed,
         years=years,
         retrieved=[],
+        unchanged=[],
         action=None,
         tool_calls=[],
         steps=0,
@@ -237,6 +239,7 @@ class _Nodes:
             "tool_calls": [*state["tool_calls"], call],
             "steps": state["steps"] + 1,
             "retrieved": _merge(state["retrieved"], result.sources),
+            "unchanged": [*_unchanged(state), *([result.unchanged] if result.unchanged else [])],
             "years": sorted({*state["years"], *result.years}),
             "action": None,
             "needs_approval": False,
@@ -296,6 +299,9 @@ class _Nodes:
         sources = load_sources(state["retrieved"])
         if not sources:
             return {"answer": _refusal(state, RefusalReason.NOTHING_RELEVANT)}
+        same = _same_text(state)
+        if same and len(same["claims"]) == len(sources):  # nothing else was found
+            return {"answer": same}
         prompt = load_prompt("agent_answer", ANSWER_VERSION)
         rejected = (state["answer"] or {}).get("removed", [])
         user = (
@@ -320,7 +326,8 @@ class _Nodes:
         spent = _spent(state, usage)
         if draft.insufficient_evidence or not draft.claims:
             ask = draft.clarifying_question
-            return {"answer": _refusal(state, RefusalReason.NOT_IN_SOURCES, ask=ask)} | spent
+            refusal = _refusal(state, RefusalReason.NOT_IN_SOURCES, ask=ask)
+            return {"answer": same or refusal} | spent
         return {"draft": draft.model_dump(mode="json"), "answer": None} | spent
 
     def after_write(self, state: AgentState) -> Literal["check", "__end__"]:
@@ -341,7 +348,10 @@ class _Nodes:
             checking.note(verdicts=[c.verdict.value for c in checked])
         sources = load_sources(state["retrieved"])
         answer = _answer(state, [_with_printed_years(c, sources) for c in checked])
-        return {"answer": answer, "tries": state["tries"] + 1} | _spent(state, usage)
+        tries = state["tries"] + 1
+        if answer["refusal"] and tries >= _MAX_TRIES and (same := _same_text(state)):
+            answer = same | {"removed": answer["removed"]}
+        return {"answer": answer, "tries": tries} | _spent(state, usage)
 
     def after_check(self, state: AgentState) -> Literal["write", "__end__"]:
         """One second chance after a failed check, if the budget allows."""
@@ -442,6 +452,31 @@ def _answer(state: AgentState, checked: list[CheckedClaim]) -> dict[str, Any]:
         "refusal": None,
         "clarifying_question": None,
     }
+
+
+def _unchanged(state: AgentState) -> list[Unchanged]:
+    """Comparisons that found no difference. A run saved by an older version has no such list."""
+    return state.get("unchanged", [])
+
+
+def _same_text(state: AgentState) -> dict[str, Any] | None:
+    """The answer that sections did not change: proven by code, so no model has to agree."""
+    numbers = {source["chunk_id"]: n for n, source in enumerate(state["retrieved"], start=1)}
+    language: Any = state["language"]  # reason: stored as text, always set by detect_language
+    claims = [
+        CheckedClaim(
+            text=say_unchanged(found, language),
+            citations=(numbers[found["chunk_id"]],),
+            verdict=Verdict.SUPPORTED,
+            reason="Code compared the two editions word by word.",
+        )
+        for found in _unchanged(state)
+        if found["chunk_id"] in numbers
+    ]
+    if not claims:
+        return None
+    plain = [_plain(claim) for claim in claims]
+    return {"claims": plain, "removed": [], "refusal": None, "clarifying_question": None}
 
 
 def _refusal(state: AgentState, reason: RefusalReason, *, ask: str | None = None) -> dict[str, Any]:
