@@ -18,7 +18,7 @@ class AnswerFeedback(UUIDPrimaryKey, CreatedAt, Base):
     __table_args__ = (UniqueConstraint("tenant_id", "answer_id"),)
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tenants.id", ondelete="CASCADE"))
-    answer_id: Mapped[uuid.UUID]
+    answer_id: Mapped[uuid.UUID]  # of a chat answer, or the id of the agent run
     reported_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
@@ -29,11 +29,15 @@ class AnswerFeedback(UUIDPrimaryKey, CreatedAt, Base):
     tax_year: Mapped[int] = mapped_column(Integer)
     refusal: Mapped[str | None] = mapped_column(String(30))
     passages: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    steps: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB(none_as_null=True))  # of a run
+    notice_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("notices.id", ondelete="CASCADE"), index=True
+    )
     status: Mapped[str] = mapped_column(String(20), default="new", server_default="new")
     suggested_cause: Mapped[str | None] = mapped_column(String(20))
     confirmed_cause: Mapped[str | None] = mapped_column(String(20))
     correct_answer: Mapped[str | None] = mapped_column(Text)
-    test_case: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    test_case: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
