@@ -29,6 +29,7 @@ from kaghaz.rag.timefilter import choose_tax_year
 from kaghaz_eval.agent_run import AgentResult, load_agent_cases, run_agent_case, write_agent_report
 from kaghaz_eval.answer_run import (
     AnswerResult,
+    Progress,
     RankCache,
     Ranked,
     answer_case,
@@ -201,15 +202,24 @@ async def _answer_all(
     options = AnswerOptions.from_settings(settings)
     llm = create_llm(settings)
     ranked = await _rank(cases, cache_dir, llm)
+    progress = Progress(
+        cache_dir / "answers",
+        f"{answers_fingerprint(Path())} {llm.model_id} {options} {ranked.cache}",
+    )
     results: list[AnswerResult] = []
     engine = create_engine(str(settings.database_url), pool_size=1)
     try:
         async with create_sessionmaker(engine)() as session:
             for case, found in zip(cases, ranked.ranked, strict=True):
-                results.append(await answer_case(session, case, found, llm, options))
+                result = progress.read(case)
+                if result is None:
+                    result = await answer_case(session, case, found, llm, options)
+                    progress.write(result)
+                results.append(result)
                 typer.echo(f"{len(results)}/{len(cases)} {case.id}")
     finally:
         await engine.dispose()
+    progress.clear(cases)
     config: dict[str, object] = {
         "as_of": AS_OF.isoformat(),
         "llm": llm.model_id,

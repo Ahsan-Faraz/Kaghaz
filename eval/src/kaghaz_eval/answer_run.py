@@ -12,9 +12,10 @@ from hashlib import sha256
 from pathlib import Path
 from statistics import median
 
-from pydantic import TypeAdapter
+from pydantic import BaseModel, ConfigDict, TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from kaghaz.core.errors import UpstreamUnavailableError
 from kaghaz.llm.adapter import LLM
 from kaghaz.privacy.pii import mask_identifiers
 from kaghaz.rag.hybrid import search_candidates
@@ -61,6 +62,43 @@ class AnswerResult:
     answer: GroundedAnswer
     score: AnswerScore
     other_years: frozenset[int] = frozenset()  # a task can read the law of several years
+    failed: bool = False  # the model gave no usable reply; a user would have seen an error
+
+
+class _Alive(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ok: bool
+
+
+_RESULT = TypeAdapter(AnswerResult)
+
+
+@dataclass(frozen=True, slots=True)
+class Progress:
+    """Finished answers on disk, so that a run that breaks off can go on where it stopped."""
+
+    folder: Path
+    version: str  # everything besides the question that decides an answer
+
+    def _path(self, case: GoldenCase) -> Path:
+        key = f"{self.version}{chr(0)}{case.model_dump_json()}"
+        return self.folder / f"done-{sha256(key.encode()).hexdigest()[:24]}.json"
+
+    def read(self, case: GoldenCase) -> AnswerResult | None:
+        """The answer from the run that broke off, or ``None``."""
+        path = self._path(case)
+        return _RESULT.validate_json(path.read_bytes()) if path.exists() else None
+
+    def write(self, result: AnswerResult) -> None:
+        """Keep a finished answer."""
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self._path(result.case).write_bytes(_RESULT.dump_json(result))
+
+    def clear(self, cases: Sequence[GoldenCase]) -> None:
+        """Forget a complete run, so that the next one measures again."""
+        for case in cases:
+            self._path(case).unlink(missing_ok=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,14 +163,33 @@ async def rank_sources(
 async def answer_case(
     session: AsyncSession, case: GoldenCase, ranked: Ranked, llm: LLM, options: AnswerOptions
 ) -> AnswerResult:
-    """Answer one golden question from ranked passages, as the product would."""
+    """Answer one golden question from ranked passages, as the product would.
+
+    A question the model cannot answer in a usable form counts as wrong.
+
+    Raises:
+        UpstreamUnavailableError: The model does not work at all, so nothing can be measured.
+    """
     question = mask_identifiers(case.question)
     year = choose_tax_year(question, today=AS_OF)
     scope = SearchScope(tax_year=year.year, public_only=True)
     sources = await choose_sources(session, ranked.passages, scope=scope, options=options)
     await session.rollback()  # writing takes longer than a transaction may sit idle
     if sources:
-        answer = await answer_from_sources(llm, question, sources, year=year, search=ranked.search)
+        try:
+            answer = await answer_from_sources(
+                llm, question, sources, year=year, search=ranked.search
+            )
+        except UpstreamUnavailableError:
+            await llm.structured(  # raises again if the model is down
+                _Alive, prompt_id="alive", system="Reply with ok true.", user="ok?", max_tokens=20
+            )
+            nothing = refuse(question, year, RefusalReason.NOT_SUPPORTED)
+            answer = replace(nothing, sources=tuple(sources))
+            score = replace(
+                score_answer(case, answer), refused=not case.should_refuse, refusal_right=False
+            )
+            return AnswerResult(case, ranked.search, answer, score, failed=True)
     else:
         reason = (
             RefusalReason.NOTHING_RELEVANT if ranked.passages else RefusalReason.NO_LAW_FOR_YEAR
@@ -167,6 +224,7 @@ def _as_json(result: AnswerResult) -> dict[str, object]:
         "searched": result.search.best,
         "expected": result.case.expected_answer,
         "refusal": answer.refusal,
+        "failed": result.failed,
         "asked_back": answer.clarifying_question,
         "claims": [asdict(c) for c in answer.claims],
         "removed": [asdict(c) for c in answer.removed],
@@ -233,6 +291,8 @@ def _markdown(results: Sequence[AnswerResult], config: dict[str, object], stamp:
 def find_problem(result: AnswerResult) -> str | None:
     """What is wrong with an answer, in words, or ``None`` if nothing was found."""
     score = result.score
+    if result.failed:
+        return "the model gave no usable reply"
     if not score.refusal_right:
         kind = "answered but should refuse" if result.case.should_refuse else "refused"
         found = " although the passage was found" if score.evidence_found else ""

@@ -96,7 +96,7 @@ def golden_results(
         if case.id not in saved or not (case.should_refuse or case.id in ranks):
             raise ValueError(f"{case.id} is not in the reports: run them on the whole golden set")
         answer = saved[case.id]
-        refused = answer["refusal"] is not None
+        refused = answer["refusal"] is not None and not answer.get("failed")
         opinion = judged[case.id].correctness
         kept = len(answer["claims"])
         scores[case.id] = CaseScores(
