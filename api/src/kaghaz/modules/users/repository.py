@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from kaghaz.core.enums import Role
 from kaghaz.db.models import User
 
 
@@ -24,3 +25,15 @@ async def list_page(session: AsyncSession, *, limit: int, before: UUID | None) -
 def add(session: AsyncSession, user: User) -> None:
     """Stage a new user."""
     session.add(user)
+
+
+async def lock_admins(session: AsyncSession) -> set[UUID]:
+    """The tenant's active admins, locked until the transaction ends."""
+    stmt = (
+        select(User)
+        .where(User.role == Role.ADMIN.value, User.is_active)
+        .order_by(User.id)  # always the same order, so two admins cannot deadlock
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return {user.id for user in await session.scalars(stmt)}

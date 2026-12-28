@@ -12,7 +12,7 @@ class Role(StrEnum):
 
 
 class AuditAction(StrEnum):
-    """Actions written to the append-only audit log."""
+    """Actions written to the append-only audit log. Never remove one: old entries keep it."""
 
     TENANT_REGISTERED = "tenant.registered"
     LOGIN_SUCCEEDED = "auth.login_succeeded"
@@ -20,6 +20,9 @@ class AuditAction(StrEnum):
     LOGOUT = "auth.logout"
     REFRESH_REUSE_DETECTED = "auth.refresh_reuse_detected"
     USER_CREATED = "user.created"
+    USER_ROLE_CHANGED = "user.role_changed"
+    USER_TURNED_OFF = "user.turned_off"
+    USER_TURNED_ON = "user.turned_on"
     DOCUMENT_UPLOADED = "document.uploaded"
     DOCUMENT_HELD = "document.held"
     DOCUMENT_RELEASED = "document.released"

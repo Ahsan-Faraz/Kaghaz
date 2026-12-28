@@ -4,7 +4,15 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, SecretStr
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    SecretStr,
+    model_validator,
+)
 
 from kaghaz.core.enums import Role
 
@@ -34,3 +42,18 @@ class UserCreate(BaseModel):
     email: NormalisedEmail
     password: Password
     role: Role = Role.VIEWER
+
+
+class UserUpdate(BaseModel):
+    """What an admin may change about someone else. Fields left out stay as they are."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    role: Role | None = None
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def _something_to_change(self) -> UserUpdate:
+        if self.role is None and self.is_active is None:
+            raise ValueError("Give a role, is_active, or both.")
+        return self
