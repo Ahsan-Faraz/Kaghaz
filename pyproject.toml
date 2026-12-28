@@ -89,6 +89,12 @@ ignore_missing_imports = true
 module = ["kaghaz.ingest.parse", "kaghaz.ingest.ocr", "kaghaz.ingest.pipeline", "kaghaz.ingest.hidden", "kaghaz.ingest.hold", "kaghaz.ingest.redact", "kaghaz.security.uploads", "kaghaz_eval.injections", "kaghaz_eval.injection_run"]
 disallow_untyped_calls = false
 
+# RAGAS ships partial types and takes minutes to check; it is used in one place.
+[[tool.mypy.overrides]]
+module = ["ragas", "ragas.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
 [tool.pydantic-mypy]
 init_forbid_extra = true
 init_typed = true
