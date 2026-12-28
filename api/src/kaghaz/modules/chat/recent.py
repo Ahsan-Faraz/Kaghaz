@@ -16,14 +16,17 @@ KEEP_SECONDS = 24 * 60 * 60
 
 
 class SeenPassage(BaseModel):
-    """A passage the model was given, copied because chunk ids change when law is re-indexed."""
+    """A passage the model was given, copied because chunk ids change when law is re-indexed.
+
+    A result that code worked out for a task has no document and no page.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     chunk_id: UUID
-    document_id: UUID
+    document_id: UUID | None
     document_title: str
-    page: int
+    page: int | None
     text: str
     cited: bool
 

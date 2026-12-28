@@ -10,7 +10,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -395,7 +395,7 @@ async def _present(
         for c in result.claims
     ]
     cited = sorted({n for claim in claims for n in claim.citations})
-    law = [s for n in cited for s in [sources[n - 1]] if _kind(s, run) == "law"]
+    law = [s for n in cited for s in [sources[n - 1]] if source_kind(s, run) == "law"]
     answer = GroundedAnswer(
         question=run.question,
         language=result.language,
@@ -432,7 +432,8 @@ async def _present(
     )
 
 
-def _kind(source: RetrievedChunk, run: AgentRun) -> str:
+def source_kind(source: RetrievedChunk, run: AgentRun) -> Literal["law", "notice", "worked_out"]:
+    """Where a source of a run comes from."""
     if source.document_id == NO_DOCUMENT:
         return "worked_out"
     return "notice" if source.chunk_id == run.notice_id else "law"
@@ -441,7 +442,7 @@ def _kind(source: RetrievedChunk, run: AgentRun) -> str:
 def _source(
     number: int, source: RetrievedChunk, run: AgentRun, details: dict[str, str]
 ) -> RunSourceRead:
-    kind = _kind(source, run)
+    kind = source_kind(source, run)
     real = kind != "worked_out"
     return RunSourceRead.model_validate(
         {

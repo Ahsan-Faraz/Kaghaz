@@ -1,5 +1,6 @@
 """What the agent remembers between steps. Plain JSON values only: it is stored in Postgres."""
 
+from collections.abc import Iterable
 from typing import Any, TypedDict
 
 from pydantic import TypeAdapter
@@ -52,3 +53,9 @@ def dump_sources(sources: list[RetrievedChunk]) -> list[dict[str, Any]]:
 def load_sources(stored: list[dict[str, Any]]) -> list[RetrievedChunk]:
     """The passages back from ``dump_sources``."""
     return _SOURCES.validate_python(stored)
+
+
+def years_asked(arguments: Iterable[dict[str, Any]]) -> set[int]:
+    """The tax years whose law was read, from the arguments of the tool calls."""
+    names = ("tax_year", "year_a", "year_b")
+    return {args[name] for args in arguments for name in names if isinstance(args.get(name), int)}

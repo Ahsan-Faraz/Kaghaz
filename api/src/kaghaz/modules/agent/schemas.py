@@ -40,15 +40,20 @@ class ApprovalCreate(BaseModel):
     approved: bool
 
 
-class StepRead(BaseModel):
-    """One tool call."""
+class StepTaken(BaseModel):
+    """What one tool call did."""
 
     model_config = ConfigDict(frozen=True)
 
-    number: int
     tool: Tool
     arguments: dict[str, Any]
     outcome: ToolOutcome
+
+
+class StepRead(StepTaken):
+    """One tool call of a run."""
+
+    number: int
     summary: str
 
 
