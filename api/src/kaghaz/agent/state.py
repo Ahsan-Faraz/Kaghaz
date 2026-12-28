@@ -5,6 +5,7 @@ from typing import Any, TypedDict
 
 from pydantic import TypeAdapter
 
+from kaghaz.agent.unchanged import Unchanged
 from kaghaz.rag.schemas import RetrievedChunk
 
 _SOURCES = TypeAdapter(list[RetrievedChunk])
@@ -30,6 +31,7 @@ class AgentState(TypedDict):
     tax_year_assumed: bool
     years: list[int]  # the only years a tool may ask for
     retrieved: list[dict[str, Any]]  # numbered from 1 in the answer
+    unchanged: list[Unchanged]  # comparisons that found no difference
     action: dict[str, Any] | None  # what the model wants to do next
     tool_calls: list[ToolCallRecord]
     steps: int

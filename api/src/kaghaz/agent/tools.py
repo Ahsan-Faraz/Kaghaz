@@ -11,6 +11,7 @@ from typing import Annotated, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
+from kaghaz.agent.unchanged import Unchanged
 from kaghaz.rag.schemas import RetrievedChunk
 from kaghaz.security.permissions import Tool
 
@@ -139,13 +140,15 @@ class ToolResult:
 
     ``summary`` is short and masked: the model plans with it and the user sees it as a step.
     ``sources`` are what the answer may cite. ``years`` are tax years the tool brought up, which
-    later tools may then use; the first one replaces an assumed tax year.
+    later tools may then use; the first one replaces an assumed tax year. ``unchanged`` is set when
+    a comparison found no difference.
     """
 
     summary: str
     sources: list[RetrievedChunk] = field(default_factory=list)
     ok: bool = True
     years: list[int] = field(default_factory=list)
+    unchanged: Unchanged | None = None
 
 
 class NoticeTools(Protocol):
