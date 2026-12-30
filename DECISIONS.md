@@ -643,3 +643,11 @@ Newest last. Never delete an entry; supersede it.
 - **Measured** (`eval/reports/asking-20261230*`): right next step and facts for 31 of 31 new questions and 33 of 34 practice ones; none of 173 general questions interrupted. The first run on new questions had 5 misses and the second 3. The questions that led to a change were moved to the practice set and six new ones were written. The scorer also stopped counting "a medical allowance exists" as misread when an exemption question implies it.
 - **Left as it is:** the first of the five questions is asked "a month or a year?" before it is answered.
 - **Revisit when:** the same person sends more real client questions.
+
+### D-089 · 2026-12-31 · accepted — Browser tests against the real API with made-up laws
+- **Decision:** Playwright clicks through the built website (accounts, a cited answer and its marked PDF page, the right edition by tax year, a refusal, a missing salary fact, "Wrong answer", a notice from upload to deadline, and every main page on a computer and a phone screen). Behind it runs the real API with its own Postgres and Redis (`api/tests/e2e/serve.py`), two made-up editions of a law and a scripted model.
+- **Why not faked API replies:** they would pass while the website and the API disagree. **Why not the real model:** GitHub's machines can't run it, and its answers change. What the model says is measured by the evals, not here.
+- **Own ports** (8100 and 3100) and a throwaway database, so a run never touches a Kaghaz that is in use.
+- **Browser:** the installed Chrome instead of Playwright's own download. **Trade-off:** its version is not pinned, so a Chrome update can break a run.
+- **Not covered:** tasks for the agent, judgments and admin changes are only opened, not used; other browsers; the real worker process, because its job runs inside the test server.
+- **Revisit when:** something breaks on the website that this did not catch.

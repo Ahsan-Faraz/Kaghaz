@@ -5,7 +5,7 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–11, 14, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). The website has a landing page, questions with highlighted sources, notices with their deadline and a draft reply, tasks for the agent with every step shown, the law library, court judgments, admin pages (held uploads, people, keys and an activity log), test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
+**Status:** milestones 1–11, 13, 14, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). The website has a landing page, questions with highlighted sources, notices with their deadline and a draft reply, tasks for the agent with every step shown, the law library, court judgments, admin pages (held uploads, people, keys and an activity log), test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
 Answers on 107 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/golden-20261230T183938Z.md), [answers](eval/reports/answers-20261230T175046Z.md)). The first 60 were used while building Kaghaz. The other 47 were written later, to see how it does on questions it was not built with; many of them are easier:
 
@@ -157,6 +157,15 @@ uv run pytest                 # needs Docker
 docker compose stop web       # frees port 3000
 cd web && pnpm install && pnpm dev
 ```
+
+Click through the website in a real browser (needs Docker and Chrome, no models). It starts its own small server with made-up laws and a scripted model on ports 8100 and 3100, so it can run beside your Kaghaz. In `web`:
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:8100 pnpm build
+pnpm test:e2e
+```
+
+In PowerShell, set the address first with `$env:NEXT_PUBLIC_API_URL = "http://localhost:8100"`.
 
 New law documents go through the worker: see `data/corpus.toml` and `uv run kaghaz-corpus --help`.
 
