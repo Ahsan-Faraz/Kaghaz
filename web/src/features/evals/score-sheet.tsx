@@ -3,7 +3,7 @@ import scores from "./scores.json";
 const CHECKS = [
   ["found", "Found the right passage"],
   ["answered", "Answered when it should"],
-  ["figures", "Right figures, among answers given"],
+  ["correct", "Fully right, among answers given"],
   ["cited", "Points to the expected passage"],
   ["refused", "Refused when the law doesn't cover it"],
 ] as const;
@@ -14,7 +14,7 @@ export function ScoreSheet() {
     {
       ...scores.newer,
       name: `${scores.newer.questions} newer questions`,
-      note: "Mostly tax rates. One search rule was changed after these were read.",
+      note: "Written later, to see how Kaghaz does on questions it wasn't built with. Many are easier.",
     },
     {
       ...scores.golden,
@@ -26,8 +26,8 @@ export function ScoreSheet() {
     <div className="gutter pt-8 pb-20">
       <h1 className="text-4xl sm:text-5xl">How often is it right?</h1>
       <p className="mt-4 max-w-2xl text-lg">
-        We ask questions with known answers and count. A tax professional hasn&apos;t reviewed them
-        yet.
+        We ask questions with known answers and count. The same small model that writes the answers
+        judged if they are right, and a tax professional hasn&apos;t reviewed them yet.
       </p>
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
         {sets.map((set) => (

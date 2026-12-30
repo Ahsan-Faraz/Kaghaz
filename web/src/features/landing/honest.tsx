@@ -4,10 +4,10 @@ import scores from "@/features/evals/scores.json";
 
 /** Measured results, taken from the evaluation report. */
 export function Honest() {
-  const { found, figures, refused, questions } = scores.newer;
+  const { found, correct, refused, questions } = scores.newer;
   const facts = [
     [found, "questions where it found the right passage"],
-    [figures, "answers with the right figures"],
+    [correct, "answers that were fully right"],
     [refused, "off-topic questions it refused"],
   ] as const;
   return (

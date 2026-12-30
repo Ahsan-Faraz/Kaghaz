@@ -1,6 +1,6 @@
 {
   "golden": {
-    "report": "answers-20261226T182050Z",
+    "report": "golden-20261230T183938Z",
     "model": "ollama/qwen3:8b",
     "questions": 60,
     "found": {
@@ -11,9 +11,9 @@
       "right": 39,
       "of": 48
     },
-    "figures": {
-      "right": 33,
-      "of": 37
+    "correct": {
+      "right": 34,
+      "of": 39
     },
     "cited": {
       "right": 37,
@@ -25,27 +25,27 @@
     }
   },
   "newer": {
-    "report": "answers-20261226T183200Z",
+    "report": "golden-20261230T183938Z",
     "model": "ollama/qwen3:8b",
-    "questions": 26,
+    "questions": 47,
     "found": {
-      "right": 20,
-      "of": 22
+      "right": 42,
+      "of": 43
     },
     "answered": {
-      "right": 17,
-      "of": 22
+      "right": 38,
+      "of": 43
     },
-    "figures": {
-      "right": 14,
-      "of": 17
+    "correct": {
+      "right": 33,
+      "of": 38
     },
     "cited": {
-      "right": 14,
-      "of": 17
+      "right": 33,
+      "of": 38
     },
     "refused": {
-      "right": 3,
+      "right": 4,
       "of": 4
     }
   }
