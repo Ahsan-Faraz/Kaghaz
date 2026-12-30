@@ -324,12 +324,12 @@ class NoticeExtraction(BaseModel):
 | 4 | Cited, verified answers and refusal | 6 | done 2026-12-23 (31 of 34 answers have the right figures, 11 of 13 refusals right; on 14 new rate-table questions 5 of 8, D-049) |
 | 5 | Roman Urdu and Urdu | 7 | done 2026-12-24 (right passage found for 11 of 12 Roman Urdu golden questions; on 24 new questions 19 of 20 found, 15 of 20 answered, D-052) |
 | 6 | Small website + "Wrong answer" loop: chat, PDF highlights, feedback review, regression gate. Needs the regex part of PII masking first | part of 8, 13, 14 | done 2026-12-24 (a reported mistake becomes a test case that CI guards, D-058 to D-060) |
-| 7 | Run it yourself: one-command setup, a README with screenshots and a recorded video. No hosted demo (D-061) | part of 15 | a stranger can start it from a clean copy |
+| 7 | Run it yourself: one-command setup, a README with screenshots and a recorded video. No hosted demo (D-061) | part of 15 | a stranger can start it from a clean copy; built, but the law package must first be published as a GitHub release |
 | 8 | Full PII masking, notices, injection defence | 8, 9 | milestone 8 done 2026-12-25 on made-up notices (held-out: all fields right in 25 of 25; 97.5% of personal details hidden in 10 hard letters, D-066); milestone 9 done 2026-12-25 (17 of 22 new attacks stopped, 0 of 39 honest letters held by mistake, D-069) |
 | 9 | Ask before answering (feature 21) | 16 | done 2026-12-25 for salary and medical allowance questions (right next step for 21 of 21 new questions, none of 137 general ones interrupted, D-070) |
 | 10 | Judgment library (feature 22) | 17 | done 2026-12-25 with 38 published judgments (a right case in the first five for 25 of 26 questions; each firm's own files stay private, D-071, D-072) |
 | 11 | Agent, MCP server, tracing | 10, 11, 12 | milestone 10 done 2026-12-27 (13 of 17 new tasks right, about 2 steps and 33 s each, no draft without approval, D-078, D-079; comparisons of tax years fixed 2026-12-28, 7 of 10 new ones right, D-086); milestone 11 done 2026-12-28, checked with a real MCP client but not yet in Claude Desktop itself (D-080); tracing built, its Langfuse server not set up (D-074) |
-| 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable; notices, held files, tasks and admin pages, and "Wrong answer" for tasks done 2026-12-28 (D-081 to D-085); website finished 2026-12-31 with a browser test of the main flows (D-089); milestone 14 done 2026-12-30, except seeing the gate pass on GitHub (107 questions, 67 of 91 fully right, 14 of 16 refusals right, unreviewed, D-087) |
+| 12 | Rest of the website, 100+ golden cases, full CI gate, docs | 13, 14, 15 | publishable; notices, held files, tasks and admin pages, and "Wrong answer" for tasks done 2026-12-28 (D-081 to D-085); website finished 2026-12-31 with a browser test of the main flows (D-089); milestone 14 done 2026-12-30, except seeing the gate pass on GitHub (107 questions, 67 of 91 fully right, 14 of 16 refusals right, unreviewed, D-087); milestone 15 done 2026-12-31 (README with pictures, docs pages, CV bullets; D-090) |
 
 ---
 
@@ -353,7 +353,9 @@ The authoritative layout and layer rules are in **STANDARDS.md §2** (uv workspa
 
 ## 19. Resume bullets (fill ONLY with measured numbers from eval reports)
 
-- Built **Kaghaz**, a privacy-first multilingual (EN/Urdu/Roman Urdu) document-intelligence platform for Pakistani tax law with time-aware hybrid RAG (BM25 + BGE-M3 + re-ranking) and claim-level citation verification; recall@5 improved from __ to __ with hybrid + re-ranking on a __-question golden set.
-- Implemented version-aware retrieval over Finance Act amendments, answering tax-year-specific questions with __% correct-version accuracy and refusing unsupported questions with __% accuracy.
-- Designed a LangGraph agent with code-enforced tool permissions, human approval and cost caps, exposed via an MCP server; added local PII masking (__% recall) and prompt-injection quarantine (__% block rate, __% false positives).
-- Shipped with FastAPI, PostgreSQL/pgvector (RLS multi-tenancy), Celery, Langfuse tracing, Next.js, Docker and a CI evaluation gate that blocks regressions.
+Filled 2026-12-31 from the reports linked in `docs/EVALUATION.md`. The test questions were not reviewed by a tax professional, and the notices and attacks are made up; keep those words when the numbers are quoted.
+
+- Built **Kaghaz**, a multilingual (English, Urdu, Roman Urdu) question-answering system for Pakistani tax law with tax-year-aware hybrid RAG (BM25 + BGE-M3 + reranking) and claim-level citation checks; raised recall@5 from 0.66 (vector search) to 0.91 on 91 self-written test questions.
+- Made search aware of yearly law editions: the right edition for 23 of 26 tax-year questions, against 7 with vector search alone. With a local 8B model, 67 of 77 given answers were fully right and 14 of 16 unanswerable questions were refused.
+- Designed a LangGraph agent with tool permissions, human approval, step and cost limits enforced in code (13 of 17 new tasks fully right), and an MCP server; added local masking of personal details (97.5% found in 10 hard synthetic letters) and a prompt-injection scan (17 of 22 unseen synthetic attacks stopped, 0 of 39 honest letters held).
+- Shipped with FastAPI, PostgreSQL/pgvector with Row-Level Security, Celery, Next.js and Docker, with over 1,000 automated tests, browser tests and a CI gate that fails when answer quality drops.
