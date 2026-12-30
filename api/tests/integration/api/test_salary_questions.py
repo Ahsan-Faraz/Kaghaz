@@ -25,6 +25,14 @@ RULE = (
     "salary of the employee if free medical treatment or hospitalization or reimbursement of "
     "medical or hospitalization charges is not provided for in the terms of employment; or"
 )
+TREATMENT = (
+    "The benefit represented by free provision to the employee of medical treatment or "
+    "hospitalization or both by an employer or the reimbursement received by the employee of the "
+    "medical charges or hospital charges or both paid by him, where such provision or "
+    "reimbursement is in accordance with the terms of employment: Provided that National Tax "
+    "Number of the hospital or clinic, as the case may be, is given and the employer also "
+    "certifies and attests the medical or hospital bills to which this clause applies; "
+)
 HEAD = "chargeable under the head “salary” exceeds seventy-five per cent of his taxable income: "
 
 
@@ -47,7 +55,11 @@ async def salary_law(stack) -> AsyncIterator[None]:
         document_id = await _add(
             session,
             "Income Tax Ordinance, 2001 (made-up edition)",
-            [({"part": "I"}, HEAD + ROWS[0]), ({"part": "I"}, ROWS[1]), ({"part": "I"}, RULE)],
+            [
+                ({"part": "I"}, HEAD + ROWS[0]),
+                ({"part": "I"}, ROWS[1]),
+                ({"part": "I"}, TREATMENT + RULE),
+            ],
         )
         in_2019 = {"tax_year_from": 2019, "tax_year_to": 2019}
         await session.execute(update(Chunk).where(Chunk.document_id == document_id).values(in_2019))

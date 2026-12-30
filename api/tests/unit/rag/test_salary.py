@@ -43,7 +43,9 @@ def _passage(text: str) -> RetrievedChunk:
 def law() -> SalaryLaw:
     slabs = read_slabs(ROWS)
     assert slabs
-    return SalaryLaw(slabs, tuple(_passage(r) for r in ROWS), _passage("(139) ..."))
+    return SalaryLaw(
+        slabs, tuple(_passage(r) for r in ROWS), _passage("allowance"), _passage("treatment")
+    )
 
 
 def _facts(**known: object) -> SalaryFacts:
@@ -90,6 +92,8 @@ def test_a_table_that_does_not_add_up_is_not_used() -> None:
         ),
         ({"salary_amount": 50000}, None),  # no tax either way: nothing to ask
         ({"topic": "medical_allowance_tax"}, Fact.MEDICAL_COVER),
+        ({"topic": "medical_cover_tax"}, None),
+        ({"topic": "medical_exemption"}, None),
     ],
 )
 def test_only_a_fact_that_can_change_the_answer_is_asked_for(
@@ -188,6 +192,7 @@ READING = {
     "medical_allowance_amount": None,
     "basic_salary": None,
     "employer_pays_treatment": None,
+    "treatment_amount": None,
 }
 
 
@@ -224,3 +229,107 @@ async def test_no_model_is_asked_about_other_topics() -> None:
 
     assert (facts, calls) == (None, 0)
     assert may_be_about_salary("Meri tankhwa par tax?")
+
+
+def _text(claims: object) -> str:
+    assert isinstance(claims, list)
+    return " ".join(claim.text for claim in claims)
+
+
+async def test_repaid_bills_are_not_treated_as_an_allowance(law: SalaryLaw) -> None:
+    """A tax professional's question that was answered with the rule for allowances."""
+    question = (
+        "if i get a medical reimbursement of 16000 on a salary of 150000. will there be any tax "
+        "on the medical? if yes, how much?"
+    )
+
+    facts, _ = await _read(
+        question, topic="medical_cover_tax", salary="150000", treatment_amount="16000"
+    )
+
+    assert facts
+    assert (facts.medical_allowance, facts.medical_cover) == (None, True)
+    answer = _text(decide(facts, law, language="en", year="2027"))
+    assert "no income tax on the Rs. 16,000" in answer
+    assert "National Tax Number" in answer
+    assert "10%" not in answer
+    assert [s.text for s in sources_of(facts, law)] == ["treatment"]
+
+
+async def test_the_medical_exemption_is_worked_out_for_a_salary(law: SalaryLaw) -> None:
+    question = "what is the medical exemption according to pakistani tax law for 150k"
+
+    facts, _ = await _read(question, topic="medical_exemption", salary="150k")
+
+    assert facts
+    answer = _text(decide(facts, law, language="en", year="2027"))
+    assert "If the whole Rs. 150,000 is basic salary, the limit is Rs. 15,000" in answer
+    assert "bills it repays" in answer
+
+
+async def test_an_exemption_without_a_salary_is_a_question_about_the_law() -> None:
+    facts, _ = await _read("What is the medical exemption?", topic="medical_exemption")
+
+    assert facts is None
+
+
+def test_free_treatment_is_explained_next_to_the_tax_on_the_salary(law: SalaryLaw) -> None:
+    facts = _facts(medical_allowance=False, medical_cover=True, cover_amount=16000)
+
+    claims = decide(facts, law, language="en", year="2027")
+
+    assert "is Rs. 156,000" in _text(claims)
+    assert "no income tax on the Rs. 16,000" in _text(claims)
+    assert sources_of(facts, law)[-1].text == "treatment"
+
+
+@pytest.mark.parametrize("language", ["en", "ur", "roman_ur"])
+@pytest.mark.parametrize("topic", ["medical_cover_tax", "medical_exemption"])
+@pytest.mark.parametrize("amounts", [{}, {"cover_amount": 5, "basic_salary": 90}])
+def test_medical_answers_cite_every_source_in_every_language(
+    law: SalaryLaw, language, topic: str, amounts: dict[str, int]
+) -> None:
+    facts = _facts(topic=topic, **amounts)
+
+    claims = decide(facts, law, language=language, year="2027")
+
+    assert "{" not in _text(claims)
+    assert isinstance(claims, list)
+    cited = {n for claim in claims for n in claim.citations}
+    assert cited == set(range(1, len(sources_of(facts, law)) + 1))
+
+
+@pytest.mark.parametrize(
+    ("question", "read"),
+    [
+        ("what tax slab would i be in if i earn 150k", True),
+        ("Main 2 lakh mahana kamata hoon, kitna tax?", True),
+        ("I earn 250,000 a month as a freelancer. What tax do I pay?", False),
+        ("I earn rent from a house. How is it taxed?", False),
+        ("What is the rate on export of services?", False),
+    ],
+)
+def test_earning_counts_as_salary_unless_other_income_is_named(question: str, read: bool) -> None:
+    assert may_be_about_salary(question) is read
+
+
+async def test_a_basic_salary_is_not_also_the_whole_salary() -> None:
+    question = "My basic salary is 90,000. How much tax?"
+
+    facts, _ = await _read(question, salary="90,000", basic_salary="90,000")
+
+    assert facts
+    assert (facts.salary_amount, facts.basic_salary) == (None, Decimal(90000))
+
+
+async def test_a_salary_with_its_allowance_gets_the_answer_about_the_whole_tax() -> None:
+    facts, _ = await _read(
+        "Salary is 250k a month with 20k medical allowance. Total tax?",
+        topic="medical_allowance_tax",
+        salary="250k",
+        salary_period="month",
+        medical_allowance_amount="20k",
+    )
+
+    assert facts
+    assert (facts.topic, facts.medical_allowance) == (Topic.SALARY_TAX, True)

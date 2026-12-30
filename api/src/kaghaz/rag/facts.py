@@ -14,10 +14,12 @@ _MAX = 10**10
 
 
 class Topic(StrEnum):
-    """The two questions whose answer depends on the asker's own situation."""
+    """The questions that code answers from the rate table and the medical rule."""
 
     SALARY_TAX = "salary_tax"
     MEDICAL_ALLOWANCE_TAX = "medical_allowance_tax"
+    MEDICAL_COVER_TAX = "medical_cover_tax"  # treatment or repaid bills, not an allowance
+    MEDICAL_EXEMPTION = "medical_exemption"  # how much is tax free, for a given salary
 
 
 class Fact(StrEnum):
@@ -49,6 +51,9 @@ class SalaryFacts(BaseModel):
     )
     medical_amount: Amount = Field(default=None, ge=0, le=_MAX)
     basic_salary: Amount = Field(default=None, gt=0, le=_MAX)
+    cover_amount: Amount = Field(
+        default=None, gt=0, le=_MAX, description="Treatment or bills the employer pays"
+    )
 
     @model_validator(mode="after")
     def _parts_fit_the_whole(self) -> Self:
@@ -78,6 +83,8 @@ def next_fact(facts: SalaryFacts, tax_on: Callable[[Decimal], Decimal]) -> Fact 
         A fact is only asked for if it can change the answer: nobody is asked about a medical
         allowance when the tax is zero with or without it.
     """
+    if facts.topic in {Topic.MEDICAL_COVER_TAX, Topic.MEDICAL_EXEMPTION}:
+        return None  # the conditions are part of the answer
     if facts.topic is Topic.MEDICAL_ALLOWANCE_TAX:
         return _first_missing(facts, Fact.MEDICAL_COVER)
     missing = _first_missing(facts, Fact.SALARY_AMOUNT, Fact.SALARY_PERIOD)

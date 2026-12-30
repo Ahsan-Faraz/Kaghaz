@@ -92,11 +92,11 @@ _ANSWER: dict[str, Texts] = {
         "ur": "ٹیکس سال {year} میں {salary} روپے سالانہ تنخواہ پر کوئی انکم ٹیکس نہیں: قابلِ ٹیکس آمدنی {limit} روپے سے زیادہ نہیں۔",
     },
     "working": {
-        "en": "It is worked out as Rs. {fixed} plus {percent}% of the part of Rs. {taxable} that "
-        "is above Rs. {over}.",
-        "roman_ur": "Hisaab: Rs. {fixed} jama Rs. {taxable} ke us hissay ka {percent}% jo "
-        "Rs. {over} se upar hai.",
-        "ur": "حساب: {fixed} روپے جمع {taxable} روپے کے اُس حصے کا {percent}% جو {over} روپے سے اوپر ہے۔",
+        "en": "Your slab is taxable income above Rs. {over}: Rs. {fixed} plus {percent}% of the part "
+        "of Rs. {taxable} that is above it.",
+        "roman_ur": "Aap ka slab Rs. {over} se zyada taxable income wala hai: Rs. {fixed} jama "
+        "Rs. {taxable} ke us hissay ka {percent}% jo is se upar hai.",
+        "ur": "آپ کا سلیب {over} روپے سے زیادہ قابلِ ٹیکس آمدنی والا ہے: {fixed} روپے جمع {taxable} روپے کے اُس حصے کا {percent}% جو اس سے اوپر ہے۔",
     },
     "exempt": {
         "en": "Rs. {exempt} a year of your medical allowance is free of tax, because your "
@@ -139,6 +139,53 @@ _ANSWER: dict[str, Texts] = {
         "roman_ur": "Is baat se jawab badla: agar company ilaaj ka kharcha deti to poore "
         "allowance par tax hota.",
         "ur": "اس بات سے جواب بدلا: اگر ادارہ علاج کا خرچ دیتا تو پورے الاؤنس پر ٹیکس ہوتا۔",
+    },
+    "cover_exempt": {
+        "en": "There is no income tax on medical treatment your employer gives you, or on medical "
+        "bills it repays, if this is part of your terms of employment.",
+        "roman_ur": "Company jo ilaaj karwati hai ya ilaaj ke jo bill wapas karti hai, us par "
+        "income tax nahi, agar yeh aap ki mulazmat ki sharait mein shamil ho.",
+        "ur": "ادارہ جو علاج کرواتا ہے یا علاج کے جو بل واپس کرتا ہے، اُس پر انکم ٹیکس نہیں، اگر یہ آپ کی ملازمت کی شرائط میں شامل ہو۔",
+    },
+    "cover_exempt_amount": {
+        "en": "There is no income tax on the Rs. {amount} of medical treatment or bills your "
+        "employer pays, if this is part of your terms of employment.",
+        "roman_ur": "Company ilaaj ya ilaaj ke bill ke jo Rs. {amount} deti hai, un par income tax "
+        "nahi, agar yeh aap ki mulazmat ki sharait mein shamil ho.",
+        "ur": "ادارہ علاج یا علاج کے بل کے جو {amount} روپے دیتا ہے، اُن پر انکم ٹیکس نہیں، اگر یہ آپ کی ملازمت کی شرائط میں شامل ہو۔",
+    },
+    "cover_conditions": {
+        "en": "The National Tax Number of the hospital or clinic must be given, and your employer "
+        "must certify and attest the bills.",
+        "roman_ur": "Hospital ya clinic ka National Tax Number dena zaroori hai, aur company ko "
+        "bill ki tasdeeq karni hoti hai.",
+        "ur": "ہسپتال یا کلینک کا نیشنل ٹیکس نمبر دینا ضروری ہے، اور ادارے کو بلوں کی تصدیق کرنی ہوتی ہے۔",
+    },
+    "cover_limits": {
+        "en": "This rule is about treatment and bills. It does not name insurance premiums, and "
+        "it does not cover a fixed allowance paid in cash.",
+        "roman_ur": "Yeh rule ilaaj aur bill ke baare mein hai. Is mein insurance premium ka zikr "
+        "nahi, aur cash mein milne wala muqarrar allowance is mein nahi aata.",
+        "ur": "یہ اصول علاج اور بلوں کے بارے میں ہے۔ اس میں انشورنس پریمیم کا ذکر نہیں، اور نقد ملنے والا مقررہ الاؤنس اس میں نہیں آتا۔",
+    },
+    "allowance_limit": {
+        "en": "A medical allowance is free of tax up to 10% of basic salary, but only if the "
+        "employer does not provide or repay treatment.",
+        "roman_ur": "Medical allowance basic salary ke 10% tak tax free hai, lekin sirf tab jab "
+        "company ilaaj ka kharcha na deti ho.",
+        "ur": "میڈیکل الاؤنس بنیادی تنخواہ کے 10% تک ٹیکس سے مستثنیٰ ہے، مگر صرف تب جب ادارہ علاج کا خرچ نہ دیتا ہو۔",
+    },
+    "limit_of_basic": {
+        "en": "On a basic salary of Rs. {basic}, the limit is Rs. {limit} for the same period.",
+        "roman_ur": "Rs. {basic} basic salary par yeh had usi muddat ke liye Rs. {limit} hai.",
+        "ur": "{basic} روپے بنیادی تنخواہ پر یہ حد اسی مدت کے لیے {limit} روپے ہے۔",
+    },
+    "limit_if_basic": {
+        "en": "If the whole Rs. {basic} is basic salary, the limit is Rs. {limit} for the same "
+        "period. If part of it is allowances, the limit is lower.",
+        "roman_ur": "Agar poore Rs. {basic} basic salary hain to had usi muddat ke liye "
+        "Rs. {limit} hai. Agar is mein allowances bhi hain to had kam hogi.",
+        "ur": "اگر پورے {basic} روپے بنیادی تنخواہ ہیں تو حد اسی مدت کے لیے {limit} روپے ہے۔ اگر اس میں الاؤنس بھی شامل ہیں تو حد کم ہوگی۔",
     },
     "assumes": {
         "en": "These rates apply when salary is more than 75% of your taxable income. Other "

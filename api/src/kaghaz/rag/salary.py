@@ -24,12 +24,19 @@ from kaghaz.rag.salary_text import ask_for, say
 from kaghaz.rag.schemas import CheckedClaim, RetrievedChunk, Verdict
 
 log = structlog.get_logger(__name__)
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 _MAX_TOKENS = 200
 # Only questions with one of these words can be about a salary; no model is asked about others.
 _SALARY_WORDS = re.compile(
     r"\bsalar(?:y|ies|ied)\b|\btan+kh?w?\w*|\bpay\s?(?:slip|cheque)|\bmy pay\b"
-    r"|\bmedical\b|\bilaa?j\b|تنخواہ|میڈیکل|طبی|علاج",
+    r"|\bmedical\b|\bmedicines?\b|\bdawa\w*|\bilaa?j\b|\bhospital\b|\btreatment\b|تنخواہ|میڈیکل|طبی|علاج|ہسپتال",
+    re.IGNORECASE,
+)
+# "What slab am I in if I earn 150k" names no salary. Other kinds of income have other rates.
+_EARNING = re.compile(r"\bearn(?:s|ing)?\b|\bkama(?:ta|ti|te)\b|کما(?:تا|تی|تے)", re.IGNORECASE)
+_NOT_SALARY = re.compile(
+    r"business|karobar|freelanc|\bshop|dukaa?n|\brent|kiraya|export|client|commission|dividend"
+    r"|profit|munafa|\bfarm|کاروبار|فری لانس|دکان|کرای[ہے]|منافع",
     re.IGNORECASE,
 )
 
@@ -50,18 +57,23 @@ class SalaryReading(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    topic: Literal["salary_tax", "medical_allowance_tax", "other"]
+    topic: Literal[
+        "salary_tax", "medical_allowance_tax", "medical_cover_tax", "medical_exemption", "other"
+    ]
     salary: str | None
     salary_period: Period | None
     medical_allowance: bool | None
     medical_allowance_amount: str | None
     basic_salary: str | None
     employer_pays_treatment: bool | None
+    treatment_amount: str | None
 
 
 def may_be_about_salary(question: str) -> bool:
     """Whether the question has a word that makes it worth reading for salary facts."""
-    return bool(_SALARY_WORDS.search(question))
+    if _SALARY_WORDS.search(question):
+        return True
+    return bool(_EARNING.search(question)) and not _NOT_SALARY.search(question)
 
 
 async def read_facts(llm: LLM, question: str) -> tuple[SalaryFacts | None, Usage]:
@@ -93,15 +105,19 @@ async def read_facts(llm: LLM, question: str) -> tuple[SalaryFacts | None, Usage
     if reading.topic == "other":
         return None, usage
     salary = one_amount(reading.salary, question)
-    if _is_general(reading, question):
+    basic = one_amount(reading.basic_salary, question)
+    if _is_general(reading, question, has_amount=bool(salary or basic)):
         return None, usage
     allowance = one_amount(reading.medical_allowance_amount, question)
-    basic = one_amount(reading.basic_salary, question)
+    if salary == basic:  # "my basic salary is 90,000" says nothing about the whole salary
+        salary = None
     topic = Topic(reading.topic)
+    if topic is Topic.MEDICAL_ALLOWANCE_TAX and allowance and salary and _period(reading, question):
+        topic = Topic.SALARY_TAX  # its answer says what the allowance does to the tax
     known = SalaryFacts(
         topic=topic,
         medical_allowance=True if topic is Topic.MEDICAL_ALLOWANCE_TAX else _allowance(reading),
-        medical_cover=reading.employer_pays_treatment,
+        medical_cover=True if topic is Topic.MEDICAL_COVER_TAX else reading.employer_pays_treatment,
     )
     try:
         amounts = {
@@ -109,19 +125,22 @@ async def read_facts(llm: LLM, question: str) -> tuple[SalaryFacts | None, Usage
             "salary_period": _period(reading, question) if salary else None,
             "medical_amount": allowance,
             "basic_salary": basic or None,
+            "cover_amount": one_amount(reading.treatment_amount, question) or None,
         }
         return SalaryFacts.model_validate(known.model_dump() | amounts), usage
     except ValidationError:  # the parts are more than the whole: something was misread
         return known, usage
 
 
-def _is_general(reading: SalaryReading, question: str) -> bool:
+def _is_general(reading: SalaryReading, question: str, *, has_amount: bool) -> bool:
     """A question about the law or an example that the model took for a personal one.
 
     "Taxable income" is what is left after exemptions, so nothing has to be asked about it.
     """
     if _TAXABLE_INCOME.search(question):
         return True
+    if reading.topic == "medical_exemption":
+        return not has_amount  # without a salary it is a question about the law
     personal = _OWN.search(question) or _period(reading, question)
     return not personal and reading.employer_pays_treatment is None
 
@@ -147,8 +166,7 @@ def decide(
 ) -> FactNeeded | list[CheckedClaim]:
     """The question to ask next, or the finished answer.
 
-    Citation 1 is the first passage of the rate table; the medical rule comes last (see
-    :func:`sources_of`).
+    The citations count the passages of :func:`sources_of`.
     """
     missing = next_fact(facts, law.tax_on)
     if missing:
@@ -160,6 +178,10 @@ def decide(
             else ("allowance_exempt", "cover_effect")
         )
         return [_claim(say(name, language), 1) for name in names]
+    if facts.topic is Topic.MEDICAL_COVER_TAX:
+        return _cover_claims(facts, language, 1)
+    if facts.topic is Topic.MEDICAL_EXEMPTION:
+        return [*_limit_claims(facts, language, 1), *_cover_claims(facts, language, 2)]
     return _tax_answer(facts, law, language=language, year=year)
 
 
@@ -167,7 +189,33 @@ def sources_of(facts: SalaryFacts, law: SalaryLaw) -> list[RetrievedChunk]:
     """The passages the citations of :func:`decide` count."""
     if facts.topic is Topic.MEDICAL_ALLOWANCE_TAX:
         return [law.medical]
-    return [*law.table, law.medical]
+    if facts.topic is Topic.MEDICAL_COVER_TAX:
+        return [law.treatment]
+    if facts.topic is Topic.MEDICAL_EXEMPTION:
+        return [law.medical, law.treatment]
+    return [*law.table, law.treatment if _only_cover(facts) else law.medical]
+
+
+def _only_cover(facts: SalaryFacts) -> bool:
+    """The employer pays for treatment and there is no allowance."""
+    return facts.medical_allowance is False and facts.medical_cover is True
+
+
+def _cover_claims(facts: SalaryFacts, language: Language, source: int) -> list[CheckedClaim]:
+    first = (
+        say("cover_exempt_amount", language, amount=facts.cover_amount)
+        if facts.cover_amount
+        else say("cover_exempt", language)
+    )
+    others = [say(name, language) for name in ("cover_conditions", "cover_limits")]
+    return [_claim(text, source) for text in (first, *others)]
+
+
+def _limit_claims(facts: SalaryFacts, language: Language, source: int) -> list[CheckedClaim]:
+    name = "limit_of_basic" if facts.basic_salary else "limit_if_basic"
+    basic = facts.basic_salary or facts.salary_amount or Decimal(0)
+    figure = say(name, language, basic=basic, limit=basic * MEDICAL_SHARE)
+    return [_claim(say("allowance_limit", language), source), _claim(figure, source)]
 
 
 def _tax_answer(
@@ -206,6 +254,8 @@ def _tax_answer(
     elif facts.medical_allowance and facts.medical_cover:
         claims.append(_claim(say("allowance_taxed", language), rule))
         claims.append(_claim(say("taxed_effect", language), rule))
+    elif _only_cover(facts):
+        claims += _cover_claims(facts, language, rule)
     claims.append(_claim(say("assumes", language), 1))
     return claims
 

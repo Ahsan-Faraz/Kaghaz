@@ -22,6 +22,15 @@ _MEDICAL_RULE = (
     "of the employee if free medical treatment or hospitalization or reimbursement of medical "
     "or hospitalization charges is not provided for in the terms of employment"
 )
+# The same clause, for treatment itself instead of an allowance.
+_TREATMENT_RULE = (
+    "The benefit represented by free provision to the employee of medical treatment or "
+    "hospitalization or both by an employer or the reimbursement received by the employee of the "
+    "medical charges or hospital charges or both paid by him, where such provision or "
+    "reimbursement is in accordance with the terms of employment: Provided that National Tax "
+    "Number of the hospital or clinic, as the case may be, is given and the employer also "
+    "certifies and attests the medical or hospital bills to which this clause applies"
+)
 MEDICAL_SHARE = Decimal("0.10")
 # Above this a surcharge applies in some years, which is not worked out here.
 MAX_INCOME = Decimal(10_000_000)
@@ -57,6 +66,7 @@ class SalaryLaw:
     slabs: tuple[Slab, ...]
     table: tuple[RetrievedChunk, ...]
     medical: RetrievedChunk
+    treatment: RetrievedChunk
 
     def slab(self, income: Decimal) -> Slab:
         """The row for a yearly taxable income."""
@@ -70,10 +80,10 @@ class SalaryLaw:
 
 
 async def find_salary_law(session: AsyncSession, year: TaxYear) -> SalaryLaw | None:
-    """The rate table and the medical allowance rule in force for a year.
+    """The rate table and the medical rules in force for a year.
 
     Returns:
-        ``None`` if either is missing, worded differently or misread: then no figure may be
+        ``None`` if any of them is missing, worded differently or misread: then no figure may be
         worked out from it.
     """
     scope = within(SearchScope(tax_year=year, public_only=True))
@@ -85,7 +95,8 @@ async def find_salary_law(session: AsyncSession, year: TaxYear) -> SalaryLaw | N
     )
     first = (await session.execute(stmt.where(Chunk.text.contains(_SALARY_TABLE)))).first()
     rule = (await session.execute(stmt.where(Chunk.text.contains(_MEDICAL_RULE)))).first()
-    if first is None or rule is None:
+    treated = (await session.execute(stmt.where(Chunk.text.contains(_TREATMENT_RULE)))).first()
+    if first is None or rule is None or treated is None:
         return None
     # A long table goes on in the next passage.
     following = stmt.where(
@@ -97,12 +108,13 @@ async def find_salary_law(session: AsyncSession, year: TaxYear) -> SalaryLaw | N
     if slabs is None:
         return None
     used = max(slab.source for slab in slabs) + 1
-    medical = await _only_the_rule(session, to_result(rule[0], rule[1], 1.0))
-    return SalaryLaw(slabs, tuple(table[:used]), medical)
+    medical = await _only(session, _MEDICAL_RULE, to_result(rule[0], rule[1], 1.0))
+    treatment = await _only(session, _TREATMENT_RULE, to_result(treated[0], treated[1], 1.0))
+    return SalaryLaw(slabs, tuple(table[:used]), medical, treatment)
 
 
-async def _only_the_rule(session: AsyncSession, passage: RetrievedChunk) -> RetrievedChunk:
-    """Mark just the lines of the medical rule: its passage starts with unrelated clauses."""
+async def _only(session: AsyncSession, rule: str, passage: RetrievedChunk) -> RetrievedChunk:
+    """Mark just the lines of a medical rule: its passage starts with unrelated clauses."""
     stmt = (
         select(PageLine.page_no, PageLine.bbox, PageLine.text)
         .where(
@@ -117,7 +129,7 @@ async def _only_the_rule(session: AsyncSession, passage: RetrievedChunk) -> Retr
         for page, bbox, text in (await session.execute(stmt)).all()
         if (page, _rounded(bbox)) in known  # leaves out the footnotes
     ]
-    marked = lines_with(_MEDICAL_RULE, lines)
+    marked = lines_with(rule, lines)
     if not marked:
         return passage
     pages = [box.page for box in marked]
