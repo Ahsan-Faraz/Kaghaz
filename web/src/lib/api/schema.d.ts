@@ -2274,6 +2274,11 @@ export interface components {
       medical_amount?: number | string | null;
       /** Basic Salary */
       basic_salary?: number | string | null;
+      /**
+       * Cover Amount
+       * @description Treatment or bills the employer pays
+       */
+      cover_amount?: number | string | null;
     };
     /**
      * SalaryFacts
@@ -2302,6 +2307,11 @@ export interface components {
       medical_amount?: string | null;
       /** Basic Salary */
       basic_salary?: string | null;
+      /**
+       * Cover Amount
+       * @description Treatment or bills the employer pays
+       */
+      cover_amount?: string | null;
     };
     /**
      * ScanStatus
@@ -2464,10 +2474,10 @@ export interface components {
     ToolOutcome: "done" | "failed" | "refused" | "declined";
     /**
      * Topic
-     * @description The two questions whose answer depends on the asker's own situation.
+     * @description The questions that code answers from the rate table and the medical rule.
      * @enum {string}
      */
-    Topic: "salary_tax" | "medical_allowance_tax";
+    Topic: "salary_tax" | "medical_allowance_tax" | "medical_cover_tax" | "medical_exemption";
     /**
      * UserCreate
      * @description Admin creates a user in their own tenant.
