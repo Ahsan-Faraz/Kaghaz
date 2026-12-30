@@ -5,33 +5,38 @@ answers with verified, clickable citations, tax-year-aware retrieval, notice ext
 
 > General information only. Not legal or tax advice. Verify with a qualified tax advisor.
 
-**Status:** milestones 1–11, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). The website has a landing page, questions with highlighted sources, notices with their deadline and a draft reply, tasks for the agent with every step shown, the law library, court judgments, admin pages (held uploads, people, keys and an activity log), test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
+**Status:** milestones 1–11, 14, 16 and 17 done (platform and auth, ingestion, chunking, hybrid search and reranking, tax-year aware search, cited and checked answers, Roman Urdu and Urdu questions, reading notices with personal details hidden, holding uploads with planted instructions, the agent, the MCP server, asking for missing facts, court judgments). The website has a landing page, questions with highlighted sources, notices with their deadline and a draft reply, tasks for the agent with every step shown, the law library, court judgments, admin pages (held uploads, people, keys and an activity log), test results and a "Wrong answer" button with a review page. It runs on your own computer, free of charge.
 
-Answers on 60 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/answers-20261226T182050Z.md)). The prompts were adjusted on these same questions, so 26 new questions, written before the last fixes and not used for them, are scored apart ([report](eval/reports/answers-20261226T183200Z.md)). Many of them are traps, such as different rates for a company and for one person. Earlier sets are in [DECISIONS.md](DECISIONS.md) (D-049, D-052, D-077):
+Answers on 107 questions with a local 8B model, **not yet reviewed by a tax professional** ([report](eval/reports/golden-20261230T183938Z.md), [answers](eval/reports/answers-20261230T175046Z.md)). The first 60 were used while building Kaghaz. The other 47 were written later, to see how it does on questions it was not built with; many of them are easier:
 
-| Check | 60 questions | 26 new, mostly tax rates |
-|---|---|---|
-| Refused when it should | 10 of 12 | 3 of 4 |
-| Answered when it should | 39 of 48 | 17 of 22 |
-| Key figures right (answers with figures) | 33 of 37 | 14 of 17 |
-| Cites the expected passage | 37 of 39 | 14 of 17 |
-| Answer in the question's language | 41 of 41 | 17 of 18 |
+| Check | All 107 | First 60 | Later 47 |
+|---|---|---|---|
+| Fully right, of the questions the law answers | 67 of 91 | 34 of 48 | 33 of 43 |
+| Fully right, of the answers it gave | 67 of 77 | 34 of 39 | 33 of 38 |
+| Refused when it should | 14 of 16 | 10 of 12 | 4 of 4 |
+| Answered when it should | 77 of 91 | 39 of 48 | 38 of 43 |
+| Citation precision (written claims that passed the check against their source) | 0.840 | 0.818 | 0.863 |
+| Faithfulness (RAGAS) | 0.785 | 0.748 | 0.826 |
 
-**Known problem:** some shown answers still contain a wrong rate. The right passage is usually found, but the small model can still pick the wrong line in it, and the checker removes some right answers ([D-055, D-056, D-077](DECISIONS.md)). The last fixes cut wrong figures from 17 to 10 on 126 older questions, but made no difference on the 26 new ones. Do not rely on the answers.
+Fully right by language: English 37 of 47, Urdu 12 of 17, Roman Urdu 18 of 27. The judge is the same small model that writes the answers. On 42 answers labelled by hand first (by the AI assistant that builds Kaghaz, not a tax professional) it agreed on "fully right" for 39.
 
-Retrieval on 48 answerable questions, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261226T185348Z.md)). For questions about a tax year, only a passage from that year's edition counts:
+**Known problem:** some shown answers contain a wrong rate or a wrong time limit, such as 10% instead of 39% for a banking company in 2023. The small model can pick the wrong line of the right passage, and the checker also removes some right answers ([D-055, D-056, D-077](DECISIONS.md)). Do not rely on the answers. A separate set of 26 harder questions, mostly tax rates, was last run on 26 December 2026: 14 of 17 answers had the right figures ([report](eval/reports/answers-20261226T183200Z.md)).
 
-| Strategy | recall@5 | recall@10 | MRR | nDCG@10 | Right edition (20 tax-year questions) |
+For questions about the asker's own salary, code asks for missing facts and works out the figure; the model only reads the question. It did the right thing next on 31 of 31 new questions and interrupted none of 173 general ones ([report](eval/reports/asking-20261230T165329Z.md), [D-070, D-087](DECISIONS.md)).
+
+Retrieval on the 91 questions the law answers, **not yet reviewed by a tax professional** ([report](eval/reports/retrieval-20261230T172718Z.md)). For questions about a tax year, only a passage from that year's edition counts:
+
+| Strategy | recall@5 | recall@10 | MRR | nDCG@10 | Right edition (26 tax-year questions) |
 |---|---|---|---|---|---|
-| Vector (BGE-M3) | 0.521 | 0.625 | 0.440 | 0.476 | 6 |
-| BM25 | 0.208 | 0.375 | 0.168 | 0.210 | 2 |
-| Hybrid (RRF) | 0.396 | 0.562 | 0.333 | 0.376 | 6 |
-| Hybrid + tax-year filter | 0.562 | 0.688 | 0.430 | 0.479 | 12 |
-| + question rewriting | 0.667 | 0.833 | 0.440 | 0.525 | 13 |
-| + reranker, top 25 (what the app uses) | **0.854** | **0.938** | **0.693** | **0.750** | **17** |
-| + reranker, top 50 | 0.854 | 0.938 | 0.692 | 0.749 | 17 |
+| Vector (BGE-M3) | 0.659 | 0.747 | 0.523 | 0.573 | 7 |
+| BM25 | 0.385 | 0.495 | 0.329 | 0.362 | 2 |
+| Hybrid (RRF) | 0.604 | 0.725 | 0.494 | 0.543 | 7 |
+| Hybrid + tax-year filter | 0.725 | 0.791 | 0.595 | 0.636 | 18 |
+| + question rewriting | 0.780 | 0.879 | 0.601 | 0.662 | 19 |
+| + reranker, top 25 (what the app uses) | **0.912** | **0.956** | **0.772** | **0.816** | **23** |
+| + reranker, top 50 | 0.912 | 0.956 | 0.768 | 0.813 | 23 |
 
-"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the "top 25" row by language: English 0.846 (26 questions), Urdu 0.889 (9), Roman Urdu 0.846 (13). Reranking 25 passages takes a median of about 8 s on a laptop CPU, in 8-bit numbers ([D-076](DECISIONS.md)).
+"Right edition" means the first top-10 result from the right section comes from the right year; not finding the section counts as wrong. recall@5 of the "top 25" row by language: English 0.915 (47 questions), Urdu 0.941 (17), Roman Urdu 0.889 (27). On the first 60 questions it is 0.854, the same as before; the later questions are easier to find (0.977). Reranking 25 passages takes a median of about 8 s on a laptop CPU, in 8-bit numbers ([D-076](DECISIONS.md)).
 
 Tax years covered: Income Tax Ordinance 2023 onwards, Sales Tax Act 2024 onwards, Customs Act, Federal Excise Act and Income Tax Rules 2027 only.
 
@@ -105,7 +110,7 @@ Then ask, for example: *"Using Kaghaz, what was the advance tax on buying proper
    uv run kaghaz-eval regressions
    ```
 
-4. CI runs `kaghaz-eval gate` on every change. It fails if a fixed mistake comes back, or if the answering code changed and the set was not run again.
+4. CI runs `kaghaz-eval gate` on every change. It fails if a fixed mistake comes back, or if the answering code changed and the set was not run again. It also fails if recall@5, correctness or citation precision on the 107 questions falls by more than 3 points, or if they were not run again after a change (D-087).
 
 These cases are never counted in the scores above (DECISIONS.md D-058 to D-060).
 

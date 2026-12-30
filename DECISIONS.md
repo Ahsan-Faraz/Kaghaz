@@ -625,3 +625,21 @@ Newest last. Never delete an entry; supersede it.
 - **Not independent any more:** the last two fixes were made after reading the answers to the 10 tasks.
 - **Still weak:** when something did change, the model may give only the older year, or not compare at all. That is the limit of the 8B model seen in D-077 and D-079.
 - **Revisit when:** a stronger model is used, or comparisons should name the definition or subsection each change is in.
+
+### D-087 · 2026-12-30 · accepted — Full golden set, a judge, and a gate on the scores
+- **Questions:** 107 (55 English, 32 Roman Urdu, 20 Urdu; 16 to refuse), all unreviewed. The 47 added on 29 December are tagged `batch-2` and always reported apart, because the first 60 were used while building.
+- **Judge:** the local 8B model scores each answer 0, half or 1 against the expected points. Code caps a point at half if its figures are missing. A stronger judge would cost money or send questions to an outside service. **Checked** against 42 answers labelled before the judge saw them: same score for 37, same "fully right" for 39. The labels are the assistant's, not a tax professional's, and the judge shares the writer's blind spots.
+- **Also measured:** faithfulness with RAGAS (through our own model adapter, tracking off) and citation precision, the share of written claims that pass our checker.
+- **Gate:** `kaghaz-eval full` saves the scores of every question in `eval/golden_results.json`. CI has no language model, so it compares that file with the version before the push or the target branch of a pull request, and fails on a drop of more than 3 points. It also fails if the answering code or the questions changed and the set was not run again: about 2 hours on the laptop.
+- **Trade-off:** a push that fails becomes the baseline of the next one, so a red build must be fixed, not pushed over. A small harmless change to the answering code also needs a new run.
+- **Not covered:** the golden questions skip the salary path, which has its own test (`asking`).
+- **A cut-off reply is a refusal now:** when the model could not finish a usable draft in three tries, the user saw an error. That only happened on one of the new questions.
+- **Revisit when:** a tax professional has reviewed the questions, or an outside judge is affordable.
+
+### D-088 · 2026-12-30 · accepted — Medical bills and free treatment are not an allowance
+- **Problem, found by a person who works at a tax firm:** of five salary questions Kaghaz refused three, ignored half of one and answered one wrongly: repaid medical bills were treated as a medical allowance.
+- **Decision:** two more topics in the salary path (D-070). Treatment or repaid bills: free of tax if part of the terms of employment, with the hospital's tax number and bills attested by the employer (clause (139)(a), used only if its exact words are in the edition in force). Medical exemption for a named salary: 10% of basic salary for an allowance, plus the rule for treatment. "I earn 150k" now counts as a salary unless another kind of income is named.
+- **Said in the answer:** the clause does not name insurance premiums. How they are treated in practice is a question for a professional.
+- **Measured** (`eval/reports/asking-20261230*`): right next step and facts for 31 of 31 new questions and 33 of 34 practice ones; none of 173 general questions interrupted. The first run on new questions had 5 misses and the second 3. The questions that led to a change were moved to the practice set and six new ones were written. The scorer also stopped counting "a medical allowance exists" as misread when an exemption question implies it.
+- **Left as it is:** the first of the five questions is asked "a month or a year?" before it is answered.
+- **Revisit when:** the same person sends more real client questions.
