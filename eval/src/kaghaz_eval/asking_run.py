@@ -118,7 +118,8 @@ def _facts_match(case: AskingCase, facts: SalaryFacts | None) -> bool:
     if facts is None:
         return not case.facts
     read = facts.model_dump(exclude_none=True, exclude={"topic"})
-    if facts.topic is Topic.MEDICAL_ALLOWANCE_TAX and "medical_allowance" not in case.facts:
+    about_allowance = {Topic.MEDICAL_ALLOWANCE_TAX, Topic.MEDICAL_EXEMPTION}
+    if facts.topic in about_allowance and "medical_allowance" not in case.facts:
         read.pop("medical_allowance", None)  # implied by the topic
     return read == case.facts
 
