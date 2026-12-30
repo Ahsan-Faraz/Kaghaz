@@ -1,0 +1,667 @@
+{
+ "config": {
+  "git_sha": "346e482",
+  "judge": "ollama/qwen3:8b",
+  "judge_prompt": 1
+ },
+ "reports": {
+  "retrieval": "retrieval-20261230T172718Z.json",
+  "answers": "answers-20261230T175046Z.json"
+ },
+ "scores": {
+  "recall@5": 0.9120879120879121,
+  "correctness": 0.780373831775701,
+  "citation precision": 0.839622641509434
+ },
+ "judge_against_hand_labels": {
+  "answers": 42,
+  "same_score": 37,
+  "agree_on_fully_right": 39,
+  "passed_wrongly": 2,
+  "failed_wrongly": 1
+ },
+ "cases": [
+  {
+   "id": "en-return-due-date",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-resident-days",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-appeal-commissioner",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-amend-assessment-limit",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "id": "en-refund-time-limit",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.5
+  },
+  {
+   "id": "en-foreign-remittance",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-cash-expense",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.8333333333333334
+  },
+  {
+   "id": "en-default-surcharge",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.6666666666666666
+  },
+  {
+   "id": "en-it-export-rate",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-property-purchase-rate",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-banking-company-rate",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-sales-tax-rate",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-sales-tax-records",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-goods-declaration",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-refuse-speeding",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-freelancer-rate",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-return-date",
+   "language": "roman_ur",
+   "correctness": 0.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ru-sales-tax-records",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-appeal-days",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-audit-years",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ru-property-sale-rate",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-wealth-statement",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-input-tax-late",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-refuse-india-gst",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ur-tax-year",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-extension",
+   "language": "ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ur-sales-tax-rate",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-heads-of-income",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-sales-tax-bank-payment",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 0.5
+  },
+  {
+   "id": "ur-default-surcharge",
+   "language": "ur",
+   "correctness": 0.5,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-purchase-2026",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-en-purchase-2027",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-ru-sale-2026",
+   "language": "roman_ur",
+   "correctness": 0.5,
+   "faithfulness": 0.5
+  },
+  {
+   "id": "ty-ur-sale-2027",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-surcharge-2026",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ty-en-surcharge-2027",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-en-deemed-income-2026",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-en-super-tax-2027",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-ru-it-export-2026",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-banking-2026",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-ur-sales-tax-2026",
+   "language": "ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-ru-freelancer-2023",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-ur-purchase-2023",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ty-en-banking-2023",
+   "language": "en",
+   "correctness": 0.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-purchase-2024",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ty-ru-sale-2024",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ty-en-sale-2025",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-surcharge-2025",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-sales-tax-2024",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-refuse-property-2019",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-refuse-sales-tax-2023",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "en-refuse-lahore-property-tax",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "en-refuse-secp-company",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-refuse-us-capital-gains",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "en-refuse-restaurant-pst",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "en-refuse-invest-advice",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-token-tax-islamabad",
+   "language": "roman_ur",
+   "correctness": 0.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ru-refuse-nadra",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ur-refuse-zakat-gold",
+   "language": "ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ur-refuse-driving-licence",
+   "language": "ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "en-demand-days",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-notice-file-return",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-notice-old-years",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.5
+  },
+  {
+   "id": "en-appeal-fee-individual",
+   "language": "en",
+   "correctness": 0.5,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-income-tax-records",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-statement-revision",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-minimum-tax-turnover",
+   "language": "en",
+   "correctness": 0.5,
+   "faithfulness": 0.75
+  },
+  {
+   "id": "en-hotel-loss",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-director-fee",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-further-tax",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-sales-tax-refund-days",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-sales-tax-revised-return",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.75
+  },
+  {
+   "id": "en-sales-tax-notice-return",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "en-sales-tax-high-court",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-excise-show-cause",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-excise-appeal",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-customs-refund",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-customs-records",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "en-refuse-minimum-wage",
+   "language": "en",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ty-en-intangible-2025",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 0.5
+  },
+  {
+   "id": "ty-en-amend-order-2026",
+   "language": "en",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-en-sales-order-2026",
+   "language": "en",
+   "correctness": 0.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ru-tribunal-fee-company",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-tribunal-stay",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-notice-176",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 0.8
+  },
+  {
+   "id": "ru-best-judgment",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-tax-not-deducted",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ru-widow-return",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-advance-tax-exempt",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-sales-tax-surcharge",
+   "language": "roman_ur",
+   "correctness": 0.0,
+   "faithfulness": 0.3333333333333333
+  },
+  {
+   "id": "ru-sales-tax-audit-years",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ru-unregistered-invoice",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-customs-tribunal",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-customs-surcharge",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-ru-intangible-2026",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 0.0
+  },
+  {
+   "id": "ty-ru-amend-order-2025",
+   "language": "roman_ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ru-refuse-challan",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ru-refuse-university-fee",
+   "language": "roman_ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ur-zakat-allowance",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-statement-september",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-donation-cash",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-audit-no-records",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 0.75
+  },
+  {
+   "id": "ur-importer-registration",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-customs-duty-days",
+   "language": "ur",
+   "correctness": 1.0,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ur-customs-provisional",
+   "language": "ur",
+   "correctness": 0.5,
+   "faithfulness": 1.0
+  },
+  {
+   "id": "ty-ur-sales-order-2025",
+   "language": "ur",
+   "correctness": null,
+   "faithfulness": null
+  },
+  {
+   "id": "ur-refuse-school-holidays",
+   "language": "ur",
+   "correctness": null,
+   "faithfulness": null
+  }
+ ]
+}

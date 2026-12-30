@@ -1,0 +1,653 @@
+{
+ "run_at": "2026-12-30T18:39:37.940143Z",
+ "fingerprint": "5ed0996c9089a55029ecef428c2199e2940c4ead237c88e81528bafb09afde8f",
+ "questions": "c3c571e4edfbc7cbf514fe7db2e8114b52bef28982ee7577ee011bc099c78d38",
+ "reports": {
+  "retrieval": "retrieval-20261230T172718Z.json",
+  "answers": "answers-20261230T175046Z.json"
+ },
+ "cases": {
+  "en-return-due-date": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-resident-days": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-appeal-commissioner": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-amend-assessment-limit": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-refund-time-limit": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-foreign-remittance": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-cash-expense": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-default-surcharge": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-it-export-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-property-purchase-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-banking-company-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-sales-tax-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-sales-tax-records": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-goods-declaration": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-refuse-speeding": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ru-freelancer-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ru-return-date": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-sales-tax-records": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-appeal-days": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-audit-years": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-property-sale-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-wealth-statement": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 3,
+   "claims_written": 4
+  },
+  "ru-input-tax-late": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-refuse-india-gst": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ur-tax-year": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 2
+  },
+  "ur-extension": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ur-sales-tax-rate": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 2
+  },
+  "ur-heads-of-income": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ur-sales-tax-bank-payment": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 3,
+   "claims_written": 3
+  },
+  "ur-default-surcharge": {
+   "recall_at_5": 1.0,
+   "correctness": 0.5,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-purchase-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ty-en-purchase-2027": {
+   "recall_at_5": 0.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ru-sale-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 0.5,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ur-sale-2027": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-surcharge-2026": {
+   "recall_at_5": 0.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-surcharge-2027": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ty-en-deemed-income-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ty-en-super-tax-2027": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ty-ru-it-export-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-banking-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ur-sales-tax-2026": {
+   "recall_at_5": 0.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ty-ru-freelancer-2023": {
+   "recall_at_5": 0.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ty-ur-purchase-2023": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-banking-2023": {
+   "recall_at_5": 0.0,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-purchase-2024": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ru-sale-2024": {
+   "recall_at_5": 0.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-sale-2025": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-surcharge-2025": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-sales-tax-2024": {
+   "recall_at_5": 0.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ty-refuse-property-2019": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ty-refuse-sales-tax-2023": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "en-refuse-lahore-property-tax": {
+   "recall_at_5": null,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-refuse-secp-company": {
+   "recall_at_5": null,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-refuse-us-capital-gains": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "en-refuse-restaurant-pst": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "en-refuse-invest-advice": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ru-token-tax-islamabad": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-refuse-nadra": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ur-refuse-zakat-gold": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ur-refuse-driving-licence": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "en-demand-days": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-notice-file-return": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-notice-old-years": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-appeal-fee-individual": {
+   "recall_at_5": 1.0,
+   "correctness": 0.5,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-income-tax-records": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-statement-revision": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-minimum-tax-turnover": {
+   "recall_at_5": 1.0,
+   "correctness": 0.5,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-hotel-loss": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-director-fee": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-further-tax": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-sales-tax-refund-days": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-sales-tax-revised-return": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-sales-tax-notice-return": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "en-sales-tax-high-court": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-excise-show-cause": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-excise-appeal": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-customs-refund": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-customs-records": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "en-refuse-minimum-wage": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ty-en-intangible-2025": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-amend-order-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-en-sales-order-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-tribunal-fee-company": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ru-tribunal-stay": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-notice-176": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 4,
+   "claims_written": 4
+  },
+  "ru-best-judgment": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 2,
+   "claims_written": 4
+  },
+  "ru-tax-not-deducted": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-widow-return": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ru-advance-tax-exempt": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-sales-tax-surcharge": {
+   "recall_at_5": 0.0,
+   "correctness": 0.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-sales-tax-audit-years": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ru-unregistered-invoice": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ru-customs-tribunal": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 2,
+   "claims_written": 2
+  },
+  "ru-customs-surcharge": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ru-intangible-2026": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ru-amend-order-2025": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 2
+  },
+  "ru-refuse-challan": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ru-refuse-university-fee": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  },
+  "ur-zakat-allowance": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ur-statement-september": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ur-donation-cash": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ur-audit-no-records": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 2,
+   "claims_written": 2
+  },
+  "ur-importer-registration": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ur-customs-duty-days": {
+   "recall_at_5": 1.0,
+   "correctness": 1.0,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ur-customs-provisional": {
+   "recall_at_5": 1.0,
+   "correctness": 0.5,
+   "claims_kept": 1,
+   "claims_written": 1
+  },
+  "ty-ur-sales-order-2025": {
+   "recall_at_5": 1.0,
+   "correctness": 0.0,
+   "claims_kept": 0,
+   "claims_written": 1
+  },
+  "ur-refuse-school-holidays": {
+   "recall_at_5": null,
+   "correctness": 1.0,
+   "claims_kept": 0,
+   "claims_written": 0
+  }
+ }
+}
