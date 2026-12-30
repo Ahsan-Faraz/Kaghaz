@@ -658,3 +658,10 @@ Newest last. Never delete an entry; supersede it.
 - **Kept in the README:** that the results are not reviewed by a tax professional, and that some answers show a wrong rate.
 - **Pictures** come from the running app (`web/scripts/screenshots.mjs`), with a made-up notice, so they can be taken again when the website changes.
 - **Trade-off:** results stand in two places. A new test run must update both.
+
+### D-091 · 2026-12-31 · accepted — The GitHub checks had never run the backend tests
+- **Found:** the workflow asked for `astral-sh/setup-uv@v10`, a tag that does not exist, so the Python job stopped during setup on every push since the start. The website job passed. All backend tests, types and gates had only been run on the development laptop.
+- **Decision:** name the exact version, `v10.4.2`; Dependabot proposes newer ones.
+- **One audit exception:** GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), a crash in Pillow's `ImageMath` with a crafted TIFF. There is no fixed release. Kaghaz takes PDFs only, and neither it nor any installed package calls `ImageMath`. Every other advisory still fails the check.
+- **Lesson:** a check counts only after it has been seen running.
+- **Revisit when:** Pillow publishes a fix; then update it and remove the exception.
