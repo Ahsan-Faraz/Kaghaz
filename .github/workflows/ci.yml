@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }  # the gate reads the scores of the version before this one
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no moving "v10" tag exists
         with: { version: "0.14.0", enable-cache: true }
       - run: uv sync --frozen --all-packages
       - name: Lint
@@ -83,7 +83,7 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no moving "v10" tag exists
         with: { version: "0.14.0", enable-cache: true }
       - uses: pnpm/action-setup@v6
         with: { version: "12.30.1" }
