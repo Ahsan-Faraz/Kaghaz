@@ -651,3 +651,10 @@ Newest last. Never delete an entry; supersede it.
 - **Browser:** the installed Chrome instead of Playwright's own download. **Trade-off:** its version is not pinned, so a Chrome update can break a run.
 - **Not covered:** tasks for the agent, judgments and admin changes are only opened, not used; other browsers; the real worker process, because its job runs inside the test server.
 - **Revisit when:** something breaks on the website that this did not catch.
+
+### D-090 · 2026-12-31 · accepted — A short README, with the details in `docs/`
+- **Decision:** the README shows what Kaghaz does, three pictures, five results, one diagram and how to start it. Everything else moved: results and known problems to `docs/EVALUATION.md`, diagrams to `docs/ARCHITECTURE.md`, the agent, judgments and mistake reviews to `docs/FEATURES.md`, the film's words to `docs/VIDEO.md`.
+- **Why:** it had grown to 173 lines that began with score tables, and most visitors read only the first screen.
+- **Kept in the README:** that the results are not reviewed by a tax professional, and that some answers show a wrong rate.
+- **Pictures** come from the running app (`web/scripts/screenshots.mjs`), with a made-up notice, so they can be taken again when the website changes.
+- **Trade-off:** results stand in two places. A new test run must update both.
