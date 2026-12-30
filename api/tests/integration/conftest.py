@@ -6,6 +6,7 @@ The app connects as kaghaz_app, exactly like production, so RLS is really exerci
 import asyncio
 import uuid
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -56,10 +57,8 @@ async def _bootstrap(superuser_dsn: str) -> None:
         await conn.close()
 
 
-@pytest.fixture(scope="session")
-def stack(
-    base_env: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
-) -> Iterator[Stack]:
+@contextmanager
+def running_stack(env: pytest.MonkeyPatch, storage_dir: str) -> Iterator[Stack]:
     """Start containers, create roles, run migrations, point settings at them."""
     with (
         PostgresContainer(
@@ -79,17 +78,24 @@ def stack(
         )
         asyncio.run(_bootstrap(s.url("postgres", "postgres", driver="postgresql")))
 
-        base_env.setenv("KAGHAZ_DATABASE_URL", s.url("kaghaz_owner", PASSWORDS["owner_pw"]))
+        env.setenv("KAGHAZ_DATABASE_URL", s.url("kaghaz_owner", PASSWORDS["owner_pw"]))
         command.upgrade(Config(str(API_DIR / "alembic.ini")), "head")
 
-        base_env.setenv("KAGHAZ_DATABASE_URL", s.url("kaghaz_app", PASSWORDS["app_pw"]))
-        base_env.setenv("KAGHAZ_REDIS_URL", s.redis_url)
-        base_env.setenv(
-            "KAGHAZ_INGEST_DATABASE_URL", s.url("kaghaz_ingest", PASSWORDS["ingest_pw"])
-        )
-        base_env.setenv("KAGHAZ_STORAGE_DIR", str(tmp_path_factory.mktemp("storage")))
-        base_env.setenv("KAGHAZ_LAYOUT_ENGINE", "none")
+        env.setenv("KAGHAZ_DATABASE_URL", s.url("kaghaz_app", PASSWORDS["app_pw"]))
+        env.setenv("KAGHAZ_REDIS_URL", s.redis_url)
+        env.setenv("KAGHAZ_INGEST_DATABASE_URL", s.url("kaghaz_ingest", PASSWORDS["ingest_pw"]))
+        env.setenv("KAGHAZ_STORAGE_DIR", storage_dir)
+        env.setenv("KAGHAZ_LAYOUT_ENGINE", "none")
         get_settings.cache_clear()
+        yield s
+
+
+@pytest.fixture(scope="session")
+def stack(
+    base_env: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+) -> Iterator[Stack]:
+    """The databases of the whole test session."""
+    with running_stack(base_env, str(tmp_path_factory.mktemp("storage"))) as s:
         yield s
 
 
