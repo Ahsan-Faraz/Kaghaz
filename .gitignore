@@ -26,6 +26,7 @@ web/.next/
 web/out/
 web/playwright-report/
 web/test-results/
+web/e2e/.generated/
 web/public/pdfjs/
 web/AGENTS.md
 *.tsbuildinfo
