@@ -8,6 +8,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from kaghaz.core.config import Settings
+from kaghaz.core.errors import UnusableReplyError
 from kaghaz.core.trace import step
 from kaghaz.llm.adapter import LLM, Usage
 from kaghaz.ml.embedder import Embedder
@@ -212,16 +213,20 @@ async def _attempt(
     search: SearchText,
     rejected: Sequence[CheckedClaim] = (),
 ) -> GroundedAnswer:
-    """One draft and its check."""
-    with step("write", second_try=bool(rejected)):
-        draft, usage = await generate_answer(
-            llm,
-            question,
-            sources,
-            language=detect_language(question),
-            tax_year=year.year,
-            rejected=rejected,
-        )
+    """One draft and its check. A draft that never became valid is a refusal, not a crash."""
+    try:
+        with step("write", second_try=bool(rejected)):
+            draft, usage = await generate_answer(
+                llm,
+                question,
+                sources,
+                language=detect_language(question),
+                tax_year=year.year,
+                rejected=rejected,
+            )
+    except UnusableReplyError:
+        log.warning("no_usable_draft", second_try=bool(rejected))
+        return _finish(question, year, sources, refusal=RefusalReason.NOT_IN_SOURCES)
     if draft.insufficient_evidence or not draft.claims:
         return _finish(
             question,

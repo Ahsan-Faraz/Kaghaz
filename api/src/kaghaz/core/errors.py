@@ -69,3 +69,7 @@ class UpstreamUnavailableError(KaghazError):
     """A dependency (LLM, DB, Redis) failed or timed out."""
 
     status, code, title = 503, "upstream_unavailable", "Service temporarily unavailable"
+
+
+class UnusableReplyError(UpstreamUnavailableError):
+    """The language model works, but its reply stayed invalid after every repair."""

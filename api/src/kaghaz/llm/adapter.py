@@ -18,7 +18,7 @@ from tenacity import (
     wait_exponential_jitter,
 )
 
-from kaghaz.core.errors import UpstreamUnavailableError
+from kaghaz.core.errors import UnusableReplyError, UpstreamUnavailableError
 from kaghaz.core.trace import Step, step
 from kaghaz.llm.pricing import api_equivalent_usd
 
@@ -167,7 +167,7 @@ class LLM:
                 write_seconds=round(reply.write_seconds, 1),
             )
             return value, usage
-        raise UpstreamUnavailableError("The language model did not return a usable answer.")
+        raise UnusableReplyError("The language model did not return a usable answer.")
 
     async def _complete(self, request: LLMRequest) -> LLMReply:
         retrying = AsyncRetrying(
