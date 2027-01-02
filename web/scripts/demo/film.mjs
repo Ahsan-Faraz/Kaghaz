@@ -6,48 +6,37 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 import { mp4 } from "./mp4.mjs";
-import { END, SECTIONS, START, WORDS } from "./plan.mjs";
+import { plan, START } from "./plan.mjs";
 
 const [folder, voice, target, ...stills] = process.argv.slice(2);
 if (!target) throw new Error("give the recording folder, the voice file and the film file");
 const FPS = 30;
 const RATE = 48_000;
-const frames = Math.round((END - START) * FPS);
+// voice.json: {"seconds": 314.4, "words": [[from, to, "word"], ...]}, as a speech model heard them
+const { seconds, words } = JSON.parse(readFileSync(join(folder, "voice.json"), "utf8"));
+const film = plan(words, seconds);
+const frames = Math.round((film.end - START) * FPS);
+console.log(`${film.matched[0]} of ${film.matched[1]} caption words found in the voice`);
 
-function scene(name) {
-  const log = JSON.parse(readFileSync(join(folder, name, "scene.json"), "utf8"));
-  const zero = log.captions[0].at;
-  return {
-    frames: log.frames.map((f) => ({ file: f.file, at: f.at - zero })),
-    cut: log.cuts[0]?.map((at) => at - zero),
-  };
-}
-const sections = SECTIONS.map((one) => {
+const sections = film.sections.map((one, i) => {
+  const next = film.sections[i + 1]?.from ?? film.end;
+  if (next <= one.from)
+    throw new Error(`scene ${i} (${one.art ?? one.scene}) ends before it starts`);
   if (one.art) return one;
-  const { frames: pictures, cut } = scene(one.scene);
-  const named = { cut: cut?.[0], answer: cut?.[1] + 0.2, "answer+2": cut?.[1] + 2.2 };
-  return { ...one, frames: pictures, path: one.path.map(([t, s]) => [t, named[s] ?? s]) };
+  one.path.forEach(([t, s], k) => {
+    const before = one.path[k - 1];
+    if (before && (t < before[0] || s < before[1]))
+      throw new Error(`${one.scene}: the path goes back at ${t.toFixed(2)}`);
+  });
+  const log = JSON.parse(readFileSync(join(folder, one.scene, "scene.json"), "utf8"));
+  const zero = log.frames[0].at;
+  return { ...one, frames: log.frames.map((f) => ({ file: f.file, at: f.at - zero })) };
 });
 const show = {
   sections,
-  words: WORDS,
+  cues: film.cues,
+  words: film.words,
   art: JSON.parse(readFileSync(join(folder, "art/art.json"), "utf8")),
-  marks: {
-    x: 797,
-    found: 227,
-    answered: 335,
-    right: 443,
-    reviewed: [
-      [
-        [830, 341],
-        [912, 339],
-      ],
-      [
-        [94, 385],
-        [690, 382],
-      ],
-    ],
-  },
 };
 
 const browser = await chromium.launch({ channel: "chrome" });
