@@ -137,6 +137,7 @@ docker compose exec worker kaghaz-corpus versions --manifest /corpus/corpus.toml
 ```
 
 ## Read more
+- [How to use every feature](docs/GUIDE.md)
 - [Test results](docs/EVALUATION.md) and [architecture](docs/ARCHITECTURE.md)
 - [How the agent, court judgments and mistake reviews work](docs/FEATURES.md)
 - [Design decisions](DECISIONS.md), each with its options and trade-offs
